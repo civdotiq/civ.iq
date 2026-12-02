@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-11-24T17:36:17.626Z",
-  "staleAfter": "2026-12-15",
-  "upstreamCommit": "0f69dafbb3254e6701b2201a481a66b82dc2564b",
-  "upstreamCommittedAt": "2026-11-19T01:43:28Z",
+  "generatedAt": "2026-12-02T02:09:45.152Z",
+  "staleAfter": "2026-12-23",
+  "upstreamCommit": "6c96e49451833e745fb4f529bb631fa04ae1148a",
+  "upstreamCommittedAt": "2026-11-26T05:43:02Z",
   "jurisdictions": 52,
-  "people": 7417,
-  "departed": 0,
-  "compressedBytes": 513580,
+  "people": 7416,
+  "departed": 1,
+  "compressedBytes": 513404,
   "meta": {
-    "people": 7417,
-    "departed": 0,
+    "people": 7416,
+    "departed": 1,
     "source": "https://github.com/openstates/people (CC0-1.0)",
     "methodology": "Every data/<jurisdiction>/legislature/*.yml record whose current role is a chamber seat (upper, lower, or the unicameral legislature). Statewide executives, municipal officials and retired members are excluded, as are members whose every chamber role has an end date in the past. The current role is the one with no end date, or failing that the latest future-dated one."
   }
