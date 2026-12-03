@@ -1,7 +1,7 @@
 {
   "congress": 119,
-  "generatedAt": "2026-11-25T17:39:33.278Z",
-  "staleAfter": "2026-12-16",
+  "generatedAt": "2026-12-03T08:21:17.385Z",
+  "staleAfter": "2026-12-24",
   "sources": [
     "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119-hr.zip",
     "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119-s.zip",
@@ -125,9 +125,9 @@
       }
     },
     "B000825": {
-      "introduced": 23,
+      "introduced": 24,
       "byType": {
-        "hr": 20,
+        "hr": 21,
         "hres": 2,
         "hconres": 1
       }
@@ -194,11 +194,11 @@
       }
     },
     "B001278": {
-      "introduced": 74,
+      "introduced": 75,
       "byType": {
         "hr": 54,
         "hjres": 2,
-        "hres": 17,
+        "hres": 18,
         "hconres": 1
       }
     },
@@ -236,11 +236,11 @@
       }
     },
     "B001288": {
-      "introduced": 147,
+      "introduced": 149,
       "byType": {
-        "s": 117,
+        "s": 118,
         "sjres": 3,
-        "sres": 26,
+        "sres": 27,
         "sconres": 1
       }
     },
@@ -275,9 +275,9 @@
       }
     },
     "B001298": {
-      "introduced": 62,
+      "introduced": 63,
       "byType": {
-        "hr": 59,
+        "hr": 60,
         "hres": 1,
         "hconres": 2
       }
@@ -321,9 +321,9 @@
       }
     },
     "B001305": {
-      "introduced": 64,
+      "introduced": 65,
       "byType": {
-        "s": 60,
+        "s": 61,
         "sres": 4
       }
     },
@@ -395,10 +395,10 @@
       }
     },
     "B001319": {
-      "introduced": 31,
+      "introduced": 32,
       "byType": {
         "s": 28,
-        "sres": 2,
+        "sres": 3,
         "sconres": 1
       }
     },
@@ -460,9 +460,9 @@
       }
     },
     "C000059": {
-      "introduced": 26,
+      "introduced": 27,
       "byType": {
-        "hr": 23,
+        "hr": 24,
         "hres": 3
       }
     },
@@ -546,11 +546,11 @@
       }
     },
     "C001061": {
-      "introduced": 26,
+      "introduced": 27,
       "byType": {
         "hr": 21,
         "hjres": 1,
-        "hres": 4
+        "hres": 5
       }
     },
     "C001063": {
@@ -659,9 +659,9 @@
       }
     },
     "C001098": {
-      "introduced": 135,
+      "introduced": 136,
       "byType": {
-        "s": 124,
+        "s": 125,
         "sjres": 6,
         "sres": 5
       }
@@ -718,9 +718,9 @@
       }
     },
     "C001115": {
-      "introduced": 33,
+      "introduced": 34,
       "byType": {
-        "hr": 28,
+        "hr": 29,
         "hjres": 1,
         "hres": 4
       }
@@ -764,9 +764,9 @@
       }
     },
     "C001121": {
-      "introduced": 37,
+      "introduced": 38,
       "byType": {
-        "hr": 27,
+        "hr": 28,
         "hjres": 2,
         "hres": 8
       }
@@ -899,9 +899,9 @@
       }
     },
     "D000563": {
-      "introduced": 141,
+      "introduced": 142,
       "byType": {
-        "s": 110,
+        "s": 111,
         "sjres": 3,
         "sres": 28
       }
@@ -958,9 +958,9 @@
       }
     },
     "D000624": {
-      "introduced": 89,
+      "introduced": 90,
       "byType": {
-        "hr": 62,
+        "hr": 63,
         "hres": 25,
         "hconres": 2
       }
@@ -1252,9 +1252,9 @@
       }
     },
     "F000482": {
-      "introduced": 17,
+      "introduced": 18,
       "byType": {
-        "hr": 13,
+        "hr": 14,
         "hjres": 2,
         "hres": 2
       }
@@ -1290,9 +1290,9 @@
       }
     },
     "G000386": {
-      "introduced": 98,
+      "introduced": 99,
       "byType": {
-        "s": 68,
+        "s": 69,
         "sres": 30
       }
     },
@@ -1382,9 +1382,9 @@
       }
     },
     "G000583": {
-      "introduced": 110,
+      "introduced": 111,
       "byType": {
-        "hr": 98,
+        "hr": 99,
         "hres": 11,
         "hconres": 1
       }
@@ -1497,9 +1497,9 @@
       }
     },
     "G000602": {
-      "introduced": 22,
+      "introduced": 23,
       "byType": {
-        "hr": 22
+        "hr": 23
       }
     },
     "G000603": {
@@ -1561,9 +1561,9 @@
       }
     },
     "H000874": {
-      "introduced": 2,
+      "introduced": 3,
       "byType": {
-        "hr": 2
+        "hr": 3
       }
     },
     "H001042": {
@@ -1576,9 +1576,9 @@
       }
     },
     "H001046": {
-      "introduced": 65,
+      "introduced": 67,
       "byType": {
-        "s": 58,
+        "s": 60,
         "sres": 7
       }
     },
@@ -1715,10 +1715,10 @@
       }
     },
     "H001093": {
-      "introduced": 52,
+      "introduced": 53,
       "byType": {
         "hr": 39,
-        "hres": 13
+        "hres": 14
       }
     },
     "H001094": {
@@ -1947,16 +1947,16 @@
       }
     },
     "K000375": {
-      "introduced": 24,
+      "introduced": 25,
       "byType": {
-        "hr": 22,
+        "hr": 23,
         "hres": 2
       }
     },
     "K000376": {
-      "introduced": 36,
+      "introduced": 37,
       "byType": {
-        "hr": 32,
+        "hr": 33,
         "hres": 4
       }
     },
@@ -2006,9 +2006,9 @@
       }
     },
     "K000391": {
-      "introduced": 46,
+      "introduced": 47,
       "byType": {
-        "hr": 40,
+        "hr": 41,
         "hres": 6
       }
     },
@@ -2021,11 +2021,11 @@
       }
     },
     "K000393": {
-      "introduced": 87,
+      "introduced": 89,
       "byType": {
-        "s": 73,
+        "s": 74,
         "sjres": 6,
-        "sres": 8
+        "sres": 9
       }
     },
     "K000394": {
@@ -2258,10 +2258,10 @@
       }
     },
     "L000600": {
-      "introduced": 50,
+      "introduced": 52,
       "byType": {
         "hr": 42,
-        "hres": 8
+        "hres": 10
       }
     },
     "L000601": {
@@ -2356,10 +2356,10 @@
       }
     },
     "M000934": {
-      "introduced": 88,
+      "introduced": 89,
       "byType": {
         "s": 71,
-        "sres": 17
+        "sres": 18
       }
     },
     "M001111": {
@@ -2457,9 +2457,9 @@
       }
     },
     "M001188": {
-      "introduced": 41,
+      "introduced": 42,
       "byType": {
-        "hr": 26,
+        "hr": 27,
         "hjres": 1,
         "hres": 14
       }
@@ -2628,9 +2628,9 @@
       }
     },
     "M001224": {
-      "introduced": 27,
+      "introduced": 28,
       "byType": {
-        "hr": 26,
+        "hr": 27,
         "hjres": 1
       }
     },
@@ -2713,9 +2713,9 @@
       }
     },
     "M001236": {
-      "introduced": 33,
+      "introduced": 34,
       "byType": {
-        "hr": 29,
+        "hr": 30,
         "hres": 4
       }
     },
@@ -2777,9 +2777,9 @@
       }
     },
     "M001245": {
-      "introduced": 5,
+      "introduced": 6,
       "byType": {
-        "hr": 5
+        "hr": 6
       }
     },
     "M001246": {
@@ -2922,9 +2922,9 @@
       }
     },
     "P000048": {
-      "introduced": 66,
+      "introduced": 67,
       "byType": {
-        "hr": 60,
+        "hr": 61,
         "hjres": 3,
         "hres": 2,
         "hconres": 1
@@ -2945,9 +2945,9 @@
       }
     },
     "P000595": {
-      "introduced": 88,
+      "introduced": 89,
       "byType": {
-        "s": 79,
+        "s": 80,
         "sres": 9
       }
     },
@@ -2976,10 +2976,10 @@
       }
     },
     "P000607": {
-      "introduced": 28,
+      "introduced": 29,
       "byType": {
         "hr": 21,
-        "hres": 7
+        "hres": 8
       }
     },
     "P000608": {
@@ -3180,9 +3180,9 @@
       }
     },
     "R000618": {
-      "introduced": 69,
+      "introduced": 70,
       "byType": {
-        "s": 53,
+        "s": 54,
         "sjres": 2,
         "sres": 14
       }
@@ -3469,9 +3469,9 @@
       }
     },
     "S001208": {
-      "introduced": 30,
+      "introduced": 35,
       "byType": {
-        "s": 29,
+        "s": 34,
         "sres": 1
       }
     },
@@ -3610,10 +3610,10 @@
       }
     },
     "S001231": {
-      "introduced": 15,
+      "introduced": 16,
       "byType": {
         "hr": 12,
-        "hres": 3
+        "hres": 4
       }
     },
     "S001232": {
@@ -3639,10 +3639,10 @@
       }
     },
     "T000250": {
-      "introduced": 58,
+      "introduced": 59,
       "byType": {
         "s": 21,
-        "sres": 34,
+        "sres": 35,
         "sconres": 3
       }
     },
@@ -3836,10 +3836,10 @@
       }
     },
     "V000133": {
-      "introduced": 58,
+      "introduced": 59,
       "byType": {
         "hr": 52,
-        "hres": 6
+        "hres": 7
       }
     },
     "V000134": {
@@ -3894,9 +3894,9 @@
       }
     },
     "W000779": {
-      "introduced": 99,
+      "introduced": 100,
       "byType": {
-        "s": 84,
+        "s": 85,
         "sjres": 6,
         "sres": 9
       }
@@ -4043,9 +4043,9 @@
       }
     },
     "W000830": {
-      "introduced": 30,
+      "introduced": 31,
       "byType": {
-        "hr": 28,
+        "hr": 29,
         "hres": 2
       }
     },
@@ -4081,12 +4081,12 @@
   },
   "meta": {
     "parsed": {
-      "hr": 11158,
-      "s": 5804,
+      "hr": 11177,
+      "s": 5820,
       "hjres": 222,
       "sjres": 221,
-      "hres": 1674,
-      "sres": 974,
+      "hres": 1682,
+      "sres": 979,
       "hconres": 126,
       "sconres": 41
     },
