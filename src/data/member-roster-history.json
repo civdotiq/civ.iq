@@ -1,6 +1,6 @@
 {
-  "throughCommit": "e078c2032341b2b3d59a17d13e1e556b59793d4e",
-  "throughDate": "2026-11-14T19:55:54Z",
+  "throughCommit": "feb08e19f01fbdb257645874b700e6f5ed24ccec",
+  "throughDate": "2026-12-02T19:22:19Z",
   "source": "unitedstates/congress-legislators legislators-current.yaml git history (CC0-1.0)",
   "members": {
     "C000127": {
@@ -52,8 +52,8 @@
       "changedOn": "2024-12-18"
     },
     "R000584": {
-      "fingerprint": "fe2a3ccf50362736",
-      "changedOn": "2024-12-18"
+      "fingerprint": "c887ddc62d254bc1",
+      "changedOn": "2026-11-30"
     },
     "S001181": {
       "fingerprint": "5113f39eb7159a4d",
@@ -424,8 +424,8 @@
       "changedOn": "2025-01-04"
     },
     "S001150": {
-      "fingerprint": "8e997519a5904999",
-      "changedOn": "2025-03-26"
+      "fingerprint": "008b65c922f14ef2",
+      "changedOn": "2026-11-30"
     },
     "S000148": {
       "fingerprint": "8c9e6b13e4458949",
@@ -624,8 +624,8 @@
       "changedOn": "2025-01-04"
     },
     "W000817": {
-      "fingerprint": "0d26fe492a55eb7b",
-      "changedOn": "2025-02-02"
+      "fingerprint": "dfa9794002999dae",
+      "changedOn": "2026-11-30"
     },
     "K000383": {
       "fingerprint": "b0fd4c51acd2cadf",
@@ -736,8 +736,8 @@
       "changedOn": "2025-01-04"
     },
     "G000574": {
-      "fingerprint": "fa204d9333f0d357",
-      "changedOn": "2025-04-04"
+      "fingerprint": "113bac71529caa46",
+      "changedOn": "2026-11-30"
     },
     "D000623": {
       "fingerprint": "66b85eda515e60bf",
@@ -864,8 +864,8 @@
       "changedOn": "2025-01-04"
     },
     "K000393": {
-      "fingerprint": "d5386bb961d513ff",
-      "changedOn": "2024-12-18"
+      "fingerprint": "f8cc299f47dd4d26",
+      "changedOn": "2026-11-30"
     },
     "H001076": {
       "fingerprint": "8639a8f46fd4fa57",
@@ -904,8 +904,8 @@
       "changedOn": "2025-01-04"
     },
     "B001303": {
-      "fingerprint": "a42d82e8be3cfca4",
-      "changedOn": "2025-03-04"
+      "fingerprint": "72b271185b177716",
+      "changedOn": "2026-11-30"
     },
     "D000628": {
       "fingerprint": "7736463a449fb70e",
@@ -928,8 +928,8 @@
       "changedOn": "2025-01-04"
     },
     "B001299": {
-      "fingerprint": "2888a60818191331",
-      "changedOn": "2025-04-04"
+      "fingerprint": "ff563a9b17140924",
+      "changedOn": "2026-11-30"
     },
     "M001198": {
       "fingerprint": "f31048a272633a3c",
@@ -1008,8 +1008,8 @@
       "changedOn": "2025-01-04"
     },
     "C001114": {
-      "fingerprint": "cfefc56aed4ca5a1",
-      "changedOn": "2025-07-29"
+      "fingerprint": "8f977269bd5131e1",
+      "changedOn": "2026-11-30"
     },
     "S001203": {
       "fingerprint": "e6db1db234d901f8",
@@ -1028,8 +1028,8 @@
       "changedOn": "2025-01-04"
     },
     "H001082": {
-      "fingerprint": "34a81a5992130ac3",
-      "changedOn": "2025-01-04"
+      "fingerprint": "b504ea9b2f387c8f",
+      "changedOn": "2026-11-30"
     },
     "M001206": {
       "fingerprint": "b100a9a9ebab9aa8",
@@ -1112,8 +1112,8 @@
       "changedOn": "2025-01-04"
     },
     "S001208": {
-      "fingerprint": "fdd470f552b60713",
-      "changedOn": "2025-04-04"
+      "fingerprint": "7a13f14290d80c91",
+      "changedOn": "2026-11-30"
     },
     "S001215": {
       "fingerprint": "b5dd528f1a53712a",
@@ -1148,8 +1148,8 @@
       "changedOn": "2025-01-04"
     },
     "K000394": {
-      "fingerprint": "0f5af6d75c502d6d",
-      "changedOn": "2025-04-04"
+      "fingerprint": "c7b6f21b3e583502",
+      "changedOn": "2026-11-30"
     },
     "L000590": {
       "fingerprint": "adaaeac62916ed50",
@@ -1836,20 +1836,20 @@
       "changedOn": "2025-01-04"
     },
     "A000382": {
-      "fingerprint": "18e954910074853f",
-      "changedOn": "2025-07-29"
+      "fingerprint": "e3a01342c59ef05b",
+      "changedOn": "2026-11-30"
     },
     "S001232": {
-      "fingerprint": "df8fe153a128aef6",
-      "changedOn": "2025-09-11"
+      "fingerprint": "80509bcc5992e7d9",
+      "changedOn": "2026-11-30"
     },
     "M001242": {
-      "fingerprint": "b090c4211b3fad9b",
-      "changedOn": "2025-09-11"
+      "fingerprint": "a87ab3fb142c9c37",
+      "changedOn": "2026-11-30"
     },
     "M001243": {
-      "fingerprint": "fa0df6f6133da852",
-      "changedOn": "2025-04-04"
+      "fingerprint": "5e6f2bc7ce30f9b9",
+      "changedOn": "2026-11-30"
     },
     "B001323": {
       "fingerprint": "8906bc4b459ddc2e",
@@ -2096,16 +2096,16 @@
       "changedOn": "2025-01-05"
     },
     "J000312": {
-      "fingerprint": "2ee4a147d6d820c5",
-      "changedOn": "2026-02-03"
+      "fingerprint": "2dfff94b54bc13a3",
+      "changedOn": "2026-11-30"
     },
     "H001104": {
-      "fingerprint": "2ec2feaa4a38c2c2",
-      "changedOn": "2026-11-14"
+      "fingerprint": "cbd7f5083f7b68a3",
+      "changedOn": "2026-11-30"
     },
     "M001244": {
-      "fingerprint": "66cbbb2f4037f4e0",
-      "changedOn": "2026-11-14"
+      "fingerprint": "c11400046c4df044",
+      "changedOn": "2026-11-30"
     },
     "P000622": {
       "fingerprint": "41c83c3df6ec95e6",
@@ -2131,10 +2131,6 @@
       "fingerprint": "b4d2bf900c369560",
       "changedOn": "2026-04-21"
     },
-    "A000383": {
-      "fingerprint": "87ab1f9d07db97d9",
-      "changedOn": "2026-07-15"
-    },
     "F000485": {
       "fingerprint": "b608a4511a1a8a9b",
       "changedOn": "2026-04-21"
@@ -2156,8 +2152,12 @@
       "changedOn": "2026-09-24"
     },
     "W000832": {
-      "fingerprint": "440ef186e9c0ff5e",
-      "changedOn": "2026-09-24"
+      "fingerprint": "e678caa12a2d05b0",
+      "changedOn": "2026-11-30"
+    },
+    "T000493": {
+      "fingerprint": "56ce821fae54add3",
+      "changedOn": "2026-12-02"
     }
   }
 }

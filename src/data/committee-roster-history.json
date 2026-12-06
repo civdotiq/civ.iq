@@ -1,6 +1,6 @@
 {
-  "throughCommit": "97261713f5dcd1b846050130cea77eded642268b",
-  "throughDate": "2026-11-04T18:42:47Z",
+  "throughCommit": "72c3d41569839c5cf63040c1b81d9c9b1aec2617",
+  "throughDate": "2026-12-01T01:44:13Z",
   "source": "unitedstates/congress-legislators committees-current.yaml + committee-membership-current.yaml git history (CC0-1.0)",
   "committees": {
     "HSAG": {
@@ -552,8 +552,8 @@
       "changedOn": "2025-01-17"
     },
     "SLIA": {
-      "fingerprint": "502d81ec0429053d",
-      "changedOn": "2026-04-21"
+      "fingerprint": "17a7b1c2a9f16b9f",
+      "changedOn": "2026-11-30"
     },
     "SLIN": {
       "fingerprint": "a6639cf62bfb1445",
@@ -852,20 +852,20 @@
       "changedOn": "2025-03-04"
     },
     "SSHR": {
-      "fingerprint": "44c18c9e987f6a9e",
-      "changedOn": "2026-04-21"
+      "fingerprint": "f978388d7763fbce",
+      "changedOn": "2026-11-30"
     },
     "SSHR09": {
       "fingerprint": "eca4a81bf64f1701",
       "changedOn": "2025-03-04"
     },
     "SSHR11": {
-      "fingerprint": "584e7273fb15a9eb",
-      "changedOn": "2026-04-21"
+      "fingerprint": "a57ef78b8862887d",
+      "changedOn": "2026-11-30"
     },
     "SSHR12": {
-      "fingerprint": "d4555c7494a69e65",
-      "changedOn": "2026-04-21"
+      "fingerprint": "5b793a551c876f3b",
+      "changedOn": "2026-11-30"
     },
     "SSJU": {
       "fingerprint": "962cf8bfd4a5d1cd",
