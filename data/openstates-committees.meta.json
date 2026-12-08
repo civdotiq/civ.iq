@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-02T02:09:45.152Z",
-  "staleAfter": "2026-12-23",
-  "upstreamCommit": "6c96e49451833e745fb4f529bb631fa04ae1148a",
-  "upstreamCommittedAt": "2026-11-26T05:43:02Z",
+  "generatedAt": "2026-12-08T18:11:53.360Z",
+  "staleAfter": "2026-12-29",
+  "upstreamCommit": "dc7154ac6fd1d87e594cc5fae82b9fba07cd245d",
+  "upstreamCommittedAt": "2026-12-04T12:32:43Z",
   "jurisdictions": 52,
   "committees": 2799,
   "memberships": 32990,
-  "compressedBytes": 388125,
+  "compressedBytes": 387911,
   "meta": {
     "committees": 2799,
     "memberships": 32990,
