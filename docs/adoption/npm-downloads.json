@@ -1,36 +1,36 @@
 {
-  "generatedAt": "2026-09-28T19:54:15.245Z",
+  "generatedAt": "2026-12-15T10:25:07.852Z",
   "source": "https://api.npmjs.org/downloads/point/{period}/{package}",
   "packages": [
     {
       "package": "@civiq/civic-statistics",
       "downloads": {
-        "last-day": 5,
-        "last-week": 11,
-        "last-month": 25
+        "last-day": 12,
+        "last-week": 29,
+        "last-month": 65
       },
       "publishedVersion": "0.1.2",
-      "lastRefreshed": "2026-09-28T19:54:15.245Z"
+      "lastRefreshed": "2026-12-15T10:25:07.844Z"
     },
     {
       "package": "@civiq/entity-resolution",
       "downloads": {
-        "last-day": 4,
-        "last-week": 5,
-        "last-month": 33
+        "last-day": 13,
+        "last-week": 34,
+        "last-month": 99
       },
       "publishedVersion": "0.1.2",
-      "lastRefreshed": "2026-09-28T19:54:14.907Z"
+      "lastRefreshed": "2026-12-15T10:25:07.834Z"
     },
     {
       "package": "@civiq/sdk",
       "downloads": {
-        "last-day": 2,
-        "last-week": 15,
-        "last-month": 95
+        "last-day": 0,
+        "last-week": 35,
+        "last-month": 108
       },
-      "publishedVersion": "0.2.0",
-      "lastRefreshed": "2026-09-28T19:54:14.903Z"
+      "publishedVersion": "0.4.0",
+      "lastRefreshed": "2026-12-15T10:25:07.852Z"
     }
   ]
 }
