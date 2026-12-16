@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-08T18:11:53.360Z",
-  "staleAfter": "2026-12-29",
-  "upstreamCommit": "dc7154ac6fd1d87e594cc5fae82b9fba07cd245d",
-  "upstreamCommittedAt": "2026-12-04T12:32:43Z",
+  "generatedAt": "2026-12-16T02:14:41.582Z",
+  "staleAfter": "2027-01-06",
+  "upstreamCommit": "c065715eda294ead4daf78fafc553f6ac7400dac",
+  "upstreamCommittedAt": "2026-12-08T20:29:13Z",
   "jurisdictions": 52,
-  "committees": 2799,
-  "memberships": 32990,
-  "compressedBytes": 387911,
+  "committees": 2801,
+  "memberships": 33003,
+  "compressedBytes": 387643,
   "meta": {
-    "committees": 2799,
-    "memberships": 32990,
+    "committees": 2801,
+    "memberships": 33003,
     "source": "https://github.com/openstates/people (CC0-1.0)",
     "methodology": "Every data/<jurisdiction>/committees/*.yml record with an ocd-organization id: standing committees, subcommittees (linked to their parent) and joint committees. Members are listed as upstream records them, with their role verbatim."
   }
