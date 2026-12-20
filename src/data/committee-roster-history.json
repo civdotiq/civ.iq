@@ -1,6 +1,6 @@
 {
-  "throughCommit": "72c3d41569839c5cf63040c1b81d9c9b1aec2617",
-  "throughDate": "2026-12-01T01:44:13Z",
+  "throughCommit": "869220c8d07fd1edbe61c100219e636d08aa97a8",
+  "throughDate": "2026-12-17T13:47:27Z",
   "source": "unitedstates/congress-legislators committees-current.yaml + committee-membership-current.yaml git history (CC0-1.0)",
   "committees": {
     "HSAG": {
@@ -560,8 +560,8 @@
       "changedOn": "2025-01-28"
     },
     "SPAG": {
-      "fingerprint": "80dd004a583cb058",
-      "changedOn": "2025-01-28"
+      "fingerprint": "036b10cadc143dd7",
+      "changedOn": "2026-12-15"
     },
     "SSAF": {
       "fingerprint": "66c449bbe5541e3f",
@@ -588,20 +588,20 @@
       "changedOn": "2025-03-04"
     },
     "SSAP": {
-      "fingerprint": "33e923b69debb35d",
-      "changedOn": "2026-11-04"
+      "fingerprint": "8453bf1e77cb47a7",
+      "changedOn": "2026-12-15"
     },
     "SSAP01": {
-      "fingerprint": "f18411f1560b3583",
-      "changedOn": "2026-04-21"
+      "fingerprint": "3e6b7154a3c64159",
+      "changedOn": "2026-12-15"
     },
     "SSAP02": {
       "fingerprint": "394a92eda660ab95",
       "changedOn": "2026-09-02"
     },
     "SSAP08": {
-      "fingerprint": "81fbbf0ed62cccf4",
-      "changedOn": "2026-04-21"
+      "fingerprint": "ad560e019ad79bb0",
+      "changedOn": "2026-12-15"
     },
     "SSAP14": {
       "fingerprint": "71323a5d87e4f13f",
@@ -612,28 +612,28 @@
       "changedOn": "2026-11-04"
     },
     "SSAP17": {
-      "fingerprint": "3c507022784bf4cc",
-      "changedOn": "2026-04-21"
+      "fingerprint": "3474262e5a304e6a",
+      "changedOn": "2026-12-15"
     },
     "SSAP18": {
-      "fingerprint": "55984d127f71b47f",
-      "changedOn": "2026-11-04"
+      "fingerprint": "9466cc52887f2ed9",
+      "changedOn": "2026-12-15"
     },
     "SSAP19": {
       "fingerprint": "00ab981ffb4f7d5a",
       "changedOn": "2026-11-04"
     },
     "SSAP20": {
-      "fingerprint": "cfa9cf9c4de4a57d",
-      "changedOn": "2026-09-02"
+      "fingerprint": "d7ff0adcbcb1382c",
+      "changedOn": "2026-12-15"
     },
     "SSAP22": {
       "fingerprint": "47241d4f7efaf16d",
       "changedOn": "2026-11-04"
     },
     "SSAP23": {
-      "fingerprint": "36d0d142cfdf23cc",
-      "changedOn": "2026-11-04"
+      "fingerprint": "f431661fb6853728",
+      "changedOn": "2026-12-15"
     },
     "SSAP24": {
       "fingerprint": "72894fa2a1be0a85",
@@ -756,24 +756,24 @@
       "changedOn": "2025-03-04"
     },
     "SSEV": {
-      "fingerprint": "061d856c766f280b",
-      "changedOn": "2026-11-04"
+      "fingerprint": "5ca68e746bcadda3",
+      "changedOn": "2026-12-15"
     },
     "SSEV08": {
       "fingerprint": "95a7fefe86fa60a3",
       "changedOn": "2026-11-04"
     },
     "SSEV09": {
-      "fingerprint": "b58173e8ef0a3182",
-      "changedOn": "2026-11-04"
+      "fingerprint": "ba3e3cd60676868d",
+      "changedOn": "2026-12-15"
     },
     "SSEV10": {
-      "fingerprint": "d7eb8f7484a9a867",
-      "changedOn": "2026-11-04"
+      "fingerprint": "b0f1abf5451d9e0d",
+      "changedOn": "2026-12-15"
     },
     "SSEV15": {
-      "fingerprint": "7d642ee18c82dccc",
-      "changedOn": "2026-09-02"
+      "fingerprint": "623d4251ee4a2b36",
+      "changedOn": "2026-12-15"
     },
     "SSFI": {
       "fingerprint": "b89055a5f65d1c78",
@@ -852,20 +852,20 @@
       "changedOn": "2025-03-04"
     },
     "SSHR": {
-      "fingerprint": "f978388d7763fbce",
-      "changedOn": "2026-11-30"
+      "fingerprint": "07bd8f26fa5c4d51",
+      "changedOn": "2026-12-15"
     },
     "SSHR09": {
-      "fingerprint": "eca4a81bf64f1701",
-      "changedOn": "2025-03-04"
+      "fingerprint": "664a4bbc417fbe66",
+      "changedOn": "2026-12-15"
     },
     "SSHR11": {
-      "fingerprint": "a57ef78b8862887d",
-      "changedOn": "2026-11-30"
+      "fingerprint": "662e0c26fb4205da",
+      "changedOn": "2026-12-15"
     },
     "SSHR12": {
-      "fingerprint": "5b793a551c876f3b",
-      "changedOn": "2026-11-30"
+      "fingerprint": "730df6696878482a",
+      "changedOn": "2026-12-15"
     },
     "SSJU": {
       "fingerprint": "962cf8bfd4a5d1cd",
@@ -908,8 +908,8 @@
       "changedOn": "2025-01-17"
     },
     "SSSB": {
-      "fingerprint": "db4ccbb5bc196b84",
-      "changedOn": "2025-01-28"
+      "fingerprint": "c502c2eb12033e22",
+      "changedOn": "2026-12-15"
     },
     "SSVA": {
       "fingerprint": "afaff5bd8c1f6c13",
