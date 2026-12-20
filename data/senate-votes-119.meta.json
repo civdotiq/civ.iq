@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-16T07:28:51.868Z",
+  "generatedAt": "2026-12-20T19:29:33.530Z",
   "congress": 119,
   "menuUpdatedAt": "2026-10-22T13:50:10.743Z",
-  "rolls": 966,
+  "rolls": 987,
   "rollsPerSession": {
     "1": 659,
-    "2": 307
+    "2": 328
   },
-  "memberVotes": 96588,
+  "memberVotes": 98688,
   "firstVoteDate": "2025-01-09T14:54:00.000Z",
-  "lastVoteDate": "2026-12-14T23:33:51Z",
-  "compressedBytes": 53357,
-  "sha256": "2b58f02d76042a8d65f5dc3274e708241c27aeaaa0bf702c5ad6b70124bf1a1d",
+  "lastVoteDate": "2026-12-18T15:47:44Z",
+  "compressedBytes": 54334,
+  "sha256": "4a41559e0c467e8e18b84f6e61d82cf6ef1ae3be39a6a16f64fb5deeb100f723",
   "source": "senate.gov roll-call vote XML and vote menus (mirrored by the sync-senate-votes workflow, through 2026-10-22), and the Congressional Record (GovInfo) with Congress.gov for what each vote was on (sync-senate-votes-from-record workflow, from 2026-11)"
 }
