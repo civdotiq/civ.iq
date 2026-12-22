@@ -118,6 +118,13 @@
     "office": "H",
     "lastUpdated": "2025-09-18"
   },
+  "B000944": {
+    "fecId": "S6OH00163",
+    "name": "BROWN, SHERROD",
+    "state": "OH",
+    "office": "S",
+    "lastUpdated": "2026-12-20"
+  },
   "B001230": {
     "fecId": "S2WI00219",
     "name": "BALDWIN, TAMMY",
@@ -1687,12 +1694,11 @@
     "lastUpdated": "2025-09-18"
   },
   "H001082": {
-    "fecId": "H8OK01157",
+    "fecId": "S6OK04247",
     "name": "HERN, KEVIN",
     "state": "OK",
-    "district": "01",
-    "office": "H",
-    "lastUpdated": "2025-09-18"
+    "office": "S",
+    "lastUpdated": "2026-12-20"
   },
   "H001085": {
     "fecId": "H8PA06087",
@@ -1812,13 +1818,6 @@
     "district": "00",
     "office": "H",
     "lastUpdated": "2026-04-16"
-  },
-  "H001104": {
-    "fecId": "S6OH00304",
-    "name": "HUSTED, JON",
-    "state": "OH",
-    "office": "S",
-    "lastUpdated": "2026-01-06"
   },
   "I000056": {
     "fecId": "H0CA48024",
@@ -3892,6 +3891,14 @@
     "district": "45",
     "office": "H",
     "lastUpdated": "2025-09-18"
+  },
+  "T000493": {
+    "fecId": "H6OK01235",
+    "name": "TEDFORD, MARK",
+    "state": "OK",
+    "district": "01",
+    "office": "H",
+    "lastUpdated": "2026-12-20"
   },
   "U000040": {
     "fecId": "H8IL14174",
