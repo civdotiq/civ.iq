@@ -1,6 +1,6 @@
 {
-  "throughCommit": "869220c8d07fd1edbe61c100219e636d08aa97a8",
-  "throughDate": "2026-12-17T13:47:27Z",
+  "throughCommit": "c99ca9e0197ed43cf88c3ada287c90f607a239cc",
+  "throughDate": "2026-12-22T20:20:05Z",
   "source": "unitedstates/congress-legislators committees-current.yaml + committee-membership-current.yaml git history (CC0-1.0)",
   "committees": {
     "HSAG": {
@@ -200,12 +200,12 @@
       "changedOn": "2026-07-15"
     },
     "HSGO": {
-      "fingerprint": "c8e406ba60e4f2a3",
-      "changedOn": "2026-07-15"
+      "fingerprint": "2c2a1726e8be1ef3",
+      "changedOn": "2026-12-22"
     },
     "HSGO05": {
-      "fingerprint": "50beab8c5a1948f2",
-      "changedOn": "2025-04-04"
+      "fingerprint": "2ef2e0ff12d3e3cd",
+      "changedOn": "2026-12-22"
     },
     "HSGO06": {
       "fingerprint": "3bfdba239459062a",
@@ -216,8 +216,8 @@
       "changedOn": "2026-07-15"
     },
     "HSGO16": {
-      "fingerprint": "fafd1a9964de4e60",
-      "changedOn": "2026-09-02"
+      "fingerprint": "334a9b340f1af075",
+      "changedOn": "2026-12-22"
     },
     "HSGO24": {
       "fingerprint": "f716bd49d21a0415",
@@ -228,8 +228,8 @@
       "changedOn": "2025-04-04"
     },
     "HSGO33": {
-      "fingerprint": "7fb63806ede5ee99",
-      "changedOn": "2026-09-02"
+      "fingerprint": "825399237228e28e",
+      "changedOn": "2026-12-22"
     },
     "HSHA": {
       "fingerprint": "a919851425b3df2b",
@@ -300,8 +300,8 @@
       "changedOn": "2025-09-11"
     },
     "HSII": {
-      "fingerprint": "756c3ef0ae362b8b",
-      "changedOn": "2026-04-21"
+      "fingerprint": "cacde226d81b6f0e",
+      "changedOn": "2026-12-22"
     },
     "HSII06": {
       "fingerprint": "2eff47c849bb7dca",
@@ -312,24 +312,24 @@
       "changedOn": "2025-09-11"
     },
     "HSII13": {
-      "fingerprint": "5a5f814e34267084",
-      "changedOn": "2026-04-21"
+      "fingerprint": "a88d9ff2d6d489a6",
+      "changedOn": "2026-12-22"
     },
     "HSII15": {
-      "fingerprint": "27a2040b2f07ff1c",
-      "changedOn": "2025-05-13"
+      "fingerprint": "bf8ca758e6a1ea8c",
+      "changedOn": "2026-12-22"
     },
     "HSII24": {
       "fingerprint": "59e17c5286ae3232",
       "changedOn": "2026-04-21"
     },
     "HLIG": {
-      "fingerprint": "377f2d52b8ef3c11",
-      "changedOn": "2025-09-11"
+      "fingerprint": "8bf0aca6b86b63e9",
+      "changedOn": "2026-12-22"
     },
     "HLIG01": {
-      "fingerprint": "5b4c6598b50b2c0b",
-      "changedOn": "2025-05-13"
+      "fingerprint": "4effff6ecc3f2ded",
+      "changedOn": "2026-12-22"
     },
     "HLIG02": {
       "fingerprint": "692961694096cb68",
@@ -340,8 +340,8 @@
       "changedOn": "2025-09-11"
     },
     "HLIG06": {
-      "fingerprint": "64be588e932a5508",
-      "changedOn": "2026-07-15"
+      "fingerprint": "630ac8bd275feb49",
+      "changedOn": "2026-12-22"
     },
     "HLIG09": {
       "fingerprint": "fbd52c203924bbad",
@@ -496,8 +496,8 @@
       "changedOn": "2026-11-04"
     },
     "HSWM": {
-      "fingerprint": "0068126234896973",
-      "changedOn": "2025-01-21"
+      "fingerprint": "373c1a542ba3fcea",
+      "changedOn": "2026-12-22"
     },
     "HSWM01": {
       "fingerprint": "0f65a712ffdcbe18",
@@ -508,16 +508,16 @@
       "changedOn": "2025-04-04"
     },
     "HSWM03": {
-      "fingerprint": "949fcebca15d97a4",
-      "changedOn": "2025-04-04"
+      "fingerprint": "c5408630788d73a5",
+      "changedOn": "2026-12-22"
     },
     "HSWM04": {
       "fingerprint": "0d7d5bb4992b0f3c",
       "changedOn": "2025-04-04"
     },
     "HSWM05": {
-      "fingerprint": "ccf3242ea59b5f0a",
-      "changedOn": "2025-04-04"
+      "fingerprint": "343db3d64c92ae02",
+      "changedOn": "2026-12-22"
     },
     "HSWM06": {
       "fingerprint": "5a6250776041170d",
