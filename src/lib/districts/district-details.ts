@@ -22,6 +22,7 @@ import { electionPartyLabel, getHouseResult2024 } from '@/lib/services/election-
 import type { RaceCandidateResult } from '@/types/elections';
 import { canonicalizeDistrictId } from '@/lib/helpers/url-builders';
 import { checkDistrictId } from '@/lib/districts/known-districts';
+import { rosterTtl } from '@/lib/cache/roster-ttl';
 
 // Type for Census Gazetteer data
 interface GazetteerDistrict {
@@ -2039,11 +2040,12 @@ export function getCachedDistrictDetails(districtId: string): Promise<DistrictDe
     // v5: member names as they go by ("Eleanor Holmes Norton").
     // v7: names checked against members' official sites (src/data/member-names.ts).
     // v8: the member's latest term (a House member who moved to the Senate has left the seat).
-    `district-details-v8-${districtId}`,
+    // v9: entries can't outlive the sitting Congress.
+    `district-details-v9-${districtId}`,
     () => getDistrictDetails(districtId),
     // Seconds. Was 15552000000 (a ms value) → clamped to 90 days; the payload
     // also carries the representative, so keep it to a week.
-    7 * 24 * 60 * 60,
+    rosterTtl(7 * 24 * 60 * 60),
     // An empty seat isn't cached: the member shows up as soon as the roster has them.
     district => district !== null
   );

@@ -113,6 +113,8 @@ interface DistrictPageClientProps {
   lede?: string | null;
   /** "Latest record: … · Checked: …", built on the server from the same details. */
   datesLine?: string;
+  /** The seat was redrawn and the new lines are in force. Decided on the server. */
+  newLines?: boolean;
 }
 
 export default function DistrictPageClient({
@@ -120,6 +122,7 @@ export default function DistrictPageClient({
   initialDistrict,
   lede,
   datesLine,
+  newLines = false,
 }: DistrictPageClientProps) {
   const [district, setDistrict] = useState<DistrictDetails | null>(initialDistrict);
   const [loading, setLoading] = useState(initialDistrict === null);
@@ -243,6 +246,14 @@ export default function DistrictPageClient({
             {lede && (
               <p className="mt-3 max-w-3xl text-base text-gray-700 leading-relaxed">{lede}</p>
             )}
+            {/* Remove when ACS_5YR_VINTAGE moves to a release on the 2026 lines. */}
+            {newLines && (
+              <p className="mt-3 max-w-3xl border-l-4 border-amber-600 bg-amber-50 p-2 text-sm text-gray-900">
+                {getStateName(district.state) ?? district.state}’s congressional districts changed
+                on January 3, 2027. The Census figures on this page still describe the old{' '}
+                {districtId}.
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link
@@ -292,7 +303,7 @@ export default function DistrictPageClient({
                   <FiledCandidates2026
                     raceId={seatRaceId}
                     state={district.state}
-                    showRedistrictingNote
+                    showRedistrictingNote={!newLines}
                   />
                 </div>
               );

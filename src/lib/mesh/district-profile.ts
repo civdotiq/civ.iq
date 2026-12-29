@@ -42,6 +42,7 @@ import type {
 import type { TemporalBucket } from './temporal-types';
 import type { IndustryCorrelation } from '@/lib/intelligence/types';
 import { censusCongressionalDistrictCode, STATE_CODE_TO_FIPS } from '@/lib/data/us-states';
+import { rosterTtl } from '@/lib/cache/roster-ttl';
 
 const CACHE_TTL = 86400; // 24 hours
 const ANALYZER_TIMEOUT = 30_000;
@@ -245,7 +246,7 @@ export async function buildDistrictProfile(districtId: string): Promise<District
   if (spendingData === null) return profile;
 
   // Cache result
-  await cache.set(cacheKey, profile, CACHE_TTL).catch(err => {
+  await cache.set(cacheKey, profile, rosterTtl(CACHE_TTL)).catch(err => {
     logger.warn('[DistrictProfile] Cache write failed', { error: (err as Error).message });
   });
 

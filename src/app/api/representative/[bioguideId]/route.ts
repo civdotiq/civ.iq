@@ -10,6 +10,7 @@ import logger from '@/lib/logging/simple-logger';
 import { withPerformanceTiming } from '@/lib/performance/api-timer';
 import { getServerBaseUrl } from '@/lib/server-url';
 import type { EnhancedRepresentative } from '@/types/representative';
+import { rosterTtl } from '@/lib/cache/roster-ttl';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,8 +60,8 @@ async function getHandler(
         enhancedData = await getEnhancedRepresentative(upperBioguideId);
 
         if (enhancedData) {
-          // Cache the result for 6 hours
           await govCache.set(cacheKey, enhancedData, {
+            ttl: rosterTtl(86400) * 1000,
             dataType: 'representatives',
             source: 'congress-legislators',
           });

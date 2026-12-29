@@ -8,6 +8,7 @@ import { govCache } from '@/services/cache';
 import logger from '@/lib/logging/simple-logger';
 import type { CongressApiMember, CongressApiMembersResponse } from '@/types/api-responses';
 import { electionPartyLabel, getHouseResult2024 } from '@/lib/services/election-results.service';
+import { rosterTtl } from '@/lib/cache/roster-ttl';
 
 // Define district data structure
 interface District {
@@ -61,7 +62,7 @@ export async function GET(request: NextRequest) {
     const fieldsParam = searchParams.get('fields'); // Comma-separated list of fields to include
 
     // v3: ACS 2024 five-year (119th lines); v2 entries hold the older vintage.
-    const cacheKey = 'districts:all:v3';
+    const cacheKey = 'districts:all:v4';
 
     // Check unified cache first
     if (!bustCache) {
@@ -447,6 +448,7 @@ export async function GET(request: NextRequest) {
 
     // Cache the data using unified cache service
     await govCache.set(cacheKey, districtsArray, {
+      ttl: rosterTtl(7 * 86400) * 1000,
       dataType: 'districts',
       source: 'congress-api-parallel',
     });

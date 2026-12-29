@@ -11,6 +11,7 @@ import logger from '@/lib/logging/simple-logger';
 import { govCache } from '@/services/cache';
 import { getZipAccuracyNote, type InputMode } from '@/lib/backbone/zip-accuracy';
 import type { BackboneResponse, SourceStatus } from '@/types/backbone-response';
+import { rosterTtl } from '@/lib/cache/roster-ttl';
 
 // Dynamic route with ISR caching - uses searchParams
 export const dynamic = 'force-dynamic';
@@ -175,7 +176,7 @@ async function getRepresentativesByZip(zipCode: string): Promise<ApiResponse> {
 
   // Check cache first. `'data' in cached` also rejects pre-envelope cached
   // shapes left over from before the BackboneResponse migration.
-  const cacheKey = `representatives:${zipCode}`;
+  const cacheKey = `representatives:v2:${zipCode}`;
   const cached = await govCache.get<ApiResponse>(cacheKey);
   if (cached && typeof cached === 'object' && 'data' in cached && !cached.error) {
     logger.info(`Cache hit for representatives lookup`, {
@@ -430,7 +431,7 @@ async function getRepresentativesByZip(zipCode: string): Promise<ApiResponse> {
     // Cache the successful result
     if (representatives.length > 0) {
       govCache.set(cacheKey, result, {
-        ttl: 86400000, // 24 hours - Congressional rosters change rarely (elections every 2 years)
+        ttl: rosterTtl(86400) * 1000, // at most 24 hours, in milliseconds
         source: 'congress-legislators + census',
       });
       logger.info(`Cached representatives for ZIP ${zipCode}`, {

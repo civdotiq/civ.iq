@@ -67,6 +67,20 @@ import {
 } from '../congressional-vacancies';
 
 describe('congressional vacancy lookups', () => {
+  // The committed file covers the 119th Congress, so read it on a day in it.
+  beforeAll(() => {
+    jest.useFakeTimers({ now: new Date('2026-12-28T12:00:00Z') });
+  });
+  afterAll(() => {
+    jest.useRealTimers();
+  });
+
+  it('drops House vacancies once a new House is seated', () => {
+    jest.setSystemTime(new Date('2027-01-03T17:00:00Z'));
+    expect(getVacancyInfo('FL', '20')).toBeUndefined();
+    jest.setSystemTime(new Date('2026-12-28T12:00:00Z'));
+  });
+
   it('does not treat an announced, undated resignation as an open seat', () => {
     expect(getSenateVacancy('OK', '2')).toBeUndefined();
     expect(

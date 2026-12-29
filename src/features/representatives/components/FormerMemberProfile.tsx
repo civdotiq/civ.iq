@@ -16,6 +16,8 @@ interface FormerMemberProfileProps {
   name: string;
   state: string;
   facts: FormerMemberFacts;
+  /** Left the House at the changeover; may hold another office, a Senate seat included. */
+  justLeftHouse?: boolean;
 }
 
 /**
@@ -23,7 +25,13 @@ interface FormerMemberProfileProps {
  * served, and where the full biography lives. Nothing that only applies to
  * a sitting member (term, next election, office contact).
  */
-export function FormerMemberProfile({ bioguideId, name, state, facts }: FormerMemberProfileProps) {
+export function FormerMemberProfile({
+  bioguideId,
+  name,
+  state,
+  facts,
+  justLeftHouse = false,
+}: FormerMemberProfileProps) {
   const stateName = getStateName(state) ?? state;
   const congress = facts.recordCongress ? `${ordinal(facts.recordCongress)} Congress` : null;
   const left = facts.leftOffice ? longDate(facts.leftOffice) : null;
@@ -42,7 +50,7 @@ export function FormerMemberProfile({ bioguideId, name, state, facts }: FormerMe
 
         <main className="max-w-3xl">
           <div className="inline-block border-2 border-gray-400 bg-gray-50 px-2 py-0.5 rounded-sm text-xs font-semibold uppercase tracking-wide text-gray-700 mb-grid-2">
-            Former member
+            {justLeftHouse ? 'Former House member' : 'Former member'}
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-grid-3">{name}</h1>
 
@@ -61,7 +69,9 @@ export function FormerMemberProfile({ bioguideId, name, state, facts }: FormerMe
             </div>
             {left && (
               <div className="flex flex-wrap gap-x-2">
-                <dt className="text-gray-500">Left office</dt>
+                <dt className="text-gray-500">
+                  {justLeftHouse ? 'Left the House' : 'Left office'}
+                </dt>
                 <dd className="font-medium text-gray-900">{left}</dd>
               </div>
             )}
@@ -86,6 +96,13 @@ export function FormerMemberProfile({ bioguideId, name, state, facts }: FormerMe
                 </li>
               </ul>
             </section>
+          )}
+
+          {justLeftHouse && (
+            <p className="text-gray-700 mb-grid-2">
+              {name}’s House term ended on January 3, 2027. Our records don’t yet show whether they
+              hold another office now.
+            </p>
           )}
 
           <p className="text-gray-700 mb-grid-2">

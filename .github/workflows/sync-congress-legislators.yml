@@ -18,6 +18,8 @@ on:
   schedule:
     # Weekly, Sunday 13:15 UTC — ahead of the 14:00 bioguide-FEC sync.
     - cron: '15 13 * * 0'
+    # Daily through the first week of a new Congress, when members change over.
+    - cron: '15 13 4-10 1 *'
   workflow_dispatch: {}
 
 jobs:

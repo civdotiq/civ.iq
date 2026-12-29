@@ -63,6 +63,15 @@ export interface EnhancedRepresentative extends BaseRepresentative {
   status?: 'active' | 'pending_resignation' | 'resigned' | 'expelled' | 'deceased' | 'retired';
   statusDetail?: string;
   statusEffectiveDate?: string | null;
+  /**
+   * Their House term ended when the new Congress convened and the roster file
+   * hasn't caught up. They may hold another office now, a Senate seat included.
+   */
+  justLeftHouse?: boolean;
+  /** Their term ended when this Congress convened; the roster doesn't yet show who holds the seat. */
+  termEnded?: boolean;
+  /** This seat comes from the House Clerk's unofficial list, published on this date. */
+  fromClerkList?: { source: string; published: string };
 
   // Constitutional representation status
   // Article I grants voting power only to state representatives/senators

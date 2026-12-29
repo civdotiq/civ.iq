@@ -23,7 +23,9 @@ import { RedistrictingNote } from '@/components/RedistrictingNote';
 import type { UnifiedGeocodeResult } from '@/types/unified-geocode';
 import type { StateSeat } from '@/services/lookup/resolve-representatives.service';
 import { IncomingHouseMemberNote } from './IncomingHouseMemberNote';
+import { ClerkListNote } from './ClerkListNote';
 import { ContactLinks } from './ContactLinks';
+import { TermEndedNote } from './TermEndedNote';
 import { partyAdjective } from '@/lib/party-label';
 
 interface AddressLookupResultsProps {
@@ -142,6 +144,7 @@ export function AddressLookupResults({
   const seats = result.stateSeats ?? [];
   const headingId = useId();
   const incoming = federal.length > 0 ? result.incomingHouse : undefined;
+  const newMember = federal.find(r => r.fromClerkList);
 
   return (
     <div className="mt-6 space-y-6 text-left">
@@ -185,10 +188,18 @@ export function AddressLookupResults({
                   · {federalTitle(state, rep)}
                 </p>
                 <FederalConstituency state={state} rep={rep} />
+                {rep.termEnded && <TermEndedNote className="mt-1" />}
                 <ContactLinks phone={rep.phone} contactForm={rep.contactForm} />
               </li>
             ))}
           </ul>
+        )}
+        {newMember?.fromClerkList && (
+          <div className="mt-3">
+            <ClerkListNote {...newMember.fromClerkList}>
+              {`${newMember.name}’s term began at noon Eastern on January 3, 2027.`}
+            </ClerkListNote>
+          </div>
         )}
         {incoming && (
           <IncomingHouseMemberNote

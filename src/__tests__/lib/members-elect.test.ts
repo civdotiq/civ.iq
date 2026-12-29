@@ -9,7 +9,7 @@ import { CONGRESS_120_CONVENES_MS } from '@/lib/census-vintage';
 import file from '@/data/members-elect-120.json';
 import type { MembersElectFile } from '@/lib/data-sources/members-elect/parse-clerk';
 
-const list: MembersElectFile = file;
+const list = file as MembersElectFile;
 const before = new Date(CONGRESS_120_CONVENES_MS - 1);
 
 describe('committed member-elect list', () => {

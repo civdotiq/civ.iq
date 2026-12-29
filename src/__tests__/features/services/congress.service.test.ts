@@ -36,6 +36,12 @@ jest.mock('@/lib/cache/file-cache', () => {
   return { getFileCache: () => fileCache };
 });
 
+// Has its own tests (house-handoff.test.ts). In January 2027 it would fill
+// these small fixture rosters with the real House.
+jest.mock('@/lib/data-sources/members-elect/house-handoff', () => ({
+  applyHouseHandoff: (roster: unknown[]) => ({ current: roster, departed: [] }),
+}));
+
 import yaml from 'js-yaml';
 import { cache, cachedFetch } from '@/lib/cache';
 import { getFileCache } from '@/lib/cache/file-cache';

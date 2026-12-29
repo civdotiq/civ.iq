@@ -236,4 +236,34 @@ describe('AddressLookupResults', () => {
       expect(screen.queryByText(/From noon Eastern/)).toBeNull();
     });
   });
+
+  describe('while the roster catches up with a new Congress', () => {
+    const [senator, houseMember] = detroit.federalRepresentatives ?? [];
+    it('says a new House member comes from the Clerk’s unofficial list', () => {
+      const fromClerkList = { source: 'https://clerk.house.gov/list.xml', published: '2026-12-17' };
+      render(
+        <AddressLookupResults
+          result={{
+            ...detroit,
+            federalRepresentatives: [senator!, { ...houseMember!, fromClerkList }],
+          }}
+        />
+      );
+      expect(screen.getByText(/Shri Thanedar’s term began at noon Eastern/)).toHaveTextContent(
+        'House Clerk’s unofficial list, December 17, 2026.'
+      );
+    });
+
+    it('says a senator’s term ended instead of vouching for them', () => {
+      render(
+        <AddressLookupResults
+          result={{
+            ...detroit,
+            federalRepresentatives: [{ ...senator!, termEnded: true }, houseMember!],
+          }}
+        />
+      );
+      expect(screen.getAllByText(/This term ended on January 3/)).toHaveLength(1);
+    });
+  });
 });

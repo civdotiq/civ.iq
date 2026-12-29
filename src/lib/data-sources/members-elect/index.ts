@@ -18,7 +18,7 @@ import { CONGRESS_120_CONVENES_MS } from '@/lib/census-vintage';
 import type { BallotDistrict2026 } from '@/lib/data-sources/cd120-districts/ballot-district';
 import type { MembersElectFile } from './parse-clerk';
 
-const list: MembersElectFile = membersElect;
+const list = membersElect as MembersElectFile;
 
 export interface IncomingHouseMember {
   /** The address's district in the new Congress: "LA-04", "AK-AL". */

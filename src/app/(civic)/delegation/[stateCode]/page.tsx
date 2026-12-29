@@ -8,6 +8,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { US_STATES, getStateName, houseSeatLabel, isValidStateCode } from '@/lib/data/us-states';
+import { TermEndedNote } from '@/components/lookup/TermEndedNote';
 import { getAllEnhancedRepresentatives } from '@/features/representatives/services/congress.service';
 import RepresentativePhoto from '@/features/representatives/components/RepresentativePhoto';
 import { DelegationExportButton } from './DelegationExportButton';
@@ -17,7 +18,7 @@ import { partyAdjective } from '@/lib/party-label';
 import { buildDistrictUrl } from '@/lib/helpers/url-builders';
 
 // ISR: Revalidate daily
-export const revalidate = 86400;
+export const revalidate = 3600; // hourly: a new Congress changes these names
 
 interface PageProps {
   params: Promise<{ stateCode: string }>;
@@ -67,6 +68,7 @@ interface DelegationMember {
   website?: string;
   yearsInOffice?: number;
   nextElection?: string;
+  termEnded?: boolean;
 }
 
 function getPartyColor(party: string): string {
@@ -131,6 +133,7 @@ function DelegationCard({ member }: { member: DelegationMember }) {
               <p>Next election: {member.nextElection}</p>
             )}
           </div>
+          {member.termEnded && <TermEndedNote className="mt-2" />}
         </div>
       </div>
     </div>
@@ -331,6 +334,7 @@ export default async function StateDelegationPage({ params }: PageProps) {
                         website: senator.website,
                         yearsInOffice: senator.yearsInOffice,
                         nextElection: senator.nextElection,
+                        termEnded: senator.termEnded,
                       }}
                     />
                   ))}

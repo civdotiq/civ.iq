@@ -81,6 +81,10 @@ export interface FederalMember {
   /** The member's official web contact form (congress-legislators `contact_form`). */
   contactForm?: string;
   imageUrl?: string;
+  /** Their term has ended; the roster doesn't yet show who holds the seat. */
+  termEnded?: boolean;
+  /** The seat comes from the House Clerk's unofficial list; the roster hasn't caught up. */
+  fromClerkList?: { source: string; published: string };
 }
 
 export interface StateMember {
@@ -250,6 +254,8 @@ function federalMembers(
       website: rep.currentTerm?.website ?? rep.website,
       contactForm: rep.currentTerm?.contactForm,
       imageUrl: rep.imageUrl,
+      ...(rep.termEnded ? { termEnded: true } : {}),
+      ...(rep.fromClerkList ? { fromClerkList: rep.fromClerkList } : {}),
     }));
 }
 

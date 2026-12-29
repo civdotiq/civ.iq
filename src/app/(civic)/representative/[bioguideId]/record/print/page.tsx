@@ -16,7 +16,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { getRecordCardData, termOrdinal } from '@/features/record-card/record-card-data';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
 import { isFormerMember } from '@/features/representatives/utils/former-member';
@@ -42,7 +42,11 @@ const getData = cache(async (bioguideId: string) => {
   // Former members have no record card; their profile is the short page.
   const member = await getEnhancedRepresentative(bioguideId.toUpperCase());
   if (!member) notFound();
-  if (isFormerMember(member.status)) permanentRedirect(`/representative/${member.bioguideId}`);
+  if (isFormerMember(member.status)) {
+    // Someone who just left the House may be a senator once the roster updates.
+    if (member.justLeftHouse) redirect(`/representative/${member.bioguideId}`);
+    permanentRedirect(`/representative/${member.bioguideId}`);
+  }
   const data = await getRecordCardData(bioguideId);
   if (!data) notFound();
   return data;

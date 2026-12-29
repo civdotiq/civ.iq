@@ -15,7 +15,7 @@
  * Route: /ask/[slug]/[entityId]
  */
 
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { unstable_cache } from 'next/cache';
 import { Suspense, type ReactNode } from 'react';
 import { getCachedRepresentative } from '@/lib/questions/get-representative';
@@ -689,6 +689,8 @@ export default async function QuestionPage({ params }: PageProps) {
     isFormerMember(rep.status) &&
     !(FORMER_MEMBER_RECORD_QUESTIONS.includes(slug) && formerMemberFacts(rep).hasRecordOnSite)
   ) {
+    // Someone who just left the House may be a senator once the roster updates.
+    if (rep.justLeftHouse) redirect(`/representative/${rep.bioguideId}`);
     permanentRedirect(`/representative/${rep.bioguideId}`);
   }
 

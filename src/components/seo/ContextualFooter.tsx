@@ -10,6 +10,7 @@
  */
 
 import Link from 'next/link';
+import type { PartyCounts } from '@/lib/data/party-counts';
 
 // ============================================
 // TYPES
@@ -33,6 +34,8 @@ export interface ContextualFooterProps {
   state: string;
   stateFullName?: string;
   chamber: 'House' | 'Senate';
+  /** The chamber's voting members by party; omitted when the roster is unavailable. */
+  partyCounts?: PartyCounts | null;
   committees?: CommitteeLink[];
   totalCommittees?: number;
   senatorCount?: number;
@@ -72,6 +75,7 @@ export function ContextualFooter({
   state,
   stateFullName,
   chamber,
+  partyCounts,
   committees = [],
   totalCommittees,
   senatorCount = 2,
@@ -190,23 +194,23 @@ export function ContextualFooter({
                 {chamber === 'Senate' ? '100' : '435'}
               </span>
               <span className="text-xs text-gray-500 block">
-                {chamber === 'Senate' ? 'Senators' : 'Voting Members'}
+                {chamber === 'Senate' ? 'Senate seats' : 'Voting seats'}
               </span>
             </div>
             <div className="text-xs text-gray-500 space-y-1">
-              <div className="flex justify-between">
-                <span>Democrats</span>
-                <span className="text-gray-700">{chamber === 'Senate' ? '47' : '213'}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Republicans</span>
-                <span className="text-gray-700">{chamber === 'Senate' ? '51' : '220'}</span>
-              </div>
-              {chamber === 'Senate' && (
-                <div className="flex justify-between">
-                  <span>Independents</span>
-                  <span className="text-gray-700">2</span>
-                </div>
+              {(
+                [
+                  ['Democrats', partyCounts?.democrats],
+                  ['Republicans', partyCounts?.republicans],
+                  ['Independents', partyCounts?.independents],
+                ] as const
+              ).map(([label, count]) =>
+                count ? (
+                  <div key={label} className="flex justify-between">
+                    <span>{label}</span>
+                    <span className="text-gray-700">{count}</span>
+                  </div>
+                ) : null
               )}
             </div>
             <Link

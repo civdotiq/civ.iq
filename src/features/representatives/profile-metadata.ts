@@ -89,6 +89,9 @@ export interface RepresentativeDetails {
   };
   status?: 'active' | 'pending_resignation' | 'resigned' | 'expelled' | 'deceased' | 'retired';
   statusDetail?: string;
+  justLeftHouse?: boolean;
+  termEnded?: boolean;
+  fromClerkList?: { source: string; published: string };
   statusEffectiveDate?: string | null;
 }
 
@@ -216,13 +219,13 @@ function formerMemberMetadata(
   const left = facts.leftOffice ? longDate(facts.leftOffice) : null;
   const description = [
     `${name} served ${stateName} in ${service.join(' and ')}.`,
-    left ? `Left office ${left}.` : null,
+    left ? `Left ${representative.justLeftHouse ? 'the House' : 'office'} ${left}.` : null,
     'CIV.IQ covers current members of Congress.',
   ]
     .filter(Boolean)
     .join(' ');
   const url = `https://civdotiq.org/representative/${bioguideId.toUpperCase()}`;
-  const title = `${name}, former member of Congress`;
+  const title = `${name}, former ${representative.justLeftHouse ? 'House member' : 'member of Congress'}`;
 
   return {
     title,
