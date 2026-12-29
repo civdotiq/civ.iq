@@ -14,7 +14,8 @@
 import { getRedisCache } from '@/lib/cache/redis-client';
 import type { StandardizedVote, VoteListItem } from './batch-voting-service';
 
-const DAY = 24 * 60 * 60;
+const HOUR = 60 * 60;
+const DAY = 24 * HOUR;
 /** The Clerk may correct a new vote, so recheck it daily; older ones weekly. */
 const SETTLED_AFTER_DAYS = 7;
 const LIST_TTL_SECONDS = 15 * 60;
@@ -93,8 +94,9 @@ export function hasPlaceholderTitle(bill: StandardizedVote['bill']): boolean {
   return Boolean(bill && bill.title === `${bill.type} ${bill.number}`);
 }
 
+// v2: v1 kept some bills without their subjects.
 const rollKey = (congress: number, session: number, roll: number) =>
-  `house-roll:v1:${congress}:${session}:${roll}`;
+  `house-roll:v2:${congress}:${session}:${roll}`;
 const listKey = (congress: number) => `house-roll-list:v1:${congress}`;
 
 export async function readHouseRolls(
@@ -106,12 +108,17 @@ export async function readHouseRolls(
   );
 }
 
-export async function saveHouseRolls(congress: number, rolls: HouseRoll[]): Promise<void> {
+export async function saveHouseRolls(
+  congress: number,
+  rolls: HouseRoll[],
+  /** True for a roll missing a detail worth asking for again soon. */
+  isPartial: (roll: HouseRoll) => boolean = () => false
+): Promise<void> {
   const cache = getRedisCache();
   await Promise.allSettled(
     rolls.map(roll => {
       const ageDays = (Date.now() - new Date(roll.date).getTime()) / (DAY * 1000);
-      const ttl = ageDays > SETTLED_AFTER_DAYS ? 7 * DAY : DAY;
+      const ttl = isPartial(roll) ? HOUR : ageDays > SETTLED_AFTER_DAYS ? 7 * DAY : DAY;
       return cache.set(rollKey(congress, roll.session, roll.rollCallNumber), roll, ttl);
     })
   );
