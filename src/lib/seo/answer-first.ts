@@ -17,6 +17,7 @@
  */
 
 import { analyzeTenure, type TenureTerm } from '@/features/representatives/utils/tenure';
+import { congressLabel, currentCongressLabel } from '@/lib/data/congressional-constants';
 
 function ordinal(n: number): string {
   const mod100 = n % 100;
@@ -420,13 +421,16 @@ export type QuestionLedeInput =
       votes: Array<{ date: string }>;
       /** The page also summarizes sponsored and cosponsored bills. */
       hasLegislationSummary: boolean;
+      /** The Congress the votes come from (the last served, for a former member). */
+      congress: number;
     }
   | {
       slug: 'bills-sponsored';
       name: string;
       surname: string;
-      /** Congress.gov count of bills and resolutions sponsored in the 119th Congress. */
+      /** Congress.gov count of bills and resolutions sponsored in `congress`. */
       sponsoredCount: number;
+      congress: number;
       /** When Congress.gov was read for the count. */
       asOf?: string | null;
       latest?: { number: string; title: string; introducedDate?: string; status?: string } | null;
@@ -524,7 +528,7 @@ export function questionLede(q: QuestionLedeInput): string | null {
             : `, from ${oldest} to ${newest}`
           : '';
       return join([
-        `This page lists ${possessive(q.name)} ${plural(q.votes.length, 'most recent recorded vote', 'most recent recorded votes')} in the 119th Congress${span}, with the measure and how ${q.surname} voted on each.`,
+        `This page lists ${possessive(q.name)} ${plural(q.votes.length, 'most recent recorded vote', 'most recent recorded votes')} in the ${congressLabel(q.congress)}${span}, with the measure and how ${q.surname} voted on each.`,
         q.hasLegislationSummary
           ? `It also summarizes the bills ${q.surname} has sponsored and cosponsored.`
           : null,
@@ -537,7 +541,7 @@ export function questionLede(q: QuestionLedeInput): string | null {
       const latest = q.latest;
       const latestDate = latest?.introducedDate ? longDate(latest.introducedDate) : null;
       return join([
-        `${asOf ? `As of ${asOf}, ` : ''}${q.name} has sponsored ${plural(q.sponsoredCount, 'bill or resolution', 'bills and resolutions')} in the 119th Congress, according to Congress.gov.`,
+        `${asOf ? `As of ${asOf}, ` : ''}${q.name} has sponsored ${plural(q.sponsoredCount, 'bill or resolution', 'bills and resolutions')} in the ${congressLabel(q.congress)}, according to Congress.gov.`,
         latest
           ? `The most recent is ${latest.number}, the ${latest.title}${latestDate ? `, introduced on ${latestDate}` : ''}${
               latest.status ? ` (status: ${latest.status.toLowerCase()})` : ''
@@ -584,10 +588,10 @@ export function questionLede(q: QuestionLedeInput): string | null {
     case 'stock-trades': {
       if (q.trades === null) return null;
       if (q.trades.length === 0) {
-        return `${q.name} has reported no stock trades in the 119th Congress, according to STOCK Act periodic transaction reports.`;
+        return `${q.name} has reported no stock trades in the ${currentCongressLabel()}, according to STOCK Act periodic transaction reports.`;
       }
       const latest = longDate(q.trades[0]!.transactionDate);
-      return `${q.name} has reported ${plural(q.trades.length, 'stock trade', 'stock trades')} in the 119th Congress${
+      return `${q.name} has reported ${plural(q.trades.length, 'stock trade', 'stock trades')} in the ${currentCongressLabel()}${
         latest ? `, most recently on ${latest}` : ''
       }, according to STOCK Act periodic transaction reports.`;
     }
@@ -598,7 +602,7 @@ export function questionLede(q: QuestionLedeInput): string | null {
         q.rankingMember && `${q.rankingMember} is the ranking member`,
       ].filter((x): x is string => Boolean(x));
       return join([
-        `The ${q.committee} has ${plural(q.memberCount, 'member', 'members')} in the 119th Congress.`,
+        `The ${q.committee} has ${plural(q.memberCount, 'member', 'members')} in the ${currentCongressLabel()}.`,
         leaders.length ? `${listOf(leaders)}.` : null,
         q.subcommitteeCount > 0
           ? `The committee has ${plural(q.subcommitteeCount, 'subcommittee', 'subcommittees')}.`

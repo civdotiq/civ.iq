@@ -8,6 +8,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Search, Users, Building2, ExternalLink, Loader2, AlertCircle } from 'lucide-react';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 interface Witness {
   name: string;
@@ -224,7 +225,7 @@ export function WitnessSearch() {
             >
               Congress.gov API
             </a>{' '}
-            • 119th Congress
+            • {currentCongressLabel()}
           </p>
         </div>
       )}

@@ -9,6 +9,7 @@ import { HearingsPanel } from './HearingsPanel';
 import { SubsPanel } from './SubsPanel';
 import { committeeAbbr, formatDate, formatYear } from './helpers';
 import type { CommitteeDetailProps } from './types';
+import { congressOrdinal, getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 
 type TabKey = 'members' | 'bills' | 'hearings' | 'subs';
 
@@ -77,7 +78,7 @@ export function CommitteeDetail({ committee, activity, committeeId }: CommitteeD
           borderBottom: '2px solid var(--ink)',
         }}
       >
-        <CommitteeMark abbr={abbr} congress={`119th`} />
+        <CommitteeMark abbr={abbr} congress={congressOrdinal(getCurrentCongressNumber())} />
 
         <div style={{ minWidth: 0 }}>
           <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>

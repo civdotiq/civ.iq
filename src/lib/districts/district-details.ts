@@ -9,6 +9,7 @@
  * server-rendered /districts/[districtId] page so both read one cache entry.
  */
 
+import { currentCongressLabel, currentCongressYears } from '@/lib/data/congressional-constants';
 import { ACS_5YR_VINTAGE } from '@/lib/census-vintage';
 import { getAllEnhancedRepresentatives } from '@/features/representatives/services/congress.service';
 import logger from '@/lib/logging/simple-logger';
@@ -2020,7 +2021,7 @@ export function districtDetailsResponse(district: DistrictDetails) {
       dataSource: 'congress-legislators + census-api + census-tiger-2023',
       note: 'Political data unavailable. Demographic data from Census API when available, otherwise marked as unavailable.',
       districtBoundaries: {
-        congress: '119th Congress (2023-2025)',
+        congress: `${currentCongressLabel()} (${currentCongressYears().start}-${currentCongressYears().end})`,
         redistrictingYear: '2023',
         source: 'Census TIGER/Line 2023',
         note: 'Geographic data reflects post-2023 redistricting boundaries',

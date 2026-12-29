@@ -227,6 +227,50 @@ export function getCurrentSessionNumber(now: Date = new Date()): number {
   return now.getUTCFullYear() > startYear ? 2 : 1;
 }
 
+/** "119th", "121st". */
+export function congressOrdinal(congress: number): string {
+  const tens = congress % 100;
+  const suffix =
+    tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][congress % 10] ?? 'th');
+  return `${congress}${suffix}`;
+}
+
+/** A Congress by name, "119th Congress". */
+export function congressLabel(congress: number): string {
+  return `${congressOrdinal(congress)} Congress`;
+}
+
+/**
+ * The sitting Congress by name, "119th Congress". Use it for wording about
+ * current records; keep a typed-in number only on data that really is from
+ * that Congress (a ZIP or county file), whatever Congress is sitting. Call it
+ * while rendering, not at module load, or the name goes stale on January 3.
+ */
+export function currentCongressLabel(now: Date = new Date()): string {
+  return congressLabel(getCurrentCongressNumber(now));
+}
+
+const NEW_CONGRESS_DAYS = 45;
+
+/**
+ * What to say when a sitting member has no votes and the Congress is only
+ * weeks old: "We have no votes from the 120th Congress yet. It began on
+ * January 3, 2027." Null after that, when an empty list more likely means a
+ * problem than a quiet start. Not for former members, whose record is older.
+ */
+export function newCongressEmptyNote(what: string, now: Date = new Date()): string | null {
+  const { start } = currentCongressYears(now);
+  const days = (now.getTime() - Date.UTC(start, 0, 3)) / 86_400_000;
+  if (days > NEW_CONGRESS_DAYS) return null;
+  return `We have no ${what} from the ${currentCongressLabel(now)} yet. It began on January 3, ${start}.`;
+}
+
+/** The sitting Congress's years: { start: 2025, end: 2027 }. Both turn on January 3. */
+export function currentCongressYears(now: Date = new Date()): { start: number; end: number } {
+  const start = 1789 + (getCurrentCongressNumber(now) - 1) * 2;
+  return { start, end: start + 2 };
+}
+
 /**
  * Oldest Congress CIV.IQ serves. Earlier Congresses are out of scope: their
  * bills and votes get no pages, no internal links and no API/MCP answers.

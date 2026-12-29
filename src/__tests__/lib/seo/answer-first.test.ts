@@ -283,6 +283,7 @@ describe('questionLede', () => {
       surname: 'Slotkin',
       votes: [{ date: '2026-09-30' }, { date: '2026-09-28' }],
       hasLegislationSummary: true,
+      congress: 119,
     });
     expect(text).toBe(
       "This page lists Elissa Slotkin's 2 most recent recorded votes in the 119th Congress, from September 28, 2026 to September 30, 2026, with the measure and how Slotkin voted on each. It also summarizes the bills Slotkin has sponsored and cosponsored. Slotkin's full voting record is linked below."
@@ -297,6 +298,7 @@ describe('questionLede', () => {
         name: 'Debbie Dingell',
         surname: 'Dingell',
         sponsoredCount: 88,
+        congress: 119,
         asOf: '2026-10-26T12:00:00Z',
         latest: {
           number: 'H.R. 10865',

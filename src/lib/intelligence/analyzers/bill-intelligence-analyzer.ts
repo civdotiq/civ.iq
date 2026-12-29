@@ -46,6 +46,7 @@ import { classifyBillSectors } from '../embeddings';
 import { confidenceScore } from '../statistics/civic-stats';
 import type { BillIntelligenceInsight, BillLobbyingSimilarity } from '../types';
 import type { Bill, BillVote } from '@/types/bill';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 /** Redis cache TTL: 7 days */
 const CACHE_TTL = 7 * 24 * 60 * 60;
@@ -248,12 +249,12 @@ async function computeAndCache(
     'FEC itemized contributions by employer and occupation',
     `${getCurrentElectionCycle()} cycle`
   );
-  sc.add('Congress.gov bills', '119th Congress');
+  sc.add('Congress.gov bills', currentCongressLabel());
   sc.add('Senate LDA filings (complete corpus)', '119th Congress', lobbyingOrgs);
   if (lobbyingSimilarity) {
     sc.add('Senate LDA filings (API sample, for bill-language similarity only)', '119th Congress');
   }
-  if (storyContext.voteOutcome) sc.add('Congress.gov roll calls', '119th Congress');
+  if (storyContext.voteOutcome) sc.add('Congress.gov roll calls', currentCongressLabel());
 
   const insight: BillIntelligenceInsight = {
     billId,

@@ -5,6 +5,7 @@
  */
 
 import Link from 'next/link';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 export interface ExploreFooterProps {
   currentSection: string;
@@ -182,7 +183,7 @@ function FederalColumns() {
                 href="/congress"
                 className="text-sm text-gray-700 hover:text-[#3ea2d4] hover:underline block py-0.5"
               >
-                119th Congress
+                {currentCongressLabel()}
               </Link>
             </li>
             <li>

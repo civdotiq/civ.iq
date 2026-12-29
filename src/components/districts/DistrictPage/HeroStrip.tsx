@@ -13,6 +13,7 @@ import { CqChip, CqLabel } from '@/components/cq';
 import { districtDisplayLabel, formatCount, stateLongName } from './data';
 import type { DistrictDetailsResponse } from './types';
 import type { ParsedDistrictId } from './data';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 interface HeroStripProps {
   parsed: ParsedDistrictId;
@@ -75,7 +76,7 @@ export function HeroStrip({ parsed, details, loading }: HeroStripProps) {
           Federal · House
         </CqChip>
         <CqChip variant="info" filled={false} size="sm">
-          119th Congress
+          {currentCongressLabel()}
         </CqChip>
         {parsed.isAtLarge && (
           <CqChip variant="info" filled={false} size="sm">

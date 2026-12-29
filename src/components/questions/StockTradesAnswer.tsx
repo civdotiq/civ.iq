@@ -14,6 +14,7 @@
 
 import Link from 'next/link';
 import type { StockTrade } from '@/types/stock-trades';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 interface StockTradesAnswerProps {
   trades: StockTrade[];
@@ -65,7 +66,7 @@ function RecentTradesPod({ trades, unavailable, name, chamber }: Readonly<StockT
     return (
       <div className="border-2 border-black bg-white p-4 sm:p-6 lg:col-span-2">
         <h2 className="type-sm font-semibold text-black mb-3">
-          No stock trades reported in the 119th Congress
+          No stock trades reported in the {currentCongressLabel()}
         </h2>
         <p className="type-sm text-gray-700">
           We found no periodic transaction reports from {name} for trades made since January 3,
@@ -146,7 +147,7 @@ function TradeSummaryPod({ trades }: Readonly<{ trades: StockTrade[] }>) {
       <h2 className="type-sm font-semibold text-black mb-3">Trade summary</h2>
       <dl className="space-y-3">
         <div>
-          <dt className="type-xs text-gray-500">Trades reported, 119th Congress</dt>
+          <dt className="type-xs text-gray-500">Trades reported, {currentCongressLabel()}</dt>
           <dd className="type-xl font-semibold text-black">{trades.length.toLocaleString()}</dd>
         </div>
         <div className="flex gap-grid-3">

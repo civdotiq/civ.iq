@@ -11,9 +11,14 @@ import { getEnhancedRepresentative } from '@/features/representatives/services/c
 import { VotingRecordPage } from '@/components/officials/VotingRecordPage';
 import { SITE_OG_IMAGES } from '@/lib/social/site-og-image';
 import { commonName } from '@/features/representatives/utils/common-name';
-import { formerMemberFacts, isFormerMember } from '@/features/representatives/utils/former-member';
+import {
+  formerMemberFacts,
+  isFormerMember,
+  memberRecordCongress,
+} from '@/features/representatives/utils/former-member';
 import { partyAdjective } from '@/lib/party-label';
 import { houseSeatLabel } from '@/lib/data/us-states';
+import { congressLabel } from '@/lib/data/congressional-constants';
 
 export const runtime = 'nodejs';
 export const revalidate = 3600;
@@ -76,8 +81,9 @@ export async function generateMetadata({
     // This page owns "[name] voting record" searches (Search Console, 2026-10):
     // the title leads with that phrase, under the name the member goes by.
     const name = commonName(representative);
-    const title = `${name} voting record (119th Congress)`;
-    const description = `${name}'s voting record: roll-call votes by ${chamberLabel} ${name} (${partyAdjective(representative.party)}, ${representative.state}${districtLabel}) in the 119th Congress, from ${representative.chamber === 'Senate' ? 'Senate.gov' : 'House Clerk'} records. Filter by topic, year, and outcome.`;
+    const congress = congressLabel(memberRecordCongress(representative));
+    const title = `${name} voting record (${congress})`;
+    const description = `${name}'s voting record: roll-call votes by ${chamberLabel} ${name} (${partyAdjective(representative.party)}, ${representative.state}${districtLabel}) in the ${congress}, from ${representative.chamber === 'Senate' ? 'Senate.gov' : 'House Clerk'} records. Filter by topic, year, and outcome.`;
     const url = `https://civdotiq.org/representative/${bioguideId}/votes`;
     return {
       title,

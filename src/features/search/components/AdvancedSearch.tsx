@@ -12,6 +12,7 @@ import { Search, Filter, MapPin, Users, Calendar, FileText, DollarSign, X } from
 import logger from '@/lib/logging/simple-logger';
 import { LoadingState } from '@/components/shared/ui/LoadingState';
 import { formatCurrency } from '@/lib/utils';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 interface SearchFilters {
   query: string;
@@ -444,8 +445,8 @@ export function AdvancedSearch() {
                 />
               </div>
               <p className="mt-2 text-xs text-gray-600">
-                Bills and resolutions sponsored in the 119th Congress, amendments excluded. Source:
-                GovInfo bill status data
+                Bills and resolutions sponsored in the {currentCongressLabel()}, amendments
+                excluded. Source: GovInfo bill status data
                 {billsAsOf ? `, as of ${formatAsOf(billsAsOf)}` : ' (currently unavailable)'}.
               </p>
             </div>

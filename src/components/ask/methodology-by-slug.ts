@@ -16,6 +16,7 @@
  */
 
 import type { CqMethodologySource } from '@/components/cq';
+import { currentCongressLabel, currentCongressYears } from '@/lib/data/congressional-constants';
 
 export interface SlugMethodology {
   sources: ReadonlyArray<CqMethodologySource>;
@@ -130,7 +131,9 @@ export const METHODOLOGY_BY_SLUG: Record<string, SlugMethodology> = {
     sources: [
       {
         name: 'Congress.gov',
-        note: 'Sponsored and cosponsored bill index for the 119th Congress',
+        get note() {
+          return `Sponsored and cosponsored bill index for the ${currentCongressLabel()}`;
+        },
       },
     ],
     retrieval:
@@ -157,8 +160,9 @@ export const METHODOLOGY_BY_SLUG: Record<string, SlugMethodology> = {
         note: 'Open dataset that compiles both chambers’ filings daily',
       },
     ],
-    retrieval:
-      'Entity-scoped lookup: bioguide ID matched to the member’s filer record; trades made since January 3, 2025 (119th Congress) are kept.',
+    get retrieval() {
+      return `Entity-scoped lookup: bioguide ID matched to the member’s filer record; trades made since January 3, ${currentCongressYears().start} (${currentCongressLabel()}) are kept.`;
+    },
     generation: EXTRACTIVE_GENERATION,
     refresh: 'Source dataset refreshes daily; CIV.IQ caches each member’s filings for 24 hours.',
     limitations: [

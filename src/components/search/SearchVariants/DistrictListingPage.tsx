@@ -13,6 +13,11 @@ import { VariantFacetCard } from './VariantFacetCard';
 import { VariantPagination } from './VariantPagination';
 import { VariantEmptyState } from './VariantEmptyState';
 import type { VariantFacetGroup, VariantSidebarItem } from './types';
+import {
+  currentCongressLabel,
+  congressOrdinal,
+  getCurrentCongressNumber,
+} from '@/lib/data/congressional-constants';
 
 interface DistrictListingPageProps {
   readonly state?: string;
@@ -87,7 +92,11 @@ export async function DistrictListingPage({ state }: DistrictListingPageProps) {
           >
             ← Home
           </Link>
-          <CqSourceTag source="Census ACS 2020 + Congress.gov 119th" time="Updated daily" compact />
+          <CqSourceTag
+            source={`Census ACS 2020 + Congress.gov ${congressOrdinal(getCurrentCongressNumber())}`}
+            time="Updated daily"
+            compact
+          />
         </div>
 
         <VariantHeader
@@ -95,7 +104,7 @@ export async function DistrictListingPage({ state }: DistrictListingPageProps) {
           title="Federal House districts"
           count={allRows.length}
           countNoun="districts"
-          subChip="119th Congress"
+          subChip={currentCongressLabel()}
           hint="Census 2020 reapportionment · Live Congress.gov roster"
         />
 

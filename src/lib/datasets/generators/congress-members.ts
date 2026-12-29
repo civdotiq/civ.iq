@@ -13,6 +13,7 @@
 
 import { RepresentativesCoreService } from '@/services/core/representatives-core.service';
 import type { DatasetResult, DatasetColumn } from '@/types/dataset';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 const COLUMNS: DatasetColumn[] = [
   {
@@ -80,10 +81,9 @@ export async function generateCongressMembers(): Promise<DatasetResult> {
 
   return {
     metadata: {
-      name: 'Congress Members (119th Congress)',
+      name: `Congress Members (${currentCongressLabel()})`,
       slug: 'congress-members',
-      description:
-        'All current members of the 119th United States Congress including party affiliation, state, district, contact information, and years of service.',
+      description: `All current members of the ${currentCongressLabel()} including party affiliation, state, district, contact information, and years of service.`,
       source: 'unitedstates/congress-legislators',
       sourceUrl: 'https://github.com/unitedstates/congress-legislators',
       generated: new Date().toISOString(),

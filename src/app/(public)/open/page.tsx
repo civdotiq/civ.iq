@@ -13,6 +13,10 @@ import { nostrConfig } from '@/config/nostr.config';
 import { activitypubConfig } from '@/config/activitypub.config';
 import { DATASET_REGISTRY } from '@/lib/datasets';
 import { DatasetSchema, BreadcrumbSchema, DataCatalogSchema } from '@/components/seo/JsonLd';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
+
+// The Congress named on this page changes on January 3 without a deploy.
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://civdotiq.org/open' },
@@ -217,30 +221,18 @@ const DATA_SOURCES: { name: string; url: string; description: string }[] = [
   { name: 'NewsAPI', url: 'https://newsapi.org', description: 'News aggregation' },
 ];
 
-const DATASET_KEYWORDS: Record<string, string[]> = {
-  'congress-members': [
-    'congress',
-    'representatives',
-    'senators',
-    '119th congress',
-    'federal government',
-  ],
+const datasetKeywords = (congress: string): Record<string, string[]> => ({
+  'congress-members': ['congress', 'representatives', 'senators', congress, 'federal government'],
   committees: [
     'congress',
     'committees',
     'committee membership',
-    '119th congress',
+    congress,
     'congressional committees',
   ],
-  'recent-bills': ['congress', 'legislation', 'bills', '119th congress', 'federal law'],
-  'recent-votes': [
-    'congress',
-    'roll call votes',
-    'voting records',
-    '119th congress',
-    'legislative votes',
-  ],
-  'vote-positions': ['congress', 'member votes', 'voting positions', '119th congress', 'roll call'],
+  'recent-bills': ['congress', 'legislation', 'bills', congress, 'federal law'],
+  'recent-votes': ['congress', 'roll call votes', 'voting records', congress, 'legislative votes'],
+  'vote-positions': ['congress', 'member votes', 'voting positions', congress, 'roll call'],
   'campaign-finance': [
     'campaign finance',
     'FEC',
@@ -277,7 +269,7 @@ const DATASET_KEYWORDS: Record<string, string[]> = {
     'executive orders',
     'federal regulations',
   ],
-};
+});
 
 const DATASET_SAME_AS: Record<string, string> = {
   'congress-members': 'https://api.congress.gov/v3/member',
@@ -334,11 +326,11 @@ export default function OpenDataPage() {
           source={dataset.source}
           sourceUrl={dataset.sourceUrl}
           temporalCoverage={`2025-01/${new Date().toISOString().slice(0, 7)}`}
-          keywords={DATASET_KEYWORDS[dataset.slug]}
+          keywords={datasetKeywords(currentCongressLabel().toLowerCase())[dataset.slug]}
           variableMeasured={dataset.columnLabels}
           includedInDataCatalog={{ name: 'CIV.IQ Bulk Datasets', url: `${BASE_URL}/api/download` }}
           sameAs={DATASET_SAME_AS[dataset.slug]}
-          version="119th-congress"
+          version={currentCongressLabel().toLowerCase().replace(' ', '-')}
         />
       ))}
       <div className="max-w-5xl mx-auto px-grid-3 py-grid-6">

@@ -9,9 +9,11 @@ import { Users, Building2, Scale, ChevronDown } from 'lucide-react';
 import committeesData from '@/data/committees-with-subcommittees.json';
 import { BreadcrumbSchema, ItemListSchema, CollectionPageSchema } from '@/components/seo/JsonLd';
 import { SITE_OG_IMAGES } from '@/lib/social/site-og-image';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 // Fully static page - no revalidation needed
 export const dynamic = 'force-static';
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://civdotiq.org/committees' },
@@ -229,7 +231,7 @@ export default function CommitteesPage() {
           <h1 className="text-4xl font-bold text-gray-900 mb-3">Congressional Committees</h1>
           <p className="text-xl text-gray-600 mb-2">
             Explore all {totalCommittees} committees and {totalSubcommittees} subcommittees in the
-            119th Congress
+            {currentCongressLabel()}
           </p>
           <p className="text-sm text-gray-500">Data from Congress.gov and Wikipedia</p>
         </div>

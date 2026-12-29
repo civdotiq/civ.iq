@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useEnhancedDistrictData } from '@/hooks/useEnhancedDistrictData';
 import { getStateName } from '@/lib/data/us-states';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 interface DistrictHeaderProps {
   zipCode: string;
@@ -313,7 +314,7 @@ export function DistrictHeader({ zipCode, className = '' }: DistrictHeaderProps)
               {formatDistrictName(districtData.state, districtData.number)}
             </h3>
             <span className="px-2 py-1 bg-civiq-blue/10 text-civiq-blue text-xs font-medium">
-              119th Congress
+              {currentCongressLabel()}
             </span>
           </div>
           <p className="text-sm text-civiq-green mb-4">

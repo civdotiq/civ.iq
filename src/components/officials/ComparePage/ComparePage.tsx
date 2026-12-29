@@ -13,6 +13,7 @@ import { fetchSide, formatCount, formatDollars, pacSharePercent, smallDonorPerce
 import type { CompareSidePayload } from './types';
 import { formatDateOnly } from '@/lib/utils/date-only';
 import { SenateVoteFreshnessClient } from '@/components/votes/SenateVoteFreshnessClient';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 interface ComparePageProps {
   bioguideA: string;
@@ -77,11 +78,11 @@ export function ComparePage({ bioguideA, bioguideB }: ComparePageProps) {
 
   const congressLabel = a.official?.chamber === b.official?.chamber ? a.official?.chamber : 'Mixed';
   const headerSummary = (() => {
-    if (!a.official || !b.official) return '119th Congress';
+    if (!a.official || !b.official) return currentCongressLabel();
     if (a.official.chamber === b.official.chamber) {
-      return `119th Congress · ${a.official.chamber}`;
+      return `${currentCongressLabel()} · ${a.official.chamber}`;
     }
-    return `119th Congress · ${a.official.chamber} vs ${b.official.chamber}`;
+    return `${currentCongressLabel()} · ${a.official.chamber} vs ${b.official.chamber}`;
   })();
 
   const numericA = (val: number | null | undefined) =>

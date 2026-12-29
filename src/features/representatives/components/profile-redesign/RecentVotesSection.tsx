@@ -17,6 +17,7 @@ import { groupVotesByMeasure, voteKind, type VoteGroup } from './vote-groups';
 import { PartyBreakdown, TallyBar, useVoteTally } from './VoteTally';
 import { formatDateOnly } from '@/lib/utils/date-only';
 import { SenateVoteFreshnessClient } from '@/components/votes/SenateVoteFreshnessClient';
+import { newCongressEmptyNote } from '@/lib/data/congressional-constants';
 
 interface RecentVotesSectionProps {
   bioguideId: string;
@@ -207,9 +208,10 @@ export function RecentVotesSection({
           message={
             error
               ? 'Voting data is temporarily unavailable — the upstream government API did not respond.'
-              : `No recent roll-call votes returned for this member from ${
+              : (newCongressEmptyNote('roll-call votes') ??
+                `No recent roll-call votes returned for this member from ${
                   chamber === 'Senate' ? 'Senate.gov' : 'Congress.gov'
-                }.`
+                }.`)
           }
         />
       ) : (

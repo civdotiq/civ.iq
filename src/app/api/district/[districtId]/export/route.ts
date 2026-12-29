@@ -17,6 +17,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
 import type { DistrictExport } from '@/types/export';
+import { currentCongressLabel, currentCongressYears } from '@/lib/data/congressional-constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -125,7 +126,7 @@ export async function GET(
         license: 'Public Domain',
         platform: 'CIV.IQ',
         districtId: districtId.toUpperCase(),
-        congress: '119th Congress (2025-2027)',
+        congress: `${currentCongressLabel()} (${currentCongressYears().start}-${currentCongressYears().end})`,
       },
       district: {
         id: district.id,

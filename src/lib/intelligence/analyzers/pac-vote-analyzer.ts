@@ -15,7 +15,7 @@
  * Pattern: vote-finance-analyzer.ts
  */
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { getCurrentCongressNumber, currentCongressLabel } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { PLAIN_LANGUAGE_RULES } from '@/lib/ai/plain-language';
@@ -199,7 +199,7 @@ async function computeAndCache(
 
   const sc = new SourceCollector();
   sc.add('FEC disbursements', `${getCurrentElectionCycle()} cycle`);
-  sc.add('Congress.gov roll calls', '119th Congress');
+  sc.add('Congress.gov roll calls', currentCongressLabel());
 
   const insight: PACVoteInsight = {
     committeeId,

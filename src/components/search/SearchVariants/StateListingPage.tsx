@@ -13,6 +13,7 @@ import { VariantFacetCard } from './VariantFacetCard';
 import { VariantPagination } from './VariantPagination';
 import { VariantEmptyState } from './VariantEmptyState';
 import type { VariantFacetGroup, VariantSidebarItem } from './types';
+import { congressOrdinal, getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 
 const REGIONS: ReadonlyArray<'Northeast' | 'Midwest' | 'South' | 'West'> = [
   'Northeast',
@@ -92,7 +93,11 @@ export async function StateListingPage({ region }: StateListingPageProps) {
           >
             ← Home
           </Link>
-          <CqSourceTag source="Congress.gov 119th + Census region" time="Updated daily" compact />
+          <CqSourceTag
+            source={`Congress.gov ${congressOrdinal(getCurrentCongressNumber())} + Census region`}
+            time="Updated daily"
+            compact
+          />
         </div>
 
         <VariantHeader

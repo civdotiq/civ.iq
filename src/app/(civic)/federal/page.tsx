@@ -7,6 +7,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BreadcrumbSchema } from '@/components/seo/JsonLd';
 import { SITE_OG_IMAGES } from '@/lib/social/site-og-image';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
+
+// The Congress named on this page changes on January 3 without a deploy.
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://civdotiq.org/federal' },
@@ -48,7 +52,7 @@ const categories = [
       {
         name: 'Congress',
         href: '/congress',
-        detail: 'Overview of the 119th Congress with party breakdown and demographics',
+        detail: `Overview of the ${currentCongressLabel()} with party breakdown and demographics`,
       },
       {
         name: 'Districts',
@@ -168,8 +172,8 @@ export default function FederalPage() {
 
         <h1 className="text-3xl font-bold mb-2">Federal government</h1>
         <p className="text-gray-600 dark:text-gray-400 mb-1">
-          Data from official government sources covering the 119th Congress, federal agencies, and
-          elections.
+          Data from official government sources covering the {currentCongressLabel()}, federal
+          agencies, and elections.
         </p>
         <p className="text-sm text-gray-400 dark:text-gray-500 mb-8">
           15 sections &middot; 7 data sources

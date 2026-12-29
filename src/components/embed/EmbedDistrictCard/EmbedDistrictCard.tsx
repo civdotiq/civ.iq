@@ -11,6 +11,7 @@
 
 import { CqLabel, CqChip } from '@/components/cq';
 import { EmbedFooter } from '../EmbedFooter';
+import { congressOrdinal, getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import '../embed-print.css';
 
 interface EmbedDistrictData {
@@ -129,7 +130,8 @@ export function EmbedDistrictCard({ districtId, district }: EmbedDistrictCardPro
               fontFamily: 'var(--font-mono)',
             }}
           >
-            {district.geography.majorCities[0] ?? district.name} · 119th Congr.
+            {district.geography.majorCities[0] ?? district.name} ·{' '}
+            {congressOrdinal(getCurrentCongressNumber())} Congr.
           </div>
         </div>
 

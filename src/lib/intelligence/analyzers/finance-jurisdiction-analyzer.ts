@@ -45,6 +45,7 @@ import {
   readPeerScores,
 } from './shared';
 import type { FinanceJurisdictionInsight, PeerComparison } from '../types';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 /**
  * Outcome shape that carries a human-readable `unavailableReason` when the
@@ -181,7 +182,7 @@ async function computeAndCache(
 
   const sc = new SourceCollector();
   sc.add('FEC individual filings', `${getCurrentElectionCycle()} cycle`);
-  sc.add('Congress.gov committees', '119th Congress');
+  sc.add('Congress.gov committees', currentCongressLabel());
 
   const insight: FinanceJurisdictionInsight = {
     bioguideId,

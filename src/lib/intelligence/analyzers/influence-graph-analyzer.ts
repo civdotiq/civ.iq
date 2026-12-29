@@ -55,6 +55,7 @@ import type {
   OutcomeSignal,
   PeerComparison,
 } from '../types';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 /** Redis cache TTL: 7 days */
 const CACHE_TTL = 7 * 24 * 60 * 60;
@@ -161,7 +162,7 @@ async function computeAndCache(
   const { narrative, source } = await generateNarrative(bioguideId, graphChains, graphStats, peer);
 
   const sc = new SourceCollector();
-  sc.add('Influence chain data', '119th Congress', graphChains.length);
+  sc.add('Influence chain data', currentCongressLabel(), graphChains.length);
   sc.add('Federal Register API', 'Current', graphStats.regulationLinks);
   sc.add('EPA/OSHA enforcement', 'Recent', graphStats.enforcementLinks);
 

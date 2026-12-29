@@ -6,7 +6,7 @@
 
 'use client';
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { getCurrentCongressNumber, currentCongressLabel } from '@/lib/data/congressional-constants';
 import React, { useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { RepLink } from '@/components/shared/links/EntityLinks';
@@ -420,7 +420,7 @@ export default function CommitteeMembers({ committee }: CommitteeMembersProps) {
 
               {/* Legislation Column */}
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                119th Congress Bills
+                {currentCongressLabel()} Bills
               </th>
             </tr>
           </thead>
@@ -531,7 +531,7 @@ export default function CommitteeMembers({ committee }: CommitteeMembersProps) {
                           <div className="flex items-center justify-center py-4">
                             <div className="animate-spin h-6 w-6 border-b-2 border-civiq-blue"></div>
                             <span className="ml-2 text-sm text-gray-600">
-                              Loading 119th Congress bills...
+                              Loading {currentCongressLabel()} bills...
                             </span>
                           </div>
                         )}
@@ -546,7 +546,7 @@ export default function CommitteeMembers({ committee }: CommitteeMembersProps) {
                           <div>
                             <div className="flex items-center justify-between mb-3">
                               <h4 className="text-sm font-semibold text-gray-900">
-                                119th Congress Legislation
+                                {currentCongressLabel()} Legislation
                               </h4>
                               <div className="flex gap-4 text-xs text-gray-600">
                                 <span>
@@ -567,7 +567,7 @@ export default function CommitteeMembers({ committee }: CommitteeMembersProps) {
 
                             {memberBills[member.representative.bioguideId]?.bills?.length === 0 ? (
                               <p className="text-sm text-gray-500 text-center py-2">
-                                No bills found for the 119th Congress
+                                No bills found for the {currentCongressLabel()}
                               </p>
                             ) : (
                               <div className="space-y-2">

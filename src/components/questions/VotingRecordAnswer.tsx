@@ -97,6 +97,8 @@ interface VotingRecordAnswerProps {
   fullRecord: FullRecordLink;
   /** Senators only: how current the stored Senate votes are. */
   senateVoteFreshness?: VoteFreshness | null;
+  /** Why there are no votes, when that is known. */
+  emptyNote?: string | null;
 }
 
 function FullRecordCta({ fullRecord }: { fullRecord: FullRecordLink }) {
@@ -120,10 +122,12 @@ function RecentVotesPod({
   votes,
   fullRecord,
   senateVoteFreshness,
+  emptyNote,
 }: {
   votes: VotesData | null;
   fullRecord: FullRecordLink;
   senateVoteFreshness?: VoteFreshness | null;
+  emptyNote?: string | null;
 }) {
   const freshness = senateVoteFreshness ? (
     <SenateVoteFreshness freshness={senateVoteFreshness} className="mb-3" />
@@ -134,7 +138,7 @@ function RecentVotesPod({
         <h2 className="type-sm font-semibold text-black mb-3">Recent votes</h2>
         {freshness}
         <p className="type-sm text-gray-500">
-          Voting record data is not yet available for this representative.
+          {emptyNote ?? 'Voting record data is not yet available for this representative.'}
         </p>
         <FullRecordCta fullRecord={fullRecord} />
       </div>
@@ -345,6 +349,7 @@ export function VotingRecordAnswer({
   bills,
   fullRecord,
   senateVoteFreshness,
+  emptyNote,
 }: VotingRecordAnswerProps) {
   return (
     <>
@@ -352,6 +357,7 @@ export function VotingRecordAnswer({
         votes={votes}
         fullRecord={fullRecord}
         senateVoteFreshness={senateVoteFreshness}
+        emptyNote={emptyNote}
       />
       <LegislationPod bills={bills} />
       <VotingStatsPod votes={votes} />

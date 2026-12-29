@@ -5,6 +5,7 @@
 
 'use client';
 
+import { currentCongressLabel, currentCongressYears } from '@/lib/data/congressional-constants';
 import useSWR from 'swr';
 
 interface CongressStats {
@@ -61,14 +62,13 @@ export function CongressStatsBox() {
 
   const { byParty, demographics } = stats;
   const hasGender =
-    demographics.genderDistribution &&
-    demographics.genderDistribution.unknown < stats.total.members;
+    demographics.genderDistribution && demographics.genderDistribution.unknown === 0;
   const senateTotal = stats.total.senate;
   const houseTotal = stats.total.house;
 
   return (
     <div className="bg-white border-2 border-gray-200 p-4 my-6 space-y-4">
-      <h3 className="font-bold text-gray-800">119th Congress at a Glance</h3>
+      <h3 className="font-bold text-gray-800">{currentCongressLabel()} at a glance</h3>
 
       {/* Headline stats */}
       <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
@@ -156,7 +156,9 @@ export function CongressStatsBox() {
         </div>
       )}
 
-      <p className="text-xs text-gray-400">Source: Congress.gov member data</p>
+      <p className="text-xs text-gray-400">
+        Source: congress-legislators member roster. Representatives include non-voting delegates.
+      </p>
     </div>
   );
 }
@@ -194,7 +196,7 @@ function PartyRow({
 function StatsBoxFallback() {
   return (
     <div className="bg-white border-2 border-gray-200 p-4 my-6">
-      <h3 className="font-bold text-gray-800 mb-3">119th Congress at a Glance</h3>
+      <h3 className="font-bold text-gray-800 mb-3">{currentCongressLabel()} at a glance</h3>
       <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
         <div>
           <dt className="text-gray-500">Senators</dt>
@@ -210,7 +212,7 @@ function StatsBoxFallback() {
         </div>
         <div>
           <dt className="text-gray-500">Session</dt>
-          <dd className="text-2xl font-bold text-gray-900">2025-27</dd>
+          <dd className="text-2xl font-bold text-gray-900">{`${currentCongressYears().start}-${currentCongressYears().end}`}</dd>
         </div>
       </dl>
       <p className="text-xs text-gray-400 mt-3">

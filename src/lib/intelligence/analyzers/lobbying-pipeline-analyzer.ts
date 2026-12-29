@@ -17,7 +17,7 @@
  * Pattern: finance-jurisdiction-analyzer.ts
  */
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { getCurrentCongressNumber, currentCongressLabel } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { cachedFetch } from '@/lib/cache';
@@ -152,7 +152,7 @@ async function computeAndCache(
 
   const sc = new SourceCollector();
   sc.add('Senate LDA filings', 'complete corpus', data.filingCount);
-  sc.add('Congress.gov bills', '119th Congress', stats.matchedBillCount);
+  sc.add('Congress.gov bills', currentCongressLabel(), stats.matchedBillCount);
 
   const insight: LobbyingPipelineInsight = {
     committeeCode,

@@ -65,7 +65,7 @@ const QUESTION_TEMPLATES: QuestionTemplate[] = [
     category: 'how',
     questionPattern: 'How does {name} vote?',
     descriptionPattern:
-      "Review {name}'s ({party}-{state}) recent votes, sponsored bills, and voting patterns in the 119th Congress.",
+      "Review {name}'s ({party}-{state}) recent votes, sponsored bills, and voting patterns in the {congress}.",
     entityType: 'representative',
     dataSources: [
       '/api/representative/[id]',
@@ -79,7 +79,7 @@ const QUESTION_TEMPLATES: QuestionTemplate[] = [
     category: 'what',
     questionPattern: 'What bills has {name} sponsored?',
     descriptionPattern:
-      "Browse {name}'s ({party}-{state}) sponsored and cosponsored legislation in the 119th Congress, including policy area breakdown.",
+      "Browse {name}'s ({party}-{state}) sponsored and cosponsored legislation in the {congress}, including policy area breakdown.",
     entityType: 'representative',
     dataSources: ['/api/representative/[id]', '/api/representative/[id]/bills'],
     relatedSlugs: ['voting-record', 'campaign-contributions'],
@@ -108,9 +108,9 @@ const QUESTION_TEMPLATES: QuestionTemplate[] = [
     slug: 'stock-trades',
     category: 'what',
     questionPattern: 'What stock trades has {name} reported?',
-    titlePattern: '{name} stock trades (119th Congress)',
+    titlePattern: '{name} stock trades ({congress})',
     descriptionPattern:
-      'Stock trades {name} ({party}-{state}) has reported in the 119th Congress, as filed in STOCK Act periodic transaction reports. Dates, assets, and value ranges.',
+      'Stock trades {name} ({party}-{state}) has reported in the {congress}, as filed in STOCK Act periodic transaction reports. Dates, assets, and value ranges.',
     entityType: 'representative',
     dataSources: ['/api/representative/[id]', '/api/representative/[id]/stock-trades'],
     relatedSlugs: ['campaign-contributions', 'voting-record'],
@@ -199,8 +199,8 @@ export function getTemplatesByEntityType(
 
 /**
  * Fill placeholders in a pattern string.
- * Accepts any Record<string, string> — e.g., { name, party, state } for
- * representatives, { name, chamber } for committees, { name } for topics.
+ * Accepts any Record<string, string> — e.g., { name, party, state, congress }
+ * for representatives, { name, chamber } for committees, { name } for topics.
  */
 export function fillPattern(pattern: string, vars: Record<string, string>): string {
   let result = pattern;

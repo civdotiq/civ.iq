@@ -21,6 +21,7 @@ import { BillsTable } from './BillsTable';
 import { RegulationsList } from './RegulationsList';
 import { isoToReadable } from './data';
 import type { IssueTopicPageProps, OrgsPayload, PolicyAreaPayload } from './types';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 const fetcher = async <T,>(url: string): Promise<T | null> => {
   const res = await fetch(url);
@@ -131,7 +132,7 @@ export function IssueTopicPage({
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          119th Congress · As of {dataAsOf}
+          {currentCongressLabel()} · As of {dataAsOf}
         </span>
       </div>
 
