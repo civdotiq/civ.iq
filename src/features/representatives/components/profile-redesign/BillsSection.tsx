@@ -5,6 +5,7 @@
 
 'use client';
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import React from 'react';
 import { BillLink } from '@/components/shared/links/EntityLinks';
 import type { BillsResponse } from '../BillsTab';
@@ -41,7 +42,7 @@ function billSlug(bill: SponsoredBill): string | null {
   const cleanType = bill.type.toLowerCase().replace(/\./g, '');
   const cleanNumber = bill.number.match(/\d+/)?.[0];
   if (!cleanNumber) return null;
-  return `${bill.congress || 119}-${cleanType}-${cleanNumber}`;
+  return `${bill.congress || getCurrentCongressNumber()}-${cleanType}-${cleanNumber}`;
 }
 
 /** Display citation, e.g. "H.R. 9206". */

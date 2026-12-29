@@ -17,7 +17,7 @@
 import { createHash } from 'crypto';
 import logger from '@/lib/logging/simple-logger';
 import { findCongressionalDistrictLayer } from '@/lib/census-geocoder';
-import { currentOfficeholderVintage } from '@/lib/census-vintage';
+import { currentOfficeholderVintage, STATE_LEGISLATIVE_VINTAGE } from '@/lib/census-vintage';
 import { govCache } from '@/services/cache';
 import type {
   CensusGeocodeRequest,
@@ -127,33 +127,34 @@ export class CensusGeocoderService {
 
       // Make API request
       logger.info('Geocoding address via Census API', { addressHash, state: request.state });
+      const stateLegislative =
+        !options.vintage && vintage !== STATE_LEGISLATIVE_VINTAGE
+          ? this.fetchStateLegislative(url, point, addressHash)
+          : undefined;
       const response = await this.makeGeocodeRequest(url);
 
-      let districtInfo: ParsedDistrictInfo;
-      if (point) {
-        const geographies = (response as unknown as CensusPointResponse).result?.geographies;
-        if (!geographies) {
-          throw new CensusGeocoderException(
-            CensusGeocoderError.MISSING_DISTRICT_DATA,
-            'No geographic data found for this location'
-          );
+      const districtInfo = this.parseResponse(response, point);
+
+      // State legislative lines keep their own vintage after Congress switches.
+      let complete = true;
+      if (stateLegislative) {
+        const state = await stateLegislative;
+        if (state) {
+          districtInfo.upperDistrict = state.upperDistrict;
+          districtInfo.lowerDistrict = state.lowerDistrict;
+          districtInfo.sldVintage = state.sldVintage;
+        } else {
+          complete = false; // don't keep a half answer for a week
         }
-        districtInfo = this.parseGeographies(geographies, '', point);
-      } else {
-        this.validateResponse(response);
-        // validateResponse guarantees a first match with geographies.
-        const match = response.result.addressMatches[0]!;
-        districtInfo = this.parseGeographies(match.geographies, match.matchedAddress, {
-          lat: match.coordinates.y,
-          lon: match.coordinates.x,
-        });
       }
 
       // Cache result
-      await govCache.set(cacheKey, districtInfo, {
-        ttl: this.CACHE_TTL,
-        source: 'census-geocoder',
-      });
+      if (complete) {
+        await govCache.set(cacheKey, districtInfo, {
+          ttl: this.CACHE_TTL,
+          source: 'census-geocoder',
+        });
+      }
 
       logger.info('Census geocoding successful', {
         addressHash,
@@ -183,6 +184,49 @@ export class CensusGeocoderService {
         error
       );
     }
+  }
+
+  /** The same lookup on the state legislative vintage; null when it fails. */
+  private static async fetchStateLegislative(
+    url: URL,
+    point: { lat: number; lon: number } | undefined,
+    addressHash: string
+  ): Promise<ParsedDistrictInfo | null> {
+    const stateUrl = new URL(url);
+    stateUrl.searchParams.set('vintage', STATE_LEGISLATIVE_VINTAGE);
+    try {
+      return this.parseResponse(await this.makeGeocodeRequest(stateUrl), point);
+    } catch (error) {
+      logger.warn('State legislative district lookup failed', {
+        addressHash,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }
+  }
+
+  /** Check a response and parse its districts. */
+  private static parseResponse(
+    response: CensusGeocodeResponse,
+    point?: { lat: number; lon: number }
+  ): ParsedDistrictInfo {
+    if (point) {
+      const geographies = (response as unknown as CensusPointResponse).result?.geographies;
+      if (!geographies) {
+        throw new CensusGeocoderException(
+          CensusGeocoderError.MISSING_DISTRICT_DATA,
+          'No geographic data found for this location'
+        );
+      }
+      return this.parseGeographies(geographies, '', point);
+    }
+    this.validateResponse(response);
+    // validateResponse guarantees a first match with geographies.
+    const match = response.result.addressMatches[0]!;
+    return this.parseGeographies(match.geographies, match.matchedAddress, {
+      lat: match.coordinates.y,
+      lon: match.coordinates.x,
+    });
   }
 
   /**

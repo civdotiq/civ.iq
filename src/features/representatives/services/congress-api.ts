@@ -8,6 +8,7 @@ import {
   getCongressDateRange,
   getNextHouseElection,
   getNextSenateElectionFromTermEnd,
+  getCurrentSessionNumber,
 } from '@/lib/data/congressional-constants';
 import { unstable_cache as cache } from 'next/cache';
 import type {
@@ -587,10 +588,12 @@ async function getHouseVotesByMember(
     // Use the real Congress.gov House Roll Call API service
     const { congressRollCallAPI } = await import('./congress-rollcall-api');
 
+    const congress = getCurrentCongressNumber();
+    const session = getCurrentSessionNumber();
     const memberVotes = await congressRollCallAPI.getMemberVotingHistory(
       bioguideId,
-      119, // 119th Congress
-      1, // Session 1
+      congress,
+      session,
       20 // Limit to 20 recent votes
     );
 
@@ -618,11 +621,11 @@ async function getHouseVotesByMember(
       chamber: 'House' as const,
       rollNumber: vote.rollCallNumber,
       voteType: 'roll-call',
-      sessionNumber: 1,
+      sessionNumber: session,
       isKeyVote: false,
       category: 'Legislative' as const,
       metadata: {
-        sourceUrl: `https://api.congress.gov/v3/house/rollCall/119/1/${vote.rollCallNumber}`,
+        sourceUrl: `https://api.congress.gov/v3/house/rollCall/${congress}/${session}/${vote.rollCallNumber}`,
         lastUpdated: new Date().toISOString(),
         confidence: 'high',
         memberVoteData: null,

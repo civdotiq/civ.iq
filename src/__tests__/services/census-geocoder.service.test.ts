@@ -19,6 +19,8 @@ import {
   SITTING_119TH_VINTAGE,
   LATEST_VINTAGE,
 } from '@/lib/census-vintage';
+import { SLD_KEYS_VINTAGE } from '@/lib/data-sources/sld-district-keys';
+import { govCache } from '@/services/cache';
 import lansingSitting from './fixtures/census-lansing-ACS2025_Current.json';
 import lansingLatest from './fixtures/census-lansing-Current_Current.json';
 import shreveportSitting from './fixtures/census-shreveport-ACS2025_Current.json';
@@ -122,6 +124,38 @@ describe('CensusGeocoderService.geocodeAddress', () => {
     // 119th map (sitting member): LA-06. 120th map (Nov 2026 ballot): LA-04.
     expect(sitting.congressionalDistrict?.number).toBe('6');
     expect(ballot.congressionalDistrict?.number).toBe('4');
+  });
+});
+
+describe('after the 120th Congress convenes', () => {
+  beforeEach(() => {
+    mockFetch.mockReset();
+    jest.useFakeTimers({ now: CONGRESS_120_CONVENES_MS + 1000 });
+  });
+  afterEach(() => jest.useRealTimers());
+
+  const shreveport = { street: '505 Travis St', city: 'Shreveport', state: 'LA', zip: '71101' };
+  const byVintage = (latest: unknown, sitting: unknown) =>
+    mockFetch.mockImplementation(async (input: string) =>
+      new URL(input).searchParams.get('vintage') === LATEST_VINTAGE ? latest : sitting
+    );
+  const ok = (fixture: unknown) => ({ ok: true, status: 200, json: async () => fixture });
+
+  it('takes Congress from the new lines and state districts from the lines our keys cover', async () => {
+    byVintage(ok(shreveportLatest), ok(shreveportSitting));
+    const info = await CensusGeocoderService.geocodeAddress(shreveport);
+    expect(info.congressionalDistrict?.number).toBe('4');
+    // Matching state members needs this to equal the vintage of our keys.
+    expect(info.sldVintage).toBe(SLD_KEYS_VINTAGE);
+    expect(info.upperDistrict).not.toBeNull();
+  });
+
+  it('still answers for Congress when the state lookup fails, and does not cache it', async () => {
+    jest.mocked(govCache.set).mockClear();
+    byVintage(ok(shreveportLatest), { ok: false, status: 500, statusText: 'down' });
+    const info = await CensusGeocoderService.geocodeAddress(shreveport);
+    expect(info.congressionalDistrict?.number).toBe('4');
+    expect(govCache.set).not.toHaveBeenCalled();
   });
 });
 

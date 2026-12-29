@@ -16,7 +16,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { loadMaplibre } from './maplibre-loader';
 import {
   TIGERWEB_BASE,
-  TIGERWEB_SITTING_LAYERS,
+  sittingCongressionalLayer,
   resolveTigerwebLayer,
 } from '@/lib/tigerweb-layers';
 
@@ -119,12 +119,10 @@ export function RealDistrictMapContainer({
 
     const initializeMap = async () => {
       try {
+        const cdLayer = sittingCongressionalLayer();
         const [maplibregl, cdLayerId] = await Promise.all([
           loadMaplibre(),
-          resolveTigerwebLayer(
-            TIGERWEB_SITTING_LAYERS.cd.name,
-            TIGERWEB_SITTING_LAYERS.cd.fallback
-          ),
+          resolveTigerwebLayer(cdLayer.name, cdLayer.fallback),
         ]);
         if (cancelled || !mapContainer.current) return;
 

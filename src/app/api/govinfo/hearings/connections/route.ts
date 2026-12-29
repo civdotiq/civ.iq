@@ -16,6 +16,7 @@
  * At least one filter is required.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { NextRequest, NextResponse } from 'next/server';
 import { cachedFetch } from '@/lib/cache';
 import logger from '@/lib/logging/simple-logger';
@@ -61,7 +62,7 @@ function transformHearing(pkg: GovInfoPackage): GovInfoDocument {
     id: pkg.packageId,
     title: pkg.title,
     type: 'hearing',
-    congress: parseInt(pkg.congress) || 119,
+    congress: parseInt(pkg.congress) || getCurrentCongressNumber(),
     chamber: parseChamber(pkg.docClass),
     dateIssued: pkg.dateIssued,
     lastModified: pkg.lastModified,

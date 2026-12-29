@@ -74,13 +74,13 @@ async function searchOfficials(query: string, limit: number): Promise<OfficialRe
 }
 
 async function searchBills(query: string, limit: number): Promise<BillResult[]> {
-  const cacheKey = `redesign-search-bills-${query}-${limit}`;
+  const congress = getCurrentCongressNumber();
+  const cacheKey = `redesign-search-bills-${congress}-${query}-${limit}`;
   return cachedFetch(
     cacheKey,
     async () => {
       try {
         if (!process.env.CONGRESS_API_KEY) return [];
-        const congress = process.env.CURRENT_CONGRESS || String(getCurrentCongressNumber());
         const response = await fetch(
           `https://api.congress.gov/v3/bill/${congress}?limit=100&sort=updateDate+desc`,
           {

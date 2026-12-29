@@ -13,7 +13,7 @@
  *   unavailable → render; the browser retries (an outage is never a 404)
  */
 
-import { CURRENT_CONGRESS } from '@/lib/data/congressional-constants';
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 
 class NextNotFoundError extends Error {
   digest = 'NEXT_NOT_FOUND';
@@ -73,12 +73,12 @@ describe('/bill/[billId] slug validation', () => {
 
   it('recoverable slug `hr-7682` 308-redirects to current-Congress canonical', async () => {
     await expect(invoke('hr-7682')).rejects.toThrow(/NEXT_REDIRECT:permanent/);
-    expect(permanentRedirect).toHaveBeenCalledWith(`/bill/${CURRENT_CONGRESS.number}-hr-7682`);
+    expect(permanentRedirect).toHaveBeenCalledWith(`/bill/${getCurrentCongressNumber()}-hr-7682`);
   });
 
   it('recoverable slug `HR7682` 308-redirects (normalized)', async () => {
     await expect(invoke('HR7682')).rejects.toThrow(/NEXT_REDIRECT:permanent/);
-    expect(permanentRedirect).toHaveBeenCalledWith(`/bill/${CURRENT_CONGRESS.number}-hr-7682`);
+    expect(permanentRedirect).toHaveBeenCalledWith(`/bill/${getCurrentCongressNumber()}-hr-7682`);
   });
 
   it('recoverable slug `hr7682-119` 308-redirects to canonical', async () => {

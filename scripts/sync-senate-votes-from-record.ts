@@ -130,16 +130,16 @@ function sameVotes(a: CompactRollCall['votes'], b: CompactRollCall['votes']): bo
 }
 
 async function main(): Promise<void> {
-  // The sitting Congress. A new one (the 120th, from 2027-01-03) has no
-  // snapshot file yet, so the run fails loudly rather than file its votes
-  // under the old one.
+  // The sitting Congress. Each needs its own snapshot file, committed empty
+  // before it convenes (the 120th's was, on 2026-12-28); without one the run
+  // fails loudly rather than file its votes under the old Congress.
   const congress = Number.parseInt(argValue('--congress') ?? `${getCurrentCongressNumber()}`, 10);
   const summaryPath = argValue('--summary');
   if (!DRY_RUN && !process.env.CRON_SECRET) throw new Error('CRON_SECRET is required');
 
   const today = new Date().toISOString().slice(0, 10);
   const year = Number.parseInt(today.slice(0, 4), 10);
-  // Jan 1-2 of an odd year still belong to the outgoing Congress's second session.
+  // Until noon ET on Jan 3 of an odd year it is still the outgoing Congress's second session.
   const session = Math.min(2, year - congressStartYear(congress) + 1);
   if (session < 1 || session > 2) throw new Error(`${year} is not in the ${congress}th Congress`);
 

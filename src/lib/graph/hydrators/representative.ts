@@ -16,6 +16,7 @@
  * Pattern: influence-chain-analyzer.ts
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
 import { getFECIdFromBioguide } from '@/lib/data/bioguide-fec-mapping';
@@ -246,16 +247,18 @@ async function hydrateVotes(
   const nodes: GraphNode[] = [];
   const edges: GraphEdge[] = [];
 
+  const congress = getCurrentCongressNumber();
   const votes =
     chamber === 'House'
-      ? await batchVotingService.getHouseMemberVotes(bioguideId, 119, undefined, MAX_VOTES)
-      : await batchVotingService.getSenateMemberVotes(bioguideId, 119, undefined, MAX_VOTES);
+      ? await batchVotingService.getHouseMemberVotes(bioguideId, congress, undefined, MAX_VOTES)
+      : await batchVotingService.getSenateMemberVotes(bioguideId, congress, undefined, MAX_VOTES);
 
   for (const vote of votes) {
     if (!vote.bill) continue;
 
+    const billCongress = vote.bill.congress || congress;
     const billNumber = vote.bill.number ?? vote.bill.title ?? vote.voteId;
-    const billId = toCanonicalId('bill', `119-${billNumber}`);
+    const billId = toCanonicalId('bill', `${billCongress}-${billNumber}`);
 
     // Only add bill node if not already added (dedup)
     if (!nodes.some(n => n.id === billId)) {
@@ -263,7 +266,7 @@ async function hydrateVotes(
       // — not when it fell back to a title string or vote ID
       const billMatch = billNumber.match(/^(HR|S|HRES|SRES|HJRES|SJRES|HCONRES|SCONRES)\s*(\d+)$/i);
       const profileUrl = billMatch
-        ? `/bill/119-${billMatch[1]!.toLowerCase()}-${billMatch[2]!}`
+        ? `/bill/${billCongress}-${billMatch[1]!.toLowerCase()}-${billMatch[2]!}`
         : undefined;
 
       nodes.push({
@@ -276,7 +279,7 @@ async function hydrateVotes(
         properties: {
           title: vote.bill.title ?? vote.question,
           number: billNumber,
-          congress: 119,
+          congress: billCongress,
         },
         dataAsOf,
         profileUrl,

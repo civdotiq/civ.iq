@@ -14,6 +14,7 @@
  * (eliminates self-referencing HTTP fetches).
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { cachedFetch } from '@/lib/cache';
 import { currentFederalFiscalYearWindow } from '@/lib/helpers/federal-fiscal-year';
 import logger from '@/lib/logging/simple-logger';
@@ -288,7 +289,7 @@ export async function getDistrictBills(
 
       // Steps 3 & 4: Fetch rep's committees and recent bills in parallel
       const fetchLimit = Math.min(limit * 10, 250);
-      const billUrl = new URL('https://api.congress.gov/v3/bill/119');
+      const billUrl = new URL(`https://api.congress.gov/v3/bill/${getCurrentCongressNumber()}`);
       billUrl.searchParams.set('format', 'json');
       billUrl.searchParams.set('limit', fetchLimit.toString());
       billUrl.searchParams.set('sort', 'updateDate+desc');

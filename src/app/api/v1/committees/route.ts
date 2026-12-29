@@ -33,7 +33,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       });
     }
 
-    const congress = process.env.CURRENT_CONGRESS || String(getCurrentCongressNumber());
+    const congress = String(getCurrentCongressNumber());
     const { searchParams } = request.nextUrl;
     const chamber = searchParams.get('chamber');
     const limit = Math.min(

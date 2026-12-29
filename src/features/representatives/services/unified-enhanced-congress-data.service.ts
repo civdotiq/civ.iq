@@ -23,7 +23,10 @@
  * - Comprehensive error handling and logging
  */
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import {
+  getCurrentCongressNumber,
+  getCurrentSessionNumber,
+} from '@/lib/data/congressional-constants';
 import { BaseUnifiedService } from '../../../services/base/unified-base.service';
 import type {
   IUnifiedRepresentativeService,
@@ -40,8 +43,6 @@ import { logger } from '@/lib/logging/logger-edge';
 // Configuration
 const CONGRESS_API_BASE = 'https://api.congress.gov/v3';
 const _SENATE_GOV_BASE = 'https://www.senate.gov';
-const CURRENT_CONGRESS = getCurrentCongressNumber();
-const CURRENT_SESSION = 1;
 
 interface EnhancedVoteData {
   voteId: string;
@@ -210,8 +211,8 @@ export class UnifiedEnhancedCongressDataService
     try {
       // Get enhanced vote data with advanced parsing
       const enhancedVotes = await this.getHouseVotes(
-        options?.congress || CURRENT_CONGRESS,
-        CURRENT_SESSION,
+        options?.congress || getCurrentCongressNumber(),
+        getCurrentSessionNumber(),
         options?.limit || 20
       );
 
@@ -277,8 +278,8 @@ export class UnifiedEnhancedCongressDataService
 
   // Core enhanced functionality - public methods for advanced features
   public async getHouseVotes(
-    congress = CURRENT_CONGRESS,
-    session = CURRENT_SESSION,
+    congress = getCurrentCongressNumber(),
+    session = getCurrentSessionNumber(),
     limit = 20
   ): Promise<EnhancedVoteData[]> {
     const votes: EnhancedVoteData[] = [];
@@ -300,8 +301,8 @@ export class UnifiedEnhancedCongressDataService
   }
 
   public async getSenateVotes(
-    congress = CURRENT_CONGRESS,
-    session = CURRENT_SESSION,
+    congress = getCurrentCongressNumber(),
+    session = getCurrentSessionNumber(),
     limit = 20
   ): Promise<EnhancedVoteData[]> {
     logger.info('Fetching Senate votes with enhanced XML parsing', {

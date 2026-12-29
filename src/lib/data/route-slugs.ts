@@ -3,7 +3,7 @@
  * Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE files.
  */
 
-import { CURRENT_CONGRESS, isServedCongress } from './congressional-constants';
+import { getCurrentCongressNumber, isServedCongress } from './congressional-constants';
 
 const BILL_TYPES = ['hr', 's', 'hres', 'sres', 'hjres', 'sjres', 'hconres', 'sconres'] as const;
 
@@ -57,7 +57,7 @@ export function parseBillSlug(slug: string): BillSlugResult {
     if (isBillType(type!) && Number(number) > 0) {
       return {
         kind: 'recoverable',
-        canonical: `${CURRENT_CONGRESS.number}-${type}-${number}`,
+        canonical: `${getCurrentCongressNumber()}-${type}-${number}`,
       };
     }
     return { kind: 'invalid' };
@@ -78,7 +78,7 @@ export function parseBillSlug(slug: string): BillSlugResult {
     if (isBillType(type!) && Number(number) > 0) {
       return {
         kind: 'recoverable',
-        canonical: `${CURRENT_CONGRESS.number}-${type}-${number}`,
+        canonical: `${getCurrentCongressNumber()}-${type}-${number}`,
       };
     }
     return { kind: 'invalid' };

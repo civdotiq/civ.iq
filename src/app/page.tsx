@@ -60,15 +60,15 @@ type FeatureCard = {
 
 type HomeCounts = { bills: string; committees: string };
 
-// Fallbacks used when Congress.gov is unreachable — the hero shows a stable
-// number rather than breaking or fabricating one.
-const COUNTS_FALLBACK: HomeCounts = { bills: '8,000+ Bills', committees: '40 Committees' };
+// Shown when Congress.gov is unreachable. No numbers: a stored count goes wrong
+// as soon as a new Congress starts again from zero bills.
+const COUNTS_FALLBACK: HomeCounts = { bills: 'Bills', committees: 'Committees' };
 
 async function fetchHomeCounts(): Promise<HomeCounts> {
   const apiKey = process.env.CONGRESS_API_KEY;
   if (!apiKey) return COUNTS_FALLBACK;
 
-  const congress = process.env.CURRENT_CONGRESS || String(getCurrentCongressNumber());
+  const congress = String(getCurrentCongressNumber());
   const headers = {
     Accept: 'application/json',
     'User-Agent': 'CIV.IQ/1.0 (Democratic Platform)',

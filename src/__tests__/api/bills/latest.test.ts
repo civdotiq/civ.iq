@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE files.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { GET } from '@/app/api/bills/latest/route';
 import { createMockRequest } from '../../utils/test-helpers';
 
@@ -243,24 +244,24 @@ describe('/api/bills/latest', () => {
   });
 
   describe('Congress Number', () => {
-    it('should use CURRENT_CONGRESS env var when set', async () => {
+    it('ignores a CURRENT_CONGRESS setting: the calendar decides', async () => {
       process.env = { ...originalEnv, CONGRESS_API_KEY: 'test-api-key', CURRENT_CONGRESS: '118' };
 
       const request = createMockRequest('http://localhost:3000/api/bills/latest');
       await GET(request);
 
       expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining('/bill/118'),
+        expect.stringContaining(`/bill/${getCurrentCongressNumber()}`),
         expect.any(Object)
       );
     });
 
-    it('should default to 119th Congress', async () => {
+    it('uses the sitting Congress', async () => {
       const request = createMockRequest('http://localhost:3000/api/bills/latest');
       const response = await GET(request);
       const data = await response.json();
 
-      expect(data.metadata.congress).toBe(119);
+      expect(data.metadata.congress).toBe(getCurrentCongressNumber());
     });
   });
 

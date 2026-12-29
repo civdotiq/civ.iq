@@ -14,7 +14,10 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import logger from '@/lib/logging/simple-logger';
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import {
+  getCurrentCongressNumber,
+  getServedCongressRange,
+} from '@/lib/data/congressional-constants';
 import {
   refillStatusKey,
   senateRefillHealth,
@@ -678,9 +681,14 @@ async function checkLdaCorpus(): Promise<SourceResult> {
  */
 async function checkSenateVoteRefill(): Promise<SourceResult> {
   const start = Date.now();
-  const note = await getRedisCache().get<SenateRefillStatus>(
-    refillStatusKey(getCurrentCongressNumber())
+  // One note per served Congress; show the first that needs a look, else the
+  // sitting Congress's.
+  const { first, last } = getServedCongressRange();
+  const congresses = Array.from({ length: last - first + 1 }, (_, i) => last - i);
+  const notes = await Promise.all(
+    congresses.map(c => getRedisCache().get<SenateRefillStatus>(refillStatusKey(c)))
   );
+  const note = notes.find(n => senateRefillHealth(n).status !== 'ok') ?? notes[0] ?? null;
   return {
     name: 'Senate vote refill',
     tier: 'standard',

@@ -10,6 +10,10 @@
  * Akamai-blocked from servers, so Senate data is read from Redis only).
  */
 
+import {
+  getCurrentCongressNumber,
+  getCurrentSessionNumber,
+} from '@/lib/data/congressional-constants';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import {
   getSenateVoteMenu,
@@ -29,9 +33,9 @@ const MAX_VOTE_AGE_DAYS = 7;
 /** Upper bound on detail fetches per run. */
 const MAX_ROLLS_PER_RUN = 10;
 
-/** House sessions map to calendar years: odd year = session 1, even = 2. */
+/** Session (1 or 2) of the sitting Congress. */
 export function currentHouseSession(now = new Date()): number {
-  return now.getUTCFullYear() % 2 === 0 ? 2 : 1;
+  return getCurrentSessionNumber(now);
 }
 
 function congressHeaders(apiKey: string): HeadersInit {
@@ -68,7 +72,7 @@ export async function detectVoteEvents(): Promise<CivicEvent[]> {
   const congressApiKey = process.env.CONGRESS_API_KEY;
   if (!congressApiKey) return [];
 
-  const congress = process.env.CURRENT_CONGRESS || '119';
+  const congress = String(getCurrentCongressNumber());
   const session = currentHouseSession();
   const cache = getRedisCache();
   const events: CivicEvent[] = [];
@@ -168,7 +172,7 @@ export async function detectVoteEvents(): Promise<CivicEvent[]> {
  * picked up on a later run once the mirror fills the gap.
  */
 export async function detectSenateVoteEvents(): Promise<CivicEvent[]> {
-  const congress = parseInt(process.env.CURRENT_CONGRESS || '119', 10);
+  const congress = getCurrentCongressNumber();
   const cache = getRedisCache();
   const events: CivicEvent[] = [];
 

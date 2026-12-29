@@ -35,8 +35,6 @@ interface CommitteeMeetingsResponse {
   error?: string;
 }
 
-const CURRENT_CONGRESS = getCurrentCongressNumber();
-
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ committeeId: string }> }
@@ -86,7 +84,7 @@ export async function GET(
         metadata: {
           lastUpdated: new Date().toISOString(),
           dataSource: 'congress.gov',
-          congress: CURRENT_CONGRESS,
+          congress: getCurrentCongressNumber(),
         },
       },
       {
@@ -109,7 +107,7 @@ export async function GET(
         metadata: {
           lastUpdated: new Date().toISOString(),
           dataSource: 'congress.gov',
-          congress: CURRENT_CONGRESS,
+          congress: getCurrentCongressNumber(),
         },
         error: errorMessage,
       },

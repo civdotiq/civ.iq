@@ -6,6 +6,7 @@
 
 'use client';
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import React, { useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { RepLink } from '@/components/shared/links/EntityLinks';
@@ -176,7 +177,9 @@ export default function CommitteeMembers({ committee }: CommitteeMembersProps) {
     }));
 
     try {
-      const response = await fetch(`/api/representative/${bioguideId}/bills?congress=119&limit=5`);
+      const response = await fetch(
+        `/api/representative/${bioguideId}/bills?congress=${getCurrentCongressNumber()}&limit=5`
+      );
       if (!response.ok) throw new Error('Failed to fetch bills');
 
       const data = await response.json();

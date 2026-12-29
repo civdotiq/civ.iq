@@ -1,5 +1,6 @@
 'use client';
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { useState } from 'react';
 import useSWR from 'swr';
 import {
@@ -303,7 +304,7 @@ export function ProfileHybrid({ representative: r }: ProfileHybridProps) {
               summaryLoading
                 ? 'Loading…'
                 : billsSponsoredCount !== undefined && billsSponsoredCount > 0
-                  ? `${currentCongress ?? 119} Congress`
+                  ? `${currentCongress ?? getCurrentCongressNumber()} Congress`
                   : 'Data unavailable'
             }
           />

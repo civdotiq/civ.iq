@@ -27,7 +27,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
 import { buildChamberBaselines } from '@/lib/intelligence/analyzers/chamber-baselines';
 import { refillSenateCorpusAndRecord } from '@/features/representatives/services/senate-votes-snapshot';
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { getServedCongressRange } from '@/lib/data/congressional-constants';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -51,8 +51,14 @@ async function runBuilds() {
       fetchBudgetMs: HOUSE_FETCH_BUDGET_MS - (Date.now() - startTime),
     });
   }
-  // Never throws; saves a status note that /api/health shows.
-  const senateRestore = await refillSenateCorpusAndRecord(getCurrentCongressNumber());
+  // Every served Congress: after a new one convenes, the previous one's vote
+  // pages stay up, and nothing else renews its stored votes. Never throws;
+  // saves a status note per Congress that /api/health shows.
+  const { first, last } = getServedCongressRange();
+  const senateRestore = [];
+  for (let congress = last; congress >= first; congress--) {
+    senateRestore.push(await refillSenateCorpusAndRecord(congress));
+  }
   let senate = null;
   try {
     senate = await buildChamberBaselines('Senate');

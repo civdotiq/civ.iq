@@ -16,6 +16,10 @@
  * mirrored senate.gov vote menu + roll calls (Senate).
  */
 
+import {
+  getCurrentCongressNumber,
+  getCurrentSessionNumber,
+} from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { getVoteDetailsService, UnifiedVoteDetail } from '@/lib/services/vote.service';
 import { getSenateVoteMenu } from '@/features/representatives/services/roll-call-corpus';
@@ -106,14 +110,14 @@ interface HouseVoteListResponse {
   pagination?: { count?: number };
 }
 
-/** Congress number for a date: the 119th began Jan 2025. */
+/** Congress sitting at a moment. */
 export function congressForDate(now: Date): number {
-  return Math.floor((now.getUTCFullYear() - 1789) / 2) + 1;
+  return getCurrentCongressNumber(now);
 }
 
-/** House sessions map to calendar years: odd year = session 1, even = 2. */
+/** Session (1 or 2) under way at a moment. */
 export function sessionForDate(now: Date): number {
-  return now.getUTCFullYear() % 2 === 0 ? 2 : 1;
+  return getCurrentSessionNumber(now);
 }
 
 /**

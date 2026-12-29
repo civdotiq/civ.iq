@@ -10,7 +10,7 @@ import {
   isValidFecCommitteeId,
   isCongressionalSystemCode,
 } from '@/lib/data/route-slugs';
-import { CURRENT_CONGRESS } from '@/lib/data/congressional-constants';
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 
 describe('parseBillSlug', () => {
   describe('canonical shape', () => {
@@ -41,7 +41,7 @@ describe('parseBillSlug', () => {
   });
 
   describe('recoverable shapes', () => {
-    const currentCongress = String(CURRENT_CONGRESS.number);
+    const currentCongress = String(getCurrentCongressNumber());
 
     it('recovers `<type>-<number>` by assuming current Congress', () => {
       expect(parseBillSlug('hr-7682')).toEqual({

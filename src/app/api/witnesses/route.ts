@@ -11,7 +11,6 @@ import logger from '@/lib/logging/simple-logger';
 export const dynamic = 'force-dynamic';
 
 const CONGRESS_API_KEY = process.env.CONGRESS_API_KEY;
-const CURRENT_CONGRESS = getCurrentCongressNumber();
 
 // Types for witness data
 interface Witness {
@@ -80,7 +79,7 @@ async function fetchMeetingDetails(
   if (!CONGRESS_API_KEY) return null;
 
   try {
-    const url = `https://api.congress.gov/v3/committee-meeting/${CURRENT_CONGRESS}/${chamber.toLowerCase()}/${eventId}`;
+    const url = `https://api.congress.gov/v3/committee-meeting/${getCurrentCongressNumber()}/${chamber.toLowerCase()}/${eventId}`;
     const response = await fetch(url, {
       headers: { Accept: 'application/json', 'X-API-Key': CONGRESS_API_KEY || '' },
     });
@@ -118,7 +117,7 @@ async function aggregateWitnesses(
       for (const ch of chambers) {
         try {
           // Fetch recent meetings (last 100 to get good witness coverage)
-          const listUrl = `https://api.congress.gov/v3/committee-meeting/${CURRENT_CONGRESS}/${ch}?limit=100`;
+          const listUrl = `https://api.congress.gov/v3/committee-meeting/${getCurrentCongressNumber()}/${ch}?limit=100`;
           const listResponse = await fetch(listUrl, {
             headers: { Accept: 'application/json', 'X-API-Key': CONGRESS_API_KEY || '' },
           });
@@ -161,7 +160,7 @@ async function aggregateWitnesses(
                   eventDate: detail.date,
                   chamber: detail.chamber === 'House' ? 'House' : 'Senate',
                   committees: detail.committees?.map(c => c.name) ?? [],
-                  congressGovUrl: `https://www.congress.gov/event/${CURRENT_CONGRESS}th-Congress/${ch}-event/${detail.eventId}`,
+                  congressGovUrl: `https://www.congress.gov/event/${getCurrentCongressNumber()}th-Congress/${ch}-event/${detail.eventId}`,
                 });
               }
             }
@@ -233,7 +232,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<WitnessSea
         metadata: {
           generatedAt: new Date().toISOString(),
           dataSource: 'congress.gov',
-          congress: CURRENT_CONGRESS,
+          congress: getCurrentCongressNumber(),
           searchQuery: searchQuery ?? undefined,
         },
       },
@@ -256,7 +255,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<WitnessSea
         metadata: {
           generatedAt: new Date().toISOString(),
           dataSource: 'congress.gov',
-          congress: CURRENT_CONGRESS,
+          congress: getCurrentCongressNumber(),
         },
         error: errorMessage,
       },

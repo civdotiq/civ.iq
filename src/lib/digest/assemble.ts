@@ -18,7 +18,10 @@ import { cachedFetch } from '@/lib/cache';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { BillSummaryCache } from '@/features/legislation/services/ai/bill-summary-cache';
 import { attachVoteMeanings, attachCachedVoteMeanings } from './vote-meaning';
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import {
+  getCurrentCongressNumber,
+  getCurrentSessionNumber,
+} from '@/lib/data/congressional-constants';
 import { getFECIdFromBioguide } from '@/lib/data/bioguide-fec-mapping';
 import { isValidStateCode, getStateName } from '@/lib/data/us-states';
 import { fecApiService } from '@/lib/fec/fec-api-service';
@@ -130,7 +133,7 @@ async function fetchWeekVotes(
   state: string
 ): Promise<{ votes: DigestVote[]; failed: boolean }> {
   const congress = getCurrentCongressNumber(weekStart);
-  const session = weekEnd.getUTCFullYear() % 2 === 1 ? 1 : 2;
+  const session = getCurrentSessionNumber(weekStart);
   const lookback = Math.min(
     VOTE_LOOKBACK_MAX,
     VOTE_LOOKBACK_BASE + VOTE_LOOKBACK_PER_WEEK * weeksAgo(weekStart, new Date())

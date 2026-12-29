@@ -12,7 +12,10 @@
  * - Both: Return identical Vote objects with consistent field structure
  */
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import {
+  getCurrentCongressNumber,
+  getCurrentSessionNumber,
+} from '@/lib/data/congressional-constants';
 import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
@@ -284,9 +287,10 @@ async function getHouseVotes(
     const { batchVotingService } =
       await import('@/features/representatives/services/batch-voting-service');
 
+    const congress = getCurrentCongressNumber();
     const memberVotes = await batchVotingService.getHouseMemberVotes(
       bioguideId,
-      119, // 119th Congress
+      congress,
       undefined, // newest votes across both sessions
       limit, // Limit votes
       bypassCache // Bypass cache for testing
@@ -320,20 +324,23 @@ async function getHouseVotes(
         });
 
         try {
-          // Robust session detection: 119th Congress started in 2025
-          // Congressional sessions: odd years = Session 1, even years = Session 2
-          // Note: Update congressStartYear for 120th Congress in 2027
-          const currentYear = new Date().getFullYear();
-          const sessionNumber = currentYear % 2 === 1 ? 1 : 2;
+          // The vote's own session: roll-call numbers restart each session, so
+          // today's session would look up a different vote with the same number.
+          const voteYear = new Date(vote.date).getUTCFullYear();
+          const sessionNumber = Number.isNaN(voteYear)
+            ? getCurrentSessionNumber()
+            : voteYear % 2 === 1
+              ? 1
+              : 2;
 
           // Log for validation and debugging
           logger.debug('[Vote Enrichment] Session calculated', {
-            currentYear,
-            congress: getCurrentCongressNumber(),
+            voteDate: vote.date,
+            congress,
             calculatedSession: sessionNumber,
           });
           const rollCallDetails = await fetchRollCallVoteDetails(
-            119,
+            congress,
             'house',
             sessionNumber,
             rollNumber
@@ -405,7 +412,7 @@ async function getHouseVotes(
             if (rollCallDetails.legislationType && rollCallDetails.legislationNumber) {
               try {
                 const billDetails = await fetchBillDetails(
-                  119,
+                  vote.bill?.congress ?? congress,
                   rollCallDetails.legislationType,
                   rollCallDetails.legislationNumber
                 );
@@ -600,8 +607,8 @@ export async function GET(
     let cached = false;
 
     // Background processing with aggressive caching for heavy votes endpoint
-    // Include session in cache key so session changes (Jan each year) invalidate stale data
-    const currentSession = new Date().getFullYear() % 2 === 1 ? 1 : 2;
+    // Include Congress and session in cache key so changes in January invalidate stale data
+    const currentSession = `${getCurrentCongressNumber()}-${getCurrentSessionNumber()}`;
     const cacheKey = `votes:${bioguideId}:${chamber}:${currentSession}:${limit}`;
 
     try {

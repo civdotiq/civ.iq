@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE files.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { NextRequest, NextResponse } from 'next/server';
 import { cachedFetch } from '@/lib/cache';
 import logger from '@/lib/logging/simple-logger';
@@ -58,7 +59,7 @@ interface CongressReportsApiResponse {
  */
 async function _fetchCommitteeReports(committeeId: string): Promise<CommitteeReport[]> {
   return cachedFetch(
-    `committee-reports-${committeeId}`,
+    `committee-reports-${getCurrentCongressNumber()}-${committeeId}`,
     async () => {
       try {
         logger.info('Fetching reports for committee', { committeeId });
@@ -76,7 +77,7 @@ async function _fetchCommitteeReports(committeeId: string): Promise<CommitteeRep
         const chamber = getCommitteeChamber(committeeId);
 
         const response = await fetch(
-          `${baseUrl}/committee-report/119/${chamber}?committee=${congressCommitteeId}&limit=20`,
+          `${baseUrl}/committee-report/${getCurrentCongressNumber()}/${chamber}?committee=${congressCommitteeId}&limit=20`,
           {
             headers: {
               Accept: 'application/json',

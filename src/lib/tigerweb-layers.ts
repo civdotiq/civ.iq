@@ -10,6 +10,7 @@
  */
 
 import logger from '@/lib/logging/simple-logger';
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 
 export const TIGERWEB_BASE =
   'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Legislative/MapServer';
@@ -17,12 +18,33 @@ export const TIGERWEB_BASE =
 // Layers in TIGERweb Legislative MapServer for the SITTING bodies' lines
 // (see src/lib/census-vintage.ts). Census renumbers layers each vintage
 // (Sept 2026: layers 0-2 became the 120th Congress / 2026 legislatures), so
-// they are resolved by name; the IDs are only fallbacks.
+// they are resolved by name; the IDs are only fallbacks (checked 2026-12-28).
 export const TIGERWEB_SITTING_LAYERS = {
-  cd: { name: '119th Congressional Districts', fallback: 4 },
-  upper: { name: '2024 State Legislative Districts - Upper', fallback: 5 },
-  lower: { name: '2024 State Legislative Districts - Lower', fallback: 6 },
+  upper: { name: '2024 State Legislative Districts - Upper', fallback: 9 },
+  lower: { name: '2024 State Legislative Districts - Lower', fallback: 10 },
 } as const;
+
+const CONGRESSIONAL_LAYER_FALLBACKS: Record<number, number> = { 119: 8, 120: 0 };
+
+/**
+ * The sitting Congress's district lines, switching when a new Congress
+ * convenes. `field` is the layer's district-number column, which is named
+ * after the Congress.
+ */
+export function sittingCongressionalLayer(now: Date = new Date()): {
+  congress: number;
+  name: string;
+  fallback: number;
+  field: string;
+} {
+  const congress = getCurrentCongressNumber(now);
+  return {
+    congress,
+    name: `${congress}th Congressional Districts`,
+    fallback: CONGRESSIONAL_LAYER_FALLBACKS[congress] ?? 0,
+    field: `CD${congress}`,
+  };
+}
 
 const layerIdPromises = new Map<string, Promise<number>>();
 

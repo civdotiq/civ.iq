@@ -147,6 +147,13 @@ describe('refillSenateCorpusAndRecord', () => {
     expect(store.get(refillStatusKey(119))).toEqual({ value: status, ttl: SEVEN_DAYS });
   });
 
+  it('accepts the 120th Congress snapshot, committed empty before its first vote', async () => {
+    const snapshot = await loadSenateVotesSnapshot(120);
+    expect(snapshot?.congress).toBe(120);
+    const status = await refillSenateCorpusAndRecord(120);
+    expect(status).toMatchObject({ congress: 120, ok: true, snapshotFound: true, error: null });
+  });
+
   it('records a missing snapshot file as a failure', async () => {
     const status = await refillSenateCorpusAndRecord(118);
     expect(status).toMatchObject({ ok: false, snapshotFound: false, rollsChecked: 0 });

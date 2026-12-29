@@ -11,6 +11,7 @@
 
 import {
   getCurrentCongressNumber,
+  getCurrentSessionNumber,
   getServedCongressRange,
   isServedCongress,
   getCurrentCongressSession,
@@ -22,6 +23,7 @@ import {
   getNextSenateElectionFromTermEnd,
   CONGRESS_SESSIONS,
 } from '@/lib/data/congressional-constants';
+import { CONGRESS_120_CONVENES_MS } from '@/lib/census-vintage';
 
 describe('getCurrentCongressNumber', () => {
   it('returns 119 throughout 2026', () => {
@@ -34,14 +36,28 @@ describe('getCurrentCongressNumber', () => {
     expect(getCurrentCongressNumber(new Date('2027-01-02T23:59:59Z'))).toBe(119);
   });
 
-  it('rolls to the new Congress at Jan 3 UTC of an odd year', () => {
-    expect(getCurrentCongressNumber(new Date('2027-01-03T00:00:00Z'))).toBe(120);
+  it('rolls to the new Congress at noon ET on Jan 3 of an odd year', () => {
+    expect(getCurrentCongressNumber(new Date('2027-01-03T16:59:59Z'))).toBe(119);
+    expect(getCurrentCongressNumber(new Date('2027-01-03T17:00:00Z'))).toBe(120);
+    // The address lookup switches district lines at the same instant.
+    expect(getCurrentCongressNumber(new Date(CONGRESS_120_CONVENES_MS))).toBe(120);
+    expect(getCurrentCongressNumber(new Date(CONGRESS_120_CONVENES_MS - 1))).toBe(119);
     expect(getCurrentCongressNumber(new Date('2027-06-01T00:00:00Z'))).toBe(120);
   });
 
   it('handles the 2025 boundary the same way', () => {
     expect(getCurrentCongressNumber(new Date('2025-01-02T12:00:00Z'))).toBe(118);
-    expect(getCurrentCongressNumber(new Date('2025-01-03T00:00:00Z'))).toBe(119);
+    expect(getCurrentCongressNumber(new Date('2025-01-03T17:00:00Z'))).toBe(119);
+  });
+});
+
+describe('getCurrentSessionNumber', () => {
+  it('stays in session 2 until the new Congress begins', () => {
+    expect(getCurrentSessionNumber(new Date('2025-06-01T00:00:00Z'))).toBe(1);
+    expect(getCurrentSessionNumber(new Date('2026-12-28T00:00:00Z'))).toBe(2);
+    expect(getCurrentSessionNumber(new Date('2027-01-02T12:00:00Z'))).toBe(2);
+    expect(getCurrentSessionNumber(new Date('2027-01-03T17:00:00Z'))).toBe(1);
+    expect(getCurrentSessionNumber(new Date('2028-02-01T00:00:00Z'))).toBe(2);
   });
 });
 

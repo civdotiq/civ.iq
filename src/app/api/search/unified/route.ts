@@ -343,7 +343,8 @@ async function searchStateLegislators(
  * Search bills directly from Congress.gov API
  */
 async function searchBills(query: string, limit: number): Promise<Bill[]> {
-  const cacheKey = `bills-search-${query}-${limit}`;
+  const congress = getCurrentCongressNumber();
+  const cacheKey = `bills-search-${congress}-${query}-${limit}`;
 
   return cachedFetch(
     cacheKey,
@@ -354,7 +355,6 @@ async function searchBills(query: string, limit: number): Promise<Bill[]> {
           return [];
         }
 
-        const congress = process.env.CURRENT_CONGRESS || String(getCurrentCongressNumber());
         const response = await fetch(
           `https://api.congress.gov/v3/bill/${congress}?limit=100&sort=updateDate+desc`,
           {

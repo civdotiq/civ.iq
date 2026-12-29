@@ -1,5 +1,6 @@
 'use client';
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import useSWR from 'swr';
 import Link from 'next/link';
 import { CqChip, CqLabel } from '@/components/cq';
@@ -61,7 +62,7 @@ export function BillsPanel({ representative: r }: BillsPanelProps) {
   const totalSponsored = data?.totalSponsored ?? data?.sponsored?.count ?? sponsored.length;
   const totalCosponsored = data?.totalCosponsored ?? data?.cosponsored?.count ?? 0;
   const recent = sponsored.slice(0, 8);
-  const congress = sponsored[0]?.congress ?? 119;
+  const congress = sponsored[0]?.congress ?? getCurrentCongressNumber();
 
   return (
     <div>

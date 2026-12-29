@@ -26,18 +26,6 @@ export const dynamic = 'force-dynamic';
 /** Query parameters this route understands; anything else is reported in meta.warnings. */
 const SUPPORTED_PARAMS = ['congress', 'sort', 'limit', 'offset'] as const;
 
-/**
- * The Congress to query when the caller doesn't name one.
- *
- * CURRENT_CONGRESS is an operator override; a non-numeric or out-of-scope
- * value falls back to the date-derived number rather than reaching
- * Congress.gov as garbage.
- */
-function resolveDefaultCongress(): number {
-  const override = Number.parseInt(process.env.CURRENT_CONGRESS ?? '', 10);
-  return isServedCongress(override) ? override : getCurrentCongressNumber();
-}
-
 interface CongressBill {
   congress: number;
   latestAction?: { actionDate: string; text: string };
@@ -64,7 +52,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     // `congress` is new as of 2026-08-27. Callers were already guessing it —
     // rejecting an out-of-range value breaks nobody, since no value worked
     // before, and a silent fallback would repeat the bug this change fixes.
-    const defaultCongress = resolveDefaultCongress();
+    const defaultCongress = getCurrentCongressNumber();
     const congressParam = searchParams.get('congress');
     let congress = defaultCongress;
     if (congressParam !== null) {
