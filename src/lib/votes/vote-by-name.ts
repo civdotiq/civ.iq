@@ -55,7 +55,7 @@ export function officialCandidates(
 ): CandidateTotal[] {
   return (totals ?? [])
     .map(t => ({ name: t.candidate ?? '', votes: t.total ?? 0 }))
-    .filter(c => c.votes > 0 && !/^(|present|not voting)$/i.test(c.name))
+    .filter(c => c.name && c.votes > 0 && !/^(present|not voting)$/i.test(c.name))
     .sort((a, b) => b.votes - a.votes);
 }
 
