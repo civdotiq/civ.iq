@@ -12,6 +12,7 @@
 
 import vacanciesData from './vacancies.json';
 import { partyAdjective } from '@/lib/party-label';
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 
 export type VacancyReason =
   'death' | 'resignation' | 'expulsion' | 'executive_appointment' | 'other';
@@ -77,6 +78,9 @@ export function isVacancyFilled(vacancy: CongressionalVacancy): boolean {
  * member in office, so it is not a vacancy.
  */
 function isOpenSeat(v: CongressionalVacancy): boolean {
+  // A new House fills every seat at once, so the last Congress's House
+  // vacancies end with it. Senate vacancies carry over.
+  if (v.chamber === 'House' && getCurrentCongressNumber() > data.congress) return false;
   if (!v.vacantSince || new Date(v.vacantSince) > new Date()) return false;
   return !hasSuccessorInstalled(v);
 }

@@ -34,6 +34,10 @@ import {
   getNextSenateElectionFromTermEnd,
 } from '@/lib/data/congressional-constants';
 import { bioguideUrl, wikidataUrl, wikipediaUrl } from '@/lib/outside-ids';
+import { ClerkListNote } from '@/components/lookup/ClerkListNote';
+import { TermEndedNote } from '@/components/lookup/TermEndedNote';
+import { chamberPartyCounts } from '@/lib/data/party-counts';
+import { getAllEnhancedRepresentatives } from '@/features/representatives/services/congress.service';
 import { FormerMemberProfile } from '@/features/representatives/components/FormerMemberProfile';
 import {
   chamberName,
@@ -336,7 +340,7 @@ export default async function RepresentativeProfilePage({
           person={{
             name,
             alternateName: officialNameIfDifferent(representative),
-            description: `Former member of Congress from ${stateName} (${service.join('; ')})`,
+            description: `Former ${representative.justLeftHouse ? 'House member' : 'member of Congress'} from ${stateName} (${service.join('; ')})`,
             image: representative.imageUrl,
             sameAs,
             identifier: identifiers,
@@ -355,6 +359,7 @@ export default async function RepresentativeProfilePage({
           name={name}
           state={representative.state}
           facts={facts}
+          justLeftHouse={representative.justLeftHouse}
         />
       </>
     );
@@ -448,30 +453,37 @@ export default async function RepresentativeProfilePage({
     !representative.status ||
     representative.status === 'active' ||
     representative.status === 'pending_resignation';
-  const lede = isCurrentMember
-    ? memberLede({
-        name: commonName(representative),
-        surname:
-          representative.fullName?.last?.trim() || representative.name.split(' ').pop() || '',
-        party: partyAdjective(representative.party),
-        chamber: representative.chamber,
-        role: representative.role,
-        stateName: getStateName(representative.state) || representative.state,
-        district: representative.district,
-        terms: representative.terms ?? [],
-        nextElection:
-          representative.chamber === 'House'
-            ? getNextHouseElection()
-            : representative.currentTerm?.end
-              ? getNextSenateElectionFromTermEnd(
-                  new Date(representative.currentTerm.end).getFullYear()
-                )
-              : null,
-        // Same split as the profile's "Committees" fact.
-        committeeCount: committeeIds.filter(id => !isSubcommitteeId(id)).length,
-        subcommitteeCount: committeeIds.filter(id => isSubcommitteeId(id)).length,
-      })
-    : null;
+  // Once a term has ended, "is the senator" and a next election would be guesses.
+  const lede =
+    isCurrentMember && !representative.termEnded
+      ? memberLede({
+          name: commonName(representative),
+          surname:
+            representative.fullName?.last?.trim() || representative.name.split(' ').pop() || '',
+          party: partyAdjective(representative.party),
+          chamber: representative.chamber,
+          role: representative.role,
+          stateName: getStateName(representative.state) || representative.state,
+          district: representative.district,
+          terms: representative.terms ?? [],
+          nextElection:
+            representative.chamber === 'House'
+              ? getNextHouseElection()
+              : representative.currentTerm?.end
+                ? getNextSenateElectionFromTermEnd(
+                    new Date(representative.currentTerm.end).getFullYear()
+                  )
+                : null,
+          // Same split as the profile's "Committees" fact.
+          committeeCount: committeeIds.filter(id => !isSubcommitteeId(id)).length,
+          subcommitteeCount: committeeIds.filter(id => isSubcommitteeId(id)).length,
+        })
+      : null;
+
+  const partyCounts = chamberPartyCounts(
+    await getAllEnhancedRepresentatives(),
+    representative.chamber
+  );
 
   return (
     <>
@@ -484,6 +496,18 @@ export default async function RepresentativeProfilePage({
         </div>
 
         <MemberStatusBanner representative={representative} />
+        {representative.termEnded && (
+          <div className="container mx-auto px-grid-2 md:px-grid-4 mb-grid-3">
+            <TermEndedNote />
+          </div>
+        )}
+        {representative.fromClerkList && (
+          <div className="container mx-auto px-grid-2 md:px-grid-4 mb-grid-3">
+            <ClerkListNote {...representative.fromClerkList}>
+              {`${commonName(representative)}’s term for this seat began on January 3, 2027. More details will appear as official records are updated.`}
+            </ClerkListNote>
+          </div>
+        )}
 
         {/* Server-rendered key facts for AI citation and crawlers (visually hidden, in DOM for SEO) */}
         <CitableFacts representative={representative} summary={null} />
@@ -512,6 +536,7 @@ export default async function RepresentativeProfilePage({
             party={representative.party}
             state={representative.state}
             chamber={representative.chamber}
+            partyCounts={partyCounts}
             committees={committeeLinks}
             totalCommittees={committeeLinks.length}
             dataSource="Congress.gov API"

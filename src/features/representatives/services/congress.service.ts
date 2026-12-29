@@ -32,6 +32,8 @@ import { getCommitteeName } from '@/lib/data/committee-names';
 import fs from 'fs';
 import path from 'path';
 import { goesByName } from '../utils/common-name';
+import { applyHouseHandoff } from '@/lib/data-sources/members-elect/house-handoff';
+import { getCongressDateRange, getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 
 // Caucus membership data type
 interface CaucusMembershipData {
@@ -328,7 +330,8 @@ export interface CongressLegislatorName {
 
 export interface CongressLegislatorBio {
   birthday?: string;
-  gender: 'M' | 'F';
+  /** Unknown for a new member until the roster records it. */
+  gender?: 'M' | 'F';
   religion?: string;
 }
 
@@ -363,6 +366,8 @@ export interface CongressLegislator {
   bio: CongressLegislatorBio;
   terms: CongressLegislatorTerm[];
   leadership_roles?: CongressLegislatorLeadership[];
+  /** Set when this seat comes from the House Clerk's unofficial list (house-handoff.ts). */
+  fromClerkList?: { source: string; published: string };
 }
 
 export interface CongressLegislatorSocialMedia {
@@ -464,7 +469,17 @@ export async function legislatorsFileCheckedAt(): Promise<string | null> {
   return time && !Number.isNaN(Date.parse(time)) ? time : null;
 }
 
-async function fetchCurrentLegislators(): Promise<CongressLegislator[]> {
+/**
+ * True when a member's last recorded term ended as the sitting Congress
+ * convened: the roster hasn't recorded who holds the seat now, so nobody can
+ * say it is still them. In practice, senators, for the hours it takes to update.
+ */
+function termHasEnded(term: CongressLegislatorTerm): boolean {
+  const { start } = getCongressDateRange(getCurrentCongressNumber());
+  return new Date(term.end).getTime() <= start.getTime();
+}
+
+async function fetchRosterFile(): Promise<CongressLegislator[]> {
   return persistentCachedFetch(
     LEGISLATORS_KEY,
     async () => {
@@ -520,6 +535,15 @@ async function fetchCurrentLegislators(): Promise<CongressLegislator[]> {
     },
     6 * 60 * 60 // 6 hours cache - data doesn't change frequently
   );
+}
+
+/**
+ * Everyone serving now. Applied to the downloaded file on every read, not
+ * cached with it, so the House changes over at noon ET on January 3 whatever
+ * the age of the saved copy.
+ */
+async function fetchCurrentLegislators(): Promise<CongressLegislator[]> {
+  return applyHouseHandoff(await fetchRosterFile()).current;
 }
 
 /**
@@ -903,16 +927,26 @@ export async function getEnhancedRepresentative(
   bioguideId: string
 ): Promise<EnhancedRepresentative | null> {
   try {
-    const [legislators, socialMedia, committeeMemberships, committees] = await Promise.all([
-      fetchCurrentLegislators(),
+    const [rosterFile, socialMedia, committeeMemberships, committees] = await Promise.all([
+      fetchRosterFile(),
       fetchSocialMediaData(),
       fetchCommitteeMemberships(),
       fetchCommittees(),
     ]);
 
+    const { current: legislators, departed } = applyHouseHandoff(rosterFile);
+
     // Find the legislator by bioguide ID in current data
     let legislator = legislators.find(l => l.id.bioguide === bioguideId);
     let isHistorical = false;
+
+    // Left the House at the changeover, before the roster file moved them to
+    // its historical list.
+    const justLeftHouse = legislator ? undefined : departed.find(l => l.id.bioguide === bioguideId);
+    if (justLeftHouse) {
+      legislator = justLeftHouse;
+      isHistorical = true;
+    }
 
     logger.info('Looking for legislator in current data', {
       bioguideId,
@@ -1040,6 +1074,9 @@ export async function getEnhancedRepresentative(
 
       // Status information
       isHistorical,
+      ...(justLeftHouse ? { justLeftHouse: true } : {}),
+      ...(!isHistorical && termHasEnded(currentTerm) ? { termEnded: true } : {}),
+      ...(legislator.fromClerkList ? { fromClerkList: legislator.fromClerkList } : {}),
       ...(() => {
         const info = getMemberStatus({
           bioguideId: legislator.id.bioguide,
@@ -1156,7 +1193,8 @@ function getRosterMemoTtlMinutes(): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 60;
 }
 
-let rosterMemo: { data: EnhancedRepresentative[]; expiresAt: number } | null = null;
+let rosterMemo: { data: EnhancedRepresentative[]; expiresAt: number; congress: number } | null =
+  null;
 let rosterInFlight: Promise<EnhancedRepresentative[]> | null = null;
 
 /**
@@ -1179,7 +1217,9 @@ export function resetCongressMemos(): void {
  * Get all enhanced representatives
  */
 export async function getAllEnhancedRepresentatives(): Promise<EnhancedRepresentative[]> {
-  if (rosterMemo && Date.now() < rosterMemo.expiresAt) {
+  // A roster built before a Congress convened is wrong the moment it does.
+  const congress = getCurrentCongressNumber();
+  if (rosterMemo && rosterMemo.congress === congress && Date.now() < rosterMemo.expiresAt) {
     // Hand out a shallow copy so a caller sorting the result in place cannot
     // reorder the roster for everyone else on this instance.
     return rosterMemo.data.slice();
@@ -1194,7 +1234,7 @@ export async function getAllEnhancedRepresentatives(): Promise<EnhancedRepresent
         // [] on upstream failure, and caching that would hide a real outage
         // behind a full TTL window. Same guard as cachedFetch's.
         if (reps.length > 0) {
-          rosterMemo = { data: reps, expiresAt: Date.now() + ROSTER_MEMO_TTL_MS };
+          rosterMemo = { data: reps, expiresAt: Date.now() + ROSTER_MEMO_TTL_MS, congress };
         }
         return reps;
       })
@@ -1329,7 +1369,7 @@ async function buildEnhancedRepresentatives(): Promise<EnhancedRepresentative[]>
           role,
           imageUrl: `/api/representative-photo/${legislator.id.bioguide}`, // Add photo URL
           yearsInOffice: calculateYearsInOffice(),
-          nextElection: calculateNextElection(),
+          nextElection: termHasEnded(currentTerm) ? undefined : calculateNextElection(),
           terms: [...legislator.terms]
             .reverse() // newest first, also for two terms in one Congress
             .map(term => {
@@ -1403,6 +1443,8 @@ async function buildEnhancedRepresentatives(): Promise<EnhancedRepresentative[]>
           },
 
           leadershipRoles: legislator.leadership_roles,
+          ...(termHasEnded(currentTerm) ? { termEnded: true } : {}),
+          ...(legislator.fromClerkList ? { fromClerkList: legislator.fromClerkList } : {}),
         } as EnhancedRepresentative;
       })
       .filter((rep): rep is EnhancedRepresentative => rep !== null);

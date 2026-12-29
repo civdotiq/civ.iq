@@ -18,6 +18,8 @@ import { profileDatesLine } from '@/lib/provenance/profile-dates-line';
 import { AdministrativeAreaSchema } from '@/components/seo/JsonLd';
 import DistrictPageClient from './DistrictPageClient';
 import { SeatWithoutMember } from './SeatWithoutMember';
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { isRedrawnFor2026 } from '@/lib/data/redistricting-2026';
 
 const NON_VOTING: Record<string, string> = {
   DC: 'Delegate',
@@ -144,6 +146,9 @@ export default async function DistrictPage({ params, searchParams }: DistrictPag
         initialDistrict={data.status === 'found' ? data.district : null}
         lede={data.status === 'found' ? districtLede(data.district) : null}
         datesLine={profileDatesLine(dates)}
+        newLines={
+          isRedrawnFor2026(parsed.canonical.slice(0, 2)) && getCurrentCongressNumber() >= 120
+        }
       />
     </>
   );

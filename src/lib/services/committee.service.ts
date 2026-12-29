@@ -14,6 +14,7 @@ import {
   fetchCommitteeMemberships,
   getAllEnhancedRepresentatives,
 } from '@/features/representatives/services/congress.service';
+import { rosterTtl } from '@/lib/cache/roster-ttl';
 
 // Helper function to parse subcommittee IDs (e.g., "SSGA20" -> { parentId: "SSGA", subcommitteeNum: "20" })
 function parseSubcommitteeId(committeeId: string): {
@@ -370,7 +371,7 @@ async function fetchCommitteeFromCongressLegislators(
         return null;
       }
     },
-    24 * 60 * 60 // 24 hour cache
+    rosterTtl(24 * 60 * 60) // at most 24 hours
   );
 }
 

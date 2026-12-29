@@ -18,6 +18,7 @@ import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { cachedFetch } from '@/lib/cache';
 import { currentFederalFiscalYearWindow } from '@/lib/helpers/federal-fiscal-year';
 import logger from '@/lib/logging/simple-logger';
+import { rosterTtl } from '@/lib/cache/roster-ttl';
 import {
   getCommitteesForAgency,
   getTopicsForCommittee,
@@ -436,7 +437,7 @@ export async function getDistrictBills(
         ...(topAgencyResult === null || billList === null ? { incomplete: true } : {}),
       };
     },
-    6 * 60 * 60,
+    rosterTtl(6 * 60 * 60),
     result => !result?.incomplete
   );
 }

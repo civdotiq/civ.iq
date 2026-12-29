@@ -153,6 +153,7 @@ export function ProfileRedesign({ representative, lede, profileDates }: ProfileR
   );
 
   const nextElection = useMemo(() => {
+    if (representative.termEnded) return null;
     if (representative.chamber === 'House') {
       return getNextHouseElection();
     }
@@ -164,7 +165,7 @@ export function ProfileRedesign({ representative, lede, profileDates }: ProfileR
       );
     }
     return null;
-  }, [representative.chamber, representative.currentTerm?.end]);
+  }, [representative.chamber, representative.currentTerm?.end, representative.termEnded]);
 
   // Subcommittee seats ("HSHM09") are separate assignments, not extra committees.
   const fullCommitteeCount = useMemo(

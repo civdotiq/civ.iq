@@ -48,7 +48,9 @@ export function goesByName(n: LegislatorNameParts, bioguideId?: string): string 
       .split(/\s+/)
       .filter(word => !/^[A-Z]\.$/.test(word))
       .join(' ');
-    if (withoutInitials) return withoutInitials;
+    // "J. D. Ford" goes by the initials: dropping them would leave a surname.
+    if (withoutInitials && withoutInitials !== last) return withoutInitials;
+    if (withoutInitials) return official;
   }
   return [n.first?.trim(), last].filter(Boolean).join(' ');
 }

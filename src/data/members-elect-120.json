@@ -6,2647 +6,6213 @@
       "bioguideId": "B001323",
       "name": "Nicholas Begich",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Nicholas",
+        "middle": "J.",
+        "last": "Begich",
+        "suffix": "III",
+        "official": "Nicholas J. Begich III"
+      },
+      "office": "153 Cannon House Office Building",
+      "phone": "202-225-5765"
     },
     "AL-01": {
       "bioguideId": "C001054",
       "name": "Jerry Carl",
       "party": "R",
-      "priorCongress": 118
+      "priorCongress": 118,
+      "nameParts": {
+        "first": "Jerry",
+        "middle": "L.",
+        "last": "Carl",
+        "official": "Jerry L. Carl"
+      },
+      "office": "245 Cannon House Office Building",
+      "phone": "202-225-2901"
     },
     "AL-02": {
       "bioguideId": "F000481",
       "name": "Shomari Figures",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Shomari",
+        "last": "Figures",
+        "official": "Shomari Figures"
+      },
+      "office": "225 Cannon House Office Building",
+      "phone": "202-225-4931"
     },
     "AL-03": {
       "bioguideId": "R000575",
       "name": "Mike Rogers",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mike",
+        "last": "Rogers",
+        "official": "Mike Rogers"
+      },
+      "office": "2469 Rayburn House Office Building",
+      "phone": "202-225-3261"
     },
     "AL-04": {
       "bioguideId": "A000055",
       "name": "Robert Aderholt",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Robert",
+        "middle": "B.",
+        "last": "Aderholt",
+        "official": "Robert B. Aderholt"
+      },
+      "office": "272 Cannon House Office Building",
+      "phone": "202-225-4876"
     },
     "AL-05": {
       "bioguideId": "S001220",
       "name": "Dale Strong",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Dale",
+        "middle": "W.",
+        "last": "Strong",
+        "official": "Dale W. Strong"
+      },
+      "office": "449 Cannon House Office Building",
+      "phone": "202-225-4801"
     },
     "AL-06": {
       "bioguideId": "P000609",
       "name": "Gary Palmer",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Gary",
+        "middle": "J.",
+        "last": "Palmer",
+        "official": "Gary J. Palmer"
+      },
+      "office": "170 Cannon House Office Building",
+      "phone": "202-225-4921"
     },
     "AL-07": {
       "bioguideId": "S001185",
       "name": "Terri Sewell",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Terri",
+        "middle": "A.",
+        "last": "Sewell",
+        "official": "Terri A. Sewell"
+      },
+      "office": "1035 Longworth House Office Building",
+      "phone": "202-225-2665"
     },
     "AR-01": {
       "bioguideId": "C001087",
       "name": "Eric A. \"Rick\" Crawford",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Eric",
+        "middle": "A. \"Rick\"",
+        "last": "Crawford",
+        "official": "Eric A. \"Rick\" Crawford"
+      },
+      "office": "2422 Rayburn House Office Building",
+      "phone": "202-225-4076"
     },
     "AR-02": {
       "bioguideId": "H001072",
       "name": "J. French Hill",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "J.",
+        "middle": "French",
+        "last": "Hill",
+        "official": "J. French Hill"
+      },
+      "office": "1111 Longworth House Office Building",
+      "phone": "202-225-2506"
     },
     "AR-03": {
       "bioguideId": "W000809",
       "name": "Steve Womack",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Steve",
+        "last": "Womack",
+        "official": "Steve Womack"
+      },
+      "office": "2183 Rayburn House Office Building",
+      "phone": "202-225-4301"
     },
     "AR-04": {
       "bioguideId": "W000821",
       "name": "Bruce Westerman",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Bruce",
+        "last": "Westerman",
+        "official": "Bruce Westerman"
+      },
+      "office": "202 Cannon House Office Building",
+      "phone": "202-225-3772"
     },
     "AS-AL": {
       "bioguideId": "R000600",
       "name": "Aumua Amata Coleman Radewagen",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Aumua Amata",
+        "middle": "Coleman",
+        "last": "Radewagen",
+        "official": "Aumua Amata Coleman Radewagen"
+      },
+      "office": "2001 Rayburn House Office Building",
+      "phone": "202-225-8577"
     },
     "AZ-01": {
       "bioguideId": "S001238",
       "name": "Amish Shah",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Amish",
+        "last": "Shah",
+        "official": "Amish Shah"
+      },
+      "office": "1039 Longworth House Office Building",
+      "phone": "202-225-2190"
     },
     "AZ-02": {
       "bioguideId": "C001132",
       "name": "Elijah Crane",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Elijah",
+        "last": "Crane",
+        "official": "Elijah Crane"
+      },
+      "office": "307 Cannon House Office Building",
+      "phone": "202-225-3361"
     },
     "AZ-03": {
       "bioguideId": "A000381",
       "name": "Yassamin Ansari",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Yassamin",
+        "last": "Ansari",
+        "official": "Yassamin Ansari"
+      },
+      "office": "461 Cannon House Office Building",
+      "phone": "202-225-4065"
     },
     "AZ-04": {
       "bioguideId": "S001211",
       "name": "Greg Stanton",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Greg",
+        "last": "Stanton",
+        "official": "Greg Stanton"
+      },
+      "office": "207 Cannon House Office Building",
+      "phone": "202-225-9888"
     },
     "AZ-05": {
       "bioguideId": "L000616",
       "name": "Mark Lamb",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Mark",
+        "last": "Lamb",
+        "official": "Mark Lamb"
+      },
+      "office": "143 Cannon House Office Building",
+      "phone": "202-225-2635"
     },
     "AZ-06": {
       "bioguideId": "M001247",
       "name": "JoAnna Mendoza",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "JoAnna",
+        "last": "Mendoza",
+        "official": "JoAnna Mendoza"
+      },
+      "office": "1523 Longworth House Office Building",
+      "phone": "202-225-2542"
     },
     "AZ-07": {
       "bioguideId": "G000606",
       "name": "Adelita Grijalva",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Adelita",
+        "middle": "S.",
+        "last": "Grijalva",
+        "official": "Adelita S. Grijalva"
+      },
+      "office": "1410 Longworth House Office Building",
+      "phone": "202-225-2435"
     },
     "AZ-08": {
       "bioguideId": "H001098",
       "name": "Abraham Hamadeh",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Abraham",
+        "middle": "J.",
+        "last": "Hamadeh",
+        "official": "Abraham J. Hamadeh"
+      },
+      "office": "1722 Longworth House Office Building",
+      "phone": "202-225-4576"
     },
     "AZ-09": {
       "bioguideId": "G000565",
       "name": "Paul Gosar",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Paul",
+        "middle": "A.",
+        "last": "Gosar",
+        "official": "Paul A. Gosar"
+      },
+      "office": "2057 Rayburn House Office Building",
+      "phone": "202-225-2315"
     },
     "CA-01": {
       "bioguideId": "M001254",
       "name": "Mike McGuire",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Mike",
+        "last": "McGuire",
+        "official": "Mike McGuire"
+      },
+      "office": "1505 Longworth House Office Building",
+      "phone": "202-225-3076"
     },
     "CA-02": {
       "bioguideId": "H001068",
       "name": "Jared Huffman",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jared",
+        "last": "Huffman",
+        "official": "Jared Huffman"
+      },
+      "office": "2330 Rayburn House Office Building",
+      "phone": "202-225-5161"
     },
     "CA-03": {
       "bioguideId": "B001287",
       "name": "Ami Bera",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ami",
+        "last": "Bera",
+        "official": "Ami Bera"
+      },
+      "office": "172 Cannon House Office Building",
+      "phone": "202-225-5716"
     },
     "CA-04": {
       "bioguideId": "J000315",
       "name": "Eric Jones",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Eric",
+        "last": "Jones",
+        "official": "Eric Jones"
+      },
+      "office": "268 Cannon House Office Building",
+      "phone": "202-225-3311"
     },
     "CA-05": {
       "bioguideId": "M001177",
       "name": "Tom McClintock",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Tom",
+        "last": "McClintock",
+        "official": "Tom McClintock"
+      },
+      "office": "2206 Rayburn House Office Building",
+      "phone": "202-225-2511"
     },
     "CA-06": {
       "bioguideId": "P000624",
       "name": "Richard Pan",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Richard",
+        "middle": "J.",
+        "last": "Pan",
+        "official": "Richard J. Pan"
+      },
+      "office": "1524 Longworth House Office Building",
+      "phone": "202-225-2523"
     },
     "CA-07": {
       "bioguideId": "M001163",
       "name": "Doris Matsui",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Doris",
+        "middle": "O.",
+        "last": "Matsui",
+        "official": "Doris O. Matsui"
+      },
+      "office": "2409 Rayburn House Office Building",
+      "phone": "202-225-7163"
     },
     "CA-08": {
       "bioguideId": "G000559",
       "name": "John Garamendi",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "John",
+        "last": "Garamendi",
+        "official": "John Garamendi"
+      },
+      "office": "2108 Rayburn House Office Building",
+      "phone": "202-225-1880"
     },
     "CA-09": {
       "bioguideId": "H001090",
       "name": "Josh Harder",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Josh",
+        "last": "Harder",
+        "official": "Josh Harder"
+      },
+      "office": "506 Cannon House Office Building",
+      "phone": "202-225-4540"
     },
     "CA-10": {
       "bioguideId": "D000623",
       "name": "Mark DeSaulnier",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mark",
+        "last": "DeSaulnier",
+        "official": "Mark DeSaulnier"
+      },
+      "office": "2134 Rayburn House Office Building",
+      "phone": "202-225-2095"
     },
     "CA-11": {
       "bioguideId": "W000834",
       "name": "Scott Wiener",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Scott",
+        "last": "Wiener",
+        "official": "Scott Wiener"
+      },
+      "office": "1513 Longworth House Office Building",
+      "phone": "202-225-4965"
     },
     "CA-12": {
       "bioguideId": "S001231",
       "name": "Lateefah Simon",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Lateefah",
+        "last": "Simon",
+        "official": "Lateefah Simon"
+      },
+      "office": "271 Cannon House Office Building",
+      "phone": "202-225-2661"
     },
     "CA-13": {
       "bioguideId": "G000605",
       "name": "Adam Gray",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Adam",
+        "last": "Gray",
+        "official": "Adam Gray"
+      },
+      "office": "209 Cannon House Office Building",
+      "phone": "202-225-1947"
     },
     "CA-14": {
       "bioguideId": "W000832",
       "name": "Aisha Wahab",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Aisha",
+        "last": "Wahab",
+        "official": "Aisha Wahab"
+      },
+      "office": "103 Cannon House Office Building",
+      "phone": "202-225-5065"
     },
     "CA-15": {
       "bioguideId": "M001225",
       "name": "Kevin Mullin",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Kevin",
+        "last": "Mullin",
+        "official": "Kevin Mullin"
+      },
+      "office": "2432 Rayburn House Office Building",
+      "phone": "202-225-3531"
     },
     "CA-16": {
       "bioguideId": "L000607",
       "name": "Sam Liccardo",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Sam",
+        "middle": "T.",
+        "last": "Liccardo",
+        "official": "Sam T. Liccardo"
+      },
+      "office": "1210 Longworth House Office Building",
+      "phone": "202-225-8104"
     },
     "CA-17": {
       "bioguideId": "K000389",
       "name": "Ro Khanna",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ro",
+        "last": "Khanna",
+        "official": "Ro Khanna"
+      },
+      "office": "306 Cannon House Office Building",
+      "phone": "202-225-2631"
     },
     "CA-18": {
       "bioguideId": "L000397",
       "name": "Zoe Lofgren",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Zoe",
+        "last": "Lofgren",
+        "official": "Zoe Lofgren"
+      },
+      "office": "1401 Longworth House Office Building",
+      "phone": "202-225-3072"
     },
     "CA-19": {
       "bioguideId": "P000613",
       "name": "Jimmy Panetta",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jimmy",
+        "last": "Panetta",
+        "official": "Jimmy Panetta"
+      },
+      "office": "200 Cannon House Office Building",
+      "phone": "202-225-2861"
     },
     "CA-20": {
       "bioguideId": "F000480",
       "name": "Vince Fong",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Vince",
+        "last": "Fong",
+        "official": "Vince Fong"
+      },
+      "office": "243 Cannon House Office Building",
+      "phone": "202-225-2915"
     },
     "CA-21": {
       "bioguideId": "C001059",
       "name": "Jim Costa",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jim",
+        "last": "Costa",
+        "official": "Jim Costa"
+      },
+      "office": "2081 Rayburn House Office Building",
+      "phone": "202-225-3341"
     },
     "CA-22": {
       "bioguideId": "V000140",
       "name": "Randy Villegas",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Randy",
+        "last": "Villegas",
+        "official": "Randy Villegas"
+      },
+      "office": "1318 Longworth House Office Building",
+      "phone": "202-225-4695"
     },
     "CA-23": {
       "bioguideId": "O000019",
       "name": "Jay Obernolte",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jay",
+        "last": "Obernolte",
+        "official": "Jay Obernolte"
+      },
+      "office": "2227 Rayburn House Office Building",
+      "phone": "202-225-5861"
     },
     "CA-24": {
       "bioguideId": "C001112",
       "name": "Salud Carbajal",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Salud",
+        "middle": "O.",
+        "last": "Carbajal",
+        "official": "Salud O. Carbajal"
+      },
+      "office": "2331 Rayburn House Office Building",
+      "phone": "202-225-3601"
     },
     "CA-25": {
       "bioguideId": "R000599",
       "name": "Raul Ruiz",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Raul",
+        "last": "Ruiz",
+        "official": "Raul Ruiz"
+      },
+      "office": "2371 Rayburn House Office Building",
+      "phone": "202-225-5330"
     },
     "CA-26": {
       "bioguideId": "I000059",
       "name": "Jacqui Irwin",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jacqui",
+        "middle": "V.",
+        "last": "Irwin",
+        "official": "Jacqui V. Irwin"
+      },
+      "office": "1107 Longworth House Office Building",
+      "phone": "202-225-5811"
     },
     "CA-27": {
       "bioguideId": "W000830",
       "name": "George Whitesides",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "George",
+        "last": "Whitesides",
+        "official": "George Whitesides"
+      },
+      "office": "2350 Rayburn House Office Building",
+      "phone": "202-225-1956"
     },
     "CA-28": {
       "bioguideId": "C001080",
       "name": "Judy Chu",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Judy",
+        "last": "Chu",
+        "official": "Judy Chu"
+      },
+      "office": "2423 Rayburn House Office Building",
+      "phone": "202-225-5464"
     },
     "CA-29": {
       "bioguideId": "R000620",
       "name": "Luz Rivas",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Luz",
+        "middle": "M.",
+        "last": "Rivas",
+        "official": "Luz M. Rivas"
+      },
+      "office": "1414 Longworth House Office Building",
+      "phone": "202-225-6131"
     },
     "CA-30": {
       "bioguideId": "F000483",
       "name": "Laura Friedman",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Laura",
+        "last": "Friedman",
+        "official": "Laura Friedman"
+      },
+      "office": "150 Cannon House Office Building",
+      "phone": "202-225-4176"
     },
     "CA-31": {
       "bioguideId": "C001123",
       "name": "Gilbert Ray Cisneros",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Gilbert",
+        "middle": "Ray",
+        "last": "Cisneros",
+        "suffix": "Jr.",
+        "official": "Gilbert Ray Cisneros, Jr."
+      },
+      "office": "2463 Rayburn House Office Building",
+      "phone": "202-225-5256"
     },
     "CA-32": {
       "bioguideId": "S000344",
       "name": "Brad Sherman",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Brad",
+        "last": "Sherman",
+        "official": "Brad Sherman"
+      },
+      "office": "2365 Rayburn House Office Building",
+      "phone": "202-225-5911"
     },
     "CA-33": {
       "bioguideId": "A000371",
       "name": "Pete Aguilar",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Pete",
+        "last": "Aguilar",
+        "official": "Pete Aguilar"
+      },
+      "office": "108 Cannon House Office Building",
+      "phone": "202-225-3201"
     },
     "CA-34": {
       "bioguideId": "G000617",
       "name": "Angela Gonzales-Torres",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Angela",
+        "last": "Gonzales-Torres",
+        "official": "Angela Gonzales-Torres"
+      },
+      "office": "122 Cannon House Office Building",
+      "phone": "202-225-6235"
     },
     "CA-35": {
       "bioguideId": "T000474",
       "name": "Norma Torres",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Norma",
+        "middle": "J.",
+        "last": "Torres",
+        "official": "Norma J. Torres"
+      },
+      "office": "2428 Rayburn House Office Building",
+      "phone": "202-225-6161"
     },
     "CA-36": {
       "bioguideId": "L000582",
       "name": "Ted Lieu",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ted",
+        "last": "Lieu",
+        "official": "Ted Lieu"
+      },
+      "office": "2302 Rayburn House Office Building",
+      "phone": "202-225-3976"
     },
     "CA-37": {
       "bioguideId": "K000400",
       "name": "Sydney Kamlager-Dove",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Sydney",
+        "last": "Kamlager-Dove",
+        "official": "Sydney Kamlager-Dove"
+      },
+      "office": "144 Cannon House Office Building",
+      "phone": "202-225-7084"
     },
     "CA-38": {
       "bioguideId": "S001153",
       "name": "Hilda Solis",
       "party": "D",
-      "priorCongress": 111
+      "priorCongress": 111,
+      "nameParts": {
+        "first": "Hilda",
+        "middle": "L.",
+        "last": "Solis",
+        "official": "Hilda L. Solis"
+      },
+      "office": "460 Cannon House Office Building",
+      "phone": "202-225-4111"
     },
     "CA-39": {
       "bioguideId": "T000472",
       "name": "Mark Takano",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mark",
+        "last": "Takano",
+        "official": "Mark Takano"
+      },
+      "office": "2078 Rayburn House Office Building",
+      "phone": "202-225-2305"
     },
     "CA-40": {
       "bioguideId": "C000059",
       "name": "Ken Calvert",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ken",
+        "last": "Calvert",
+        "official": "Ken Calvert"
+      },
+      "office": "2205 Rayburn House Office Building",
+      "phone": "202-225-1986"
     },
     "CA-41": {
       "bioguideId": "S001156",
       "name": "Linda Sánchez",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Linda",
+        "middle": "T.",
+        "last": "Sánchez",
+        "official": "Linda T. Sánchez"
+      },
+      "office": "2309 Rayburn House Office Building",
+      "phone": "202-225-6676"
     },
     "CA-42": {
       "bioguideId": "G000598",
       "name": "Robert Garcia",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Robert",
+        "last": "Garcia",
+        "official": "Robert Garcia"
+      },
+      "office": "109 Cannon House Office Building",
+      "phone": "202-225-7924"
     },
     "CA-43": {
       "bioguideId": "W000187",
       "name": "Maxine Waters",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Maxine",
+        "last": "Waters",
+        "official": "Maxine Waters"
+      },
+      "office": "2221 Rayburn House Office Building",
+      "phone": "202-225-2201"
     },
     "CA-44": {
       "bioguideId": "B001300",
       "name": "Nanette Diaz Barragán",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Nanette",
+        "middle": "Diaz",
+        "last": "Barragán",
+        "official": "Nanette Diaz Barragán"
+      },
+      "office": "2112 Rayburn House Office Building",
+      "phone": "202-225-8220"
     },
     "CA-45": {
       "bioguideId": "T000491",
       "name": "Derek Tran",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Derek",
+        "last": "Tran",
+        "official": "Derek Tran"
+      },
+      "office": "221 Cannon House Office Building",
+      "phone": "202-225-2415"
     },
     "CA-46": {
       "bioguideId": "C001110",
       "name": "J. Luis Correa",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "J.",
+        "middle": "Luis",
+        "last": "Correa",
+        "official": "J. Luis Correa"
+      },
+      "office": "2082 Rayburn House Office Building",
+      "phone": "202-225-2965"
     },
     "CA-47": {
       "bioguideId": "M001241",
       "name": "Dave Min",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Dave",
+        "last": "Min",
+        "official": "Dave Min"
+      },
+      "office": "1034 Longworth House Office Building",
+      "phone": "202-225-5611"
     },
     "CA-48": {
       "bioguideId": "V000142",
       "name": "Marni von Wilpert",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Marni",
+        "last": "von Wilpert",
+        "official": "Marni von Wilpert"
+      },
+      "office": "1319 Longworth House Office Building",
+      "phone": "202-225-5672"
     },
     "CA-49": {
       "bioguideId": "L000593",
       "name": "Mike Levin",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mike",
+        "last": "Levin",
+        "official": "Mike Levin"
+      },
+      "office": "2184 Rayburn House Office Building",
+      "phone": "202-225-3906"
     },
     "CA-50": {
       "bioguideId": "P000608",
       "name": "Scott Peters",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Scott",
+        "middle": "H.",
+        "last": "Peters",
+        "official": "Scott H. Peters"
+      },
+      "office": "2369 Rayburn House Office Building",
+      "phone": "202-225-0508"
     },
     "CA-51": {
       "bioguideId": "J000305",
       "name": "Sara Jacobs",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Sara",
+        "last": "Jacobs",
+        "official": "Sara Jacobs"
+      },
+      "office": "2348 Rayburn House Office Building",
+      "phone": "202-225-2040"
     },
     "CA-52": {
       "bioguideId": "V000130",
       "name": "Juan Vargas",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Juan",
+        "last": "Vargas",
+        "official": "Juan Vargas"
+      },
+      "office": "2467 Rayburn House Office Building",
+      "phone": "202-225-8045"
     },
     "CO-01": {
       "bioguideId": "K000410",
       "name": "Melat Kiros",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Melat",
+        "last": "Kiros",
+        "official": "Melat Kiros"
+      },
+      "office": "512 Cannon House Office Building",
+      "phone": "202-225-4431"
     },
     "CO-02": {
       "bioguideId": "N000191",
       "name": "Joe Neguse",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Joe",
+        "last": "Neguse",
+        "official": "Joe Neguse"
+      },
+      "office": "2400 Rayburn House Office Building",
+      "phone": "202-225-2161"
     },
     "CO-03": {
       "bioguideId": "H001100",
       "name": "Jeff Hurd",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jeff",
+        "last": "Hurd",
+        "official": "Jeff Hurd"
+      },
+      "office": "570 Cannon House Office Building",
+      "phone": "202-225-4676"
     },
     "CO-04": {
       "bioguideId": "L000615",
       "name": "Eileen Laubacher",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Eileen",
+        "last": "Laubacher",
+        "official": "Eileen Laubacher"
+      },
+      "office": "1105 Longworth House Office Building",
+      "phone": "202-225-4761"
     },
     "CO-05": {
       "bioguideId": "K000409",
       "name": "Jessica Killin",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jessica",
+        "last": "Killin",
+        "official": "Jessica Killin"
+      },
+      "office": "1233 Longworth House Office Building",
+      "phone": "202-225-4422"
     },
     "CO-06": {
       "bioguideId": "C001121",
       "name": "Jason Crow",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jason",
+        "last": "Crow",
+        "official": "Jason Crow"
+      },
+      "office": "1203 Longworth House Office Building",
+      "phone": "202-225-7882"
     },
     "CO-07": {
       "bioguideId": "P000620",
       "name": "Brittany Pettersen",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Brittany",
+        "last": "Pettersen",
+        "official": "Brittany Pettersen"
+      },
+      "office": "348 Cannon House Office Building",
+      "phone": "202-225-2645"
     },
     "CO-08": {
       "bioguideId": "R000623",
       "name": "Manny Rutinel",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Manny",
+        "last": "Rutinel",
+        "official": "Manny Rutinel"
+      },
+      "office": "1005 Longworth House Office Building",
+      "phone": "202-225-5625"
     },
     "CT-01": {
       "bioguideId": "B001334",
       "name": "Luke Bronin",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Luke",
+        "last": "Bronin",
+        "official": "Luke Bronin"
+      },
+      "office": "1224 Longworth House Office Building",
+      "phone": "202-225-2265"
     },
     "CT-02": {
       "bioguideId": "C001069",
       "name": "Joe Courtney",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Joe",
+        "last": "Courtney",
+        "official": "Joe Courtney"
+      },
+      "office": "2449 Rayburn House Office Building",
+      "phone": "202-225-2076"
     },
     "CT-03": {
       "bioguideId": "D000216",
       "name": "Rosa DeLauro",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Rosa",
+        "middle": "L.",
+        "last": "DeLauro",
+        "official": "Rosa L. DeLauro"
+      },
+      "office": "2413 Rayburn House Office Building",
+      "phone": "202-225-3661"
     },
     "CT-04": {
       "bioguideId": "H001047",
       "name": "James Himes",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "James",
+        "middle": "A.",
+        "last": "Himes",
+        "official": "James A. Himes"
+      },
+      "office": "2300 Rayburn House Office Building",
+      "phone": "202-225-5541"
     },
     "CT-05": {
       "bioguideId": "H001081",
       "name": "Jahana Hayes",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jahana",
+        "last": "Hayes",
+        "official": "Jahana Hayes"
+      },
+      "office": "2049 Rayburn House Office Building",
+      "phone": "202-225-4476"
     },
     "DC-AL": {
       "bioguideId": "W000835",
       "name": "Robert White",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Robert",
+        "last": "White",
+        "suffix": "Jr.",
+        "official": "Robert White, Jr."
+      },
+      "office": "1431 Longworth House Office Building",
+      "phone": "202-225-8050"
     },
     "DE-AL": {
       "bioguideId": "M001238",
       "name": "Sarah McBride",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Sarah",
+        "last": "McBride",
+        "official": "Sarah McBride"
+      },
+      "office": "1306 Longworth House Office Building",
+      "phone": "202-225-4165"
     },
     "FL-01": {
       "bioguideId": "P000622",
       "name": "Jimmy Patronis",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jimmy",
+        "last": "Patronis",
+        "official": "Jimmy Patronis"
+      },
+      "office": "142 Cannon House Office Building",
+      "phone": "202-225-4136"
     },
     "FL-02": {
       "bioguideId": "R000624",
       "name": "Austin Rogers",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Austin",
+        "middle": "J.",
+        "last": "Rogers",
+        "official": "Austin J. Rogers"
+      },
+      "office": "1009 Longworth House Office Building",
+      "phone": "202-225-5235"
     },
     "FL-03": {
       "bioguideId": "C001039",
       "name": "Kat Cammack",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Kat",
+        "last": "Cammack",
+        "official": "Kat Cammack"
+      },
+      "office": "2421 Rayburn House Office Building",
+      "phone": "202-225-5744"
     },
     "FL-04": {
       "bioguideId": "B001314",
       "name": "Aaron Bean",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Aaron",
+        "last": "Bean",
+        "official": "Aaron Bean"
+      },
+      "office": "1710 Longworth House Office Building",
+      "phone": "202-225-0123"
     },
     "FL-05": {
       "bioguideId": "R000609",
       "name": "John Rutherford",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "John",
+        "middle": "H.",
+        "last": "Rutherford",
+        "official": "John H. Rutherford"
+      },
+      "office": "1711 Longworth House Office Building",
+      "phone": "202-225-2501"
     },
     "FL-06": {
       "bioguideId": "F000484",
       "name": "Randy Fine",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Randy",
+        "last": "Fine",
+        "official": "Randy Fine"
+      },
+      "office": "251 Cannon House Office Building",
+      "phone": "202-225-2706"
     },
     "FL-07": {
       "bioguideId": "E000302",
       "name": "Ryan Elijah",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Ryan",
+        "last": "Elijah",
+        "official": "Ryan Elijah"
+      },
+      "office": "1504 Longworth House Office Building",
+      "phone": "202-225-4035"
     },
     "FL-08": {
       "bioguideId": "H001099",
       "name": "Mike Haridopolos",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mike",
+        "last": "Haridopolos",
+        "official": "Mike Haridopolos"
+      },
+      "office": "171 Cannon House Office Building",
+      "phone": "202-225-3671"
     },
     "FL-09": {
       "bioguideId": "S001200",
       "name": "Darren Soto",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Darren",
+        "last": "Soto",
+        "official": "Darren Soto"
+      },
+      "office": "2080 Rayburn House Office Building",
+      "phone": "202-225-9889"
     },
     "FL-10": {
       "bioguideId": "F000476",
       "name": "Maxwell Frost",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Maxwell",
+        "last": "Frost",
+        "official": "Maxwell Frost"
+      },
+      "office": "1135 Longworth House Office Building",
+      "phone": "202-225-2176"
     },
     "FL-11": {
       "bioguideId": "S001233",
       "name": "Joe Strada",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Joe",
+        "last": "Strada",
+        "official": "Joe Strada"
+      },
+      "office": "1708 Longworth House Office Building",
+      "phone": "202-225-1002"
     },
     "FL-12": {
       "bioguideId": "B001257",
       "name": "Gus Bilirakis",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Gus",
+        "middle": "M.",
+        "last": "Bilirakis",
+        "official": "Gus M. Bilirakis"
+      },
+      "office": "2408 Rayburn House Office Building",
+      "phone": "202-225-5755"
     },
     "FL-13": {
       "bioguideId": "L000596",
       "name": "Anna Paulina Luna",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Anna Paulina",
+        "last": "Luna",
+        "official": "Anna Paulina Luna"
+      },
+      "office": "226 Cannon House Office Building",
+      "phone": "202-225-5961"
     },
     "FL-14": {
       "bioguideId": "C001066",
       "name": "Kathy Castor",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Kathy",
+        "last": "Castor",
+        "official": "Kathy Castor"
+      },
+      "office": "2188 Rayburn House Office Building",
+      "phone": "202-225-3376"
     },
     "FL-15": {
       "bioguideId": "L000597",
       "name": "Laurel Lee",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Laurel",
+        "middle": "M.",
+        "last": "Lee",
+        "official": "Laurel M. Lee"
+      },
+      "office": "2052 Rayburn House Office Building",
+      "phone": "202-225-5626"
     },
     "FL-16": {
       "bioguideId": "G000612",
       "name": "Sydney Gruters",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Sydney",
+        "last": "Gruters",
+        "official": "Sydney Gruters"
+      },
+      "office": "124 Cannon House Office Building",
+      "phone": "202-225-5015"
     },
     "FL-17": {
       "bioguideId": "S001214",
       "name": "W. Gregory Steube",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "W.",
+        "middle": "Gregory",
+        "last": "Steube",
+        "official": "W. Gregory Steube"
+      },
+      "office": "2457 Rayburn House Office Building",
+      "phone": "202-225-5792"
     },
     "FL-18": {
       "bioguideId": "F000472",
       "name": "Scott Franklin",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Scott",
+        "last": "Franklin",
+        "official": "Scott Franklin"
+      },
+      "office": "2301 Rayburn House Office Building",
+      "phone": "202-225-1252"
     },
     "FL-19": {
       "bioguideId": "S001234",
       "name": "Jim Schwartzel",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jim",
+        "last": "Schwartzel",
+        "official": "Jim Schwartzel"
+      },
+      "office": "120 Cannon House Office Building",
+      "phone": "202-225-2536"
     },
     "FL-20": {
       "bioguideId": "W000797",
       "name": "Debbie Wasserman Schultz",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Debbie",
+        "last": "Wasserman Schultz",
+        "official": "Debbie Wasserman Schultz"
+      },
+      "office": "270 Cannon House Office Building",
+      "phone": "202-225-7931"
     },
     "FL-21": {
       "bioguideId": "M001199",
       "name": "Brian Mast",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Brian",
+        "middle": "J.",
+        "last": "Mast",
+        "official": "Brian J. Mast"
+      },
+      "office": "2182 Rayburn House Office Building",
+      "phone": "202-225-3026"
     },
     "FL-22": {
       "bioguideId": "D000637",
       "name": "Pia Dandiya",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Pia",
+        "middle": "P.",
+        "last": "Dandiya",
+        "official": "Pia P. Dandiya"
+      },
+      "office": "1408 Longworth House Office Building",
+      "phone": "202-225-1313"
     },
     "FL-23": {
       "bioguideId": "F000462",
       "name": "Lois Frankel",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Lois",
+        "last": "Frankel",
+        "official": "Lois Frankel"
+      },
+      "office": "2305 Rayburn House Office Building",
+      "phone": "202-225-9890"
     },
     "FL-24": {
       "bioguideId": "G000614",
       "name": "Oliver Gilbert",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Oliver",
+        "middle": "G.",
+        "last": "Gilbert",
+        "suffix": "III",
+        "official": "Oliver G. Gilbert III"
+      },
+      "office": "1517 Longworth House Office Building",
+      "phone": "202-225-4506"
     },
     "FL-25": {
       "bioguideId": "M001217",
       "name": "Jared Moskowitz",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jared",
+        "last": "Moskowitz",
+        "official": "Jared Moskowitz"
+      },
+      "office": "242 Cannon House Office Building",
+      "phone": "202-225-3001"
     },
     "FL-26": {
       "bioguideId": "D000600",
       "name": "Mario Diaz-Balart",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mario",
+        "last": "Diaz-Balart",
+        "official": "Mario Diaz-Balart"
+      },
+      "office": "374 Cannon House Office Building",
+      "phone": "202-225-4211"
     },
     "FL-27": {
       "bioguideId": "S000168",
       "name": "Maria Elvira Salazar",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Maria",
+        "middle": "Elvira",
+        "last": "Salazar",
+        "official": "Maria Elvira Salazar"
+      },
+      "office": "2162 Rayburn House Office Building",
+      "phone": "202-225-3931"
     },
     "FL-28": {
       "bioguideId": "G000593",
       "name": "Carlos Gimenez",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Carlos",
+        "middle": "A.",
+        "last": "Gimenez",
+        "official": "Carlos A. Gimenez"
+      },
+      "office": "468 Cannon House Office Building",
+      "phone": "202-225-2778"
     },
     "GA-01": {
       "bioguideId": "K000406",
       "name": "Jim Kingston",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jim",
+        "last": "Kingston",
+        "official": "Jim Kingston"
+      },
+      "office": "448 Cannon House Office Building",
+      "phone": "202-225-5831"
     },
     "GA-02": {
       "bioguideId": "B000490",
       "name": "Sanford Bishop",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Sanford",
+        "middle": "D.",
+        "last": "Bishop",
+        "suffix": "Jr.",
+        "official": "Sanford D. Bishop, Jr."
+      },
+      "office": "2407 Rayburn House Office Building",
+      "phone": "202-225-3631"
     },
     "GA-03": {
       "bioguideId": "J000311",
       "name": "Brian Jack",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Brian",
+        "last": "Jack",
+        "official": "Brian Jack"
+      },
+      "office": "420 Cannon House Office Building",
+      "phone": "202-225-5901"
     },
     "GA-04": {
       "bioguideId": "J000288",
       "name": "Henry C. \"Hank\" Johnson",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Henry",
+        "middle": "C. \"Hank\"",
+        "last": "Johnson",
+        "suffix": "Jr.",
+        "official": "Henry C. \"Hank\" Johnson, Jr."
+      },
+      "office": "2240 Rayburn House Office Building",
+      "phone": "202-225-1605"
     },
     "GA-05": {
       "bioguideId": "W000788",
       "name": "Nikema Williams",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Nikema",
+        "last": "Williams",
+        "official": "Nikema Williams"
+      },
+      "office": "1406 Longworth House Office Building",
+      "phone": "202-225-3801"
     },
     "GA-06": {
       "bioguideId": "M001208",
       "name": "Lucy McBath",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Lucy",
+        "last": "McBath",
+        "official": "Lucy McBath"
+      },
+      "office": "2246 Rayburn House Office Building",
+      "phone": "202-225-4501"
     },
     "GA-07": {
       "bioguideId": "M001218",
       "name": "Richard McCormick",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Richard",
+        "last": "McCormick",
+        "official": "Richard McCormick"
+      },
+      "office": "1728 Longworth House Office Building",
+      "phone": "202-225-4272"
     },
     "GA-08": {
       "bioguideId": "S001189",
       "name": "Austin Scott",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Austin",
+        "last": "Scott",
+        "official": "Austin Scott"
+      },
+      "office": "2185 Rayburn House Office Building",
+      "phone": "202-225-6531"
     },
     "GA-09": {
       "bioguideId": "C001116",
       "name": "Andrew Clyde",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Andrew",
+        "middle": "S.",
+        "last": "Clyde",
+        "official": "Andrew S. Clyde"
+      },
+      "office": "445 Cannon House Office Building",
+      "phone": "202-225-9893"
     },
     "GA-10": {
       "bioguideId": "G000611",
       "name": "Houston Gaines",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Houston",
+        "last": "Gaines",
+        "official": "Houston Gaines"
+      },
+      "office": "1740 Longworth House Office Building",
+      "phone": "202-225-4101"
     },
     "GA-11": {
       "bioguideId": "C001138",
       "name": "John Cowan",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "John",
+        "middle": "A.",
+        "last": "Cowan",
+        "suffix": "Jr.",
+        "official": "John A. Cowan, Jr."
+      },
+      "office": "2241 Rayburn House Office Building",
+      "phone": "202-225-2931"
     },
     "GA-12": {
       "bioguideId": "A000372",
       "name": "Rick Allen",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Rick",
+        "middle": "W.",
+        "last": "Allen",
+        "official": "Rick W. Allen"
+      },
+      "office": "462 Cannon House Office Building",
+      "phone": "202-225-2823"
     },
     "GA-13": {
       "bioguideId": "C001140",
       "name": "Jasmine Clark",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jasmine",
+        "last": "Clark",
+        "official": "Jasmine Clark"
+      },
+      "office": "1432 Longworth House Office Building",
+      "phone": "202-225-2939"
     },
     "GA-14": {
       "bioguideId": "F000485",
       "name": "Clay Fuller",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Clay",
+        "last": "Fuller",
+        "official": "Clay Fuller"
+      },
+      "office": "422 Cannon House Office Building",
+      "phone": "202-225-5211"
     },
     "GU-AL": {
       "bioguideId": "L000608",
       "name": "Alicia Garrido Limtiaco",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Alicia",
+        "middle": "Garrido",
+        "last": "Limtiaco",
+        "official": "Alicia Garrido Limtiaco"
+      },
+      "office": "1221 Longworth House Office Building",
+      "phone": "202-225-1188"
     },
     "HI-01": {
       "bioguideId": "C001055",
       "name": "Ed Case",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ed",
+        "last": "Case",
+        "official": "Ed Case"
+      },
+      "office": "2210 Rayburn House Office Building",
+      "phone": "202-225-2726"
     },
     "HI-02": {
       "bioguideId": "T000487",
       "name": "Jill Tokuda",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jill",
+        "middle": "N.",
+        "last": "Tokuda",
+        "official": "Jill N. Tokuda"
+      },
+      "office": "2233 Rayburn House Office Building",
+      "phone": "202-225-4906"
     },
     "IA-01": {
       "bioguideId": "B001338",
       "name": "Christina Bohannan",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Christina",
+        "last": "Bohannan",
+        "official": "Christina Bohannan"
+      },
+      "office": "1029 Longworth House Office Building",
+      "phone": "202-225-6576"
     },
     "IA-02": {
       "bioguideId": "J000314",
       "name": "Lindsay James",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Lindsay",
+        "last": "James",
+        "official": "Lindsay James"
+      },
+      "office": "1626 Longworth House Office Building",
+      "phone": "202-225-2911"
     },
     "IA-03": {
       "bioguideId": "T000497",
       "name": "Sarah Trone Garriott",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Sarah",
+        "last": "Trone Garriott",
+        "official": "Sarah Trone Garriott"
+      },
+      "office": "1429 Longworth House Office Building",
+      "phone": "202-225-5476"
     },
     "IA-04": {
       "bioguideId": "M001248",
       "name": "Chris McGowan",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Chris",
+        "last": "McGowan",
+        "official": "Chris McGowan"
+      },
+      "office": "328 Cannon House Office Building",
+      "phone": "202-225-4426"
     },
     "ID-01": {
       "bioguideId": "F000469",
       "name": "Russ Fulcher",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Russ",
+        "last": "Fulcher",
+        "official": "Russ Fulcher"
+      },
+      "office": "1514 Longworth House Office Building",
+      "phone": "202-225-6611"
     },
     "ID-02": {
       "bioguideId": "S001148",
       "name": "Michael Simpson",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Michael",
+        "middle": "K.",
+        "last": "Simpson",
+        "official": "Michael K. Simpson"
+      },
+      "office": "2084 Rayburn House Office Building",
+      "phone": "202-225-5531"
     },
     "IL-01": {
       "bioguideId": "J000309",
       "name": "Jonathan Jackson",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jonathan",
+        "middle": "L.",
+        "last": "Jackson",
+        "official": "Jonathan L. Jackson"
+      },
+      "office": "2411 Rayburn House Office Building",
+      "phone": "202-225-4372"
     },
     "IL-02": {
       "bioguideId": "B001331",
       "name": "Donna Black Miller",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Donna",
+        "last": "Black Miller",
+        "official": "Donna Black Miller"
+      },
+      "office": "1217 Longworth House Office Building",
+      "phone": "202-225-0773"
     },
     "IL-03": {
       "bioguideId": "R000617",
       "name": "Delia Ramirez",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Delia",
+        "middle": "C.",
+        "last": "Ramirez",
+        "official": "Delia C. Ramirez"
+      },
+      "office": "2059 Rayburn House Office Building",
+      "phone": "202-225-5701"
     },
     "IL-04": {
       "bioguideId": "G000615",
       "name": "Patty García",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Patty",
+        "last": "García",
+        "official": "Patty García"
+      },
+      "office": "1007 Longworth House Office Building",
+      "phone": "202-225-8203"
     },
     "IL-05": {
       "bioguideId": "Q000023",
       "name": "Mike Quigley",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mike",
+        "last": "Quigley",
+        "official": "Mike Quigley"
+      },
+      "office": "2083 Rayburn House Office Building",
+      "phone": "202-225-4061"
     },
     "IL-06": {
       "bioguideId": "C001117",
       "name": "Sean Casten",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Sean",
+        "last": "Casten",
+        "official": "Sean Casten"
+      },
+      "office": "2440 Rayburn House Office Building",
+      "phone": "202-225-4561"
     },
     "IL-07": {
       "bioguideId": "F000486",
       "name": "La Shawn Ford",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "La Shawn",
+        "middle": "K.",
+        "last": "Ford",
+        "official": "La Shawn K. Ford"
+      },
+      "office": "151 Cannon House Office Building",
+      "phone": "202-225-5006"
     },
     "IL-08": {
       "bioguideId": "B001253",
       "name": "Melissa Bean",
       "party": "D",
-      "priorCongress": 111
+      "priorCongress": 111,
+      "nameParts": {
+        "first": "Melissa",
+        "middle": "L.",
+        "last": "Bean",
+        "official": "Melissa L. Bean"
+      },
+      "office": "464 Cannon House Office Building",
+      "phone": "202-225-3711"
     },
     "IL-09": {
       "bioguideId": "B001339",
       "name": "Daniel Biss",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Daniel",
+        "last": "Biss",
+        "official": "Daniel Biss"
+      },
+      "office": "1641 Longworth House Office Building",
+      "phone": "202-225-2111"
     },
     "IL-10": {
       "bioguideId": "S001190",
       "name": "Bradley Scott Schneider",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Bradley",
+        "middle": "Scott",
+        "last": "Schneider",
+        "official": "Bradley Scott Schneider"
+      },
+      "office": "168 Cannon House Office Building",
+      "phone": "202-225-4835"
     },
     "IL-11": {
       "bioguideId": "F000454",
       "name": "Bill Foster",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Bill",
+        "last": "Foster",
+        "official": "Bill Foster"
+      },
+      "office": "2304 Rayburn House Office Building",
+      "phone": "202-225-3515"
     },
     "IL-12": {
       "bioguideId": "B001295",
       "name": "Mike Bost",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mike",
+        "last": "Bost",
+        "official": "Mike Bost"
+      },
+      "office": "166 Cannon House Office Building",
+      "phone": "202-225-5661"
     },
     "IL-13": {
       "bioguideId": "B001315",
       "name": "Nikki Budzinski",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Nikki",
+        "last": "Budzinski",
+        "official": "Nikki Budzinski"
+      },
+      "office": "1717 Longworth House Office Building",
+      "phone": "202-225-2371"
     },
     "IL-14": {
       "bioguideId": "U000040",
       "name": "Lauren Underwood",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Lauren",
+        "last": "Underwood",
+        "official": "Lauren Underwood"
+      },
+      "office": "2228 Rayburn House Office Building",
+      "phone": "202-225-2976"
     },
     "IL-15": {
       "bioguideId": "M001211",
       "name": "Mary Miller",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mary",
+        "middle": "E.",
+        "last": "Miller",
+        "official": "Mary E. Miller"
+      },
+      "office": "352 Cannon House Office Building",
+      "phone": "202-225-5271"
     },
     "IL-16": {
       "bioguideId": "L000585",
       "name": "Darin LaHood",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Darin",
+        "last": "LaHood",
+        "official": "Darin LaHood"
+      },
+      "office": "503 Cannon House Office Building",
+      "phone": "202-225-6201"
     },
     "IL-17": {
       "bioguideId": "S001225",
       "name": "Eric Sorensen",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Eric",
+        "last": "Sorensen",
+        "official": "Eric Sorensen"
+      },
+      "office": "1314 Longworth House Office Building",
+      "phone": "202-225-5905"
     },
     "IN-01": {
       "bioguideId": "M001214",
       "name": "Frank Mrvan",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Frank",
+        "middle": "J.",
+        "last": "Mrvan",
+        "official": "Frank J. Mrvan"
+      },
+      "office": "2441 Rayburn House Office Building",
+      "phone": "202-225-2461"
     },
     "IN-02": {
       "bioguideId": "Y000067",
       "name": "Rudy Yakym",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Rudy",
+        "last": "Yakym",
+        "suffix": "III",
+        "official": "Rudy Yakym III"
+      },
+      "office": "349 Cannon House Office Building",
+      "phone": "202-225-3915"
     },
     "IN-03": {
       "bioguideId": "S001188",
       "name": "Marlin Stutzman",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Marlin",
+        "middle": "A.",
+        "last": "Stutzman",
+        "official": "Marlin A. Stutzman"
+      },
+      "office": "404 Cannon House Office Building",
+      "phone": "202-225-4436"
     },
     "IN-04": {
       "bioguideId": "B001307",
       "name": "James Baird",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "James",
+        "middle": "R.",
+        "last": "Baird",
+        "official": "James R. Baird"
+      },
+      "office": "2303 Rayburn House Office Building",
+      "phone": "202-225-5037"
     },
     "IN-05": {
       "bioguideId": "F000487",
       "name": "J. D. Ford",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "J. D.",
+        "last": "Ford",
+        "official": "J. D. Ford"
+      },
+      "office": "1223 Longworth House Office Building",
+      "phone": "202-225-2276"
     },
     "IN-06": {
       "bioguideId": "S001229",
       "name": "Jefferson Shreve",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jefferson",
+        "last": "Shreve",
+        "official": "Jefferson Shreve"
+      },
+      "office": "224 Cannon House Office Building",
+      "phone": "202-225-3021"
     },
     "IN-07": {
       "bioguideId": "C001072",
       "name": "André Carson",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "André",
+        "last": "Carson",
+        "official": "André Carson"
+      },
+      "office": "2135 Rayburn House Office Building",
+      "phone": "202-225-4011"
     },
     "IN-08": {
       "bioguideId": "M001233",
       "name": "Mark Messmer",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mark",
+        "middle": "B.",
+        "last": "Messmer",
+        "official": "Mark B. Messmer"
+      },
+      "office": "365 Cannon House Office Building",
+      "phone": "202-225-4636"
     },
     "IN-09": {
       "bioguideId": "H001093",
       "name": "Erin Houchin",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Erin",
+        "last": "Houchin",
+        "official": "Erin Houchin"
+      },
+      "office": "342 Cannon House Office Building",
+      "phone": "202-225-5315"
     },
     "KS-01": {
       "bioguideId": "M000871",
       "name": "Tracey Mann",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Tracey",
+        "last": "Mann",
+        "official": "Tracey Mann"
+      },
+      "office": "344 Cannon House Office Building",
+      "phone": "202-225-2715"
     },
     "KS-02": {
       "bioguideId": "S001228",
       "name": "Derek Schmidt",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Derek",
+        "last": "Schmidt",
+        "official": "Derek Schmidt"
+      },
+      "office": "409 Cannon House Office Building",
+      "phone": "202-225-6601"
     },
     "KS-03": {
       "bioguideId": "D000629",
       "name": "Sharice Davids",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Sharice",
+        "last": "Davids",
+        "official": "Sharice Davids"
+      },
+      "office": "2435 Rayburn House Office Building",
+      "phone": "202-225-2865"
     },
     "KS-04": {
       "bioguideId": "E000298",
       "name": "Ron Estes",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ron",
+        "last": "Estes",
+        "official": "Ron Estes"
+      },
+      "office": "2211 Rayburn House Office Building",
+      "phone": "202-225-6216"
     },
     "KY-01": {
       "bioguideId": "C001108",
       "name": "James Comer",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "James",
+        "last": "Comer",
+        "official": "James Comer"
+      },
+      "office": "2410 Rayburn House Office Building",
+      "phone": "202-225-3115"
     },
     "KY-02": {
       "bioguideId": "G000558",
       "name": "Brett Guthrie",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Brett",
+        "last": "Guthrie",
+        "official": "Brett Guthrie"
+      },
+      "office": "2161 Rayburn House Office Building",
+      "phone": "202-225-3501"
     },
     "KY-03": {
       "bioguideId": "M001220",
       "name": "Morgan McGarvey",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Morgan",
+        "last": "McGarvey",
+        "official": "Morgan McGarvey"
+      },
+      "office": "1527 Longworth House Office Building",
+      "phone": "202-225-5401"
     },
     "KY-04": {
       "bioguideId": "G000609",
       "name": "Ed Gallrein",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Ed",
+        "last": "Gallrein",
+        "official": "Ed Gallrein"
+      },
+      "office": "1433 Longworth House Office Building",
+      "phone": "202-225-3465"
     },
     "KY-05": {
       "bioguideId": "R000395",
       "name": "Harold Rogers",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Harold",
+        "last": "Rogers",
+        "official": "Harold Rogers"
+      },
+      "office": "2406 Rayburn House Office Building",
+      "phone": "202-225-4601"
     },
     "KY-06": {
       "bioguideId": "D000636",
       "name": "Zach Dembo",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Zach",
+        "last": "Dembo",
+        "official": "Zach Dembo"
+      },
+      "office": "1113 Longworth House Office Building",
+      "phone": "202-225-4706"
     },
     "LA-01": {
       "bioguideId": "S001176",
       "name": "Steve Scalise",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Steve",
+        "last": "Scalise",
+        "official": "Steve Scalise"
+      },
+      "office": "266 Cannon House Office Building",
+      "phone": "202-225-3015"
     },
     "LA-02": {
       "bioguideId": "C001125",
       "name": "Troy Carter",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Troy",
+        "middle": "A.",
+        "last": "Carter",
+        "official": "Troy A. Carter"
+      },
+      "office": "442 Cannon House Office Building",
+      "phone": "202-225-6636"
     },
     "LA-03": {
       "bioguideId": "H001077",
       "name": "Clay Higgins",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Clay",
+        "last": "Higgins",
+        "official": "Clay Higgins"
+      },
+      "office": "572 Cannon House Office Building",
+      "phone": "202-225-2031"
     },
     "LA-04": {
       "bioguideId": "J000299",
       "name": "Mike Johnson",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mike",
+        "last": "Johnson",
+        "official": "Mike Johnson"
+      },
+      "office": "521 Cannon House Office Building",
+      "phone": "202-225-2777"
     },
     "LA-05": {
       "bioguideId": "F000490",
       "name": "Gabe Firment",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Gabe",
+        "last": "Firment",
+        "official": "Gabe Firment"
+      },
+      "office": "1127 Longworth House Office Building",
+      "phone": "202-225-8490"
     },
     "LA-06": {
       "bioguideId": "M001255",
       "name": "Blake Miguez",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Blake",
+        "last": "Miguez",
+        "official": "Blake Miguez"
+      },
+      "office": "1122 Longworth House Office Building",
+      "phone": "202-225-3901"
     },
     "MA-01": {
       "bioguideId": "N000015",
       "name": "Richard Neal",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Richard",
+        "middle": "E.",
+        "last": "Neal",
+        "official": "Richard E. Neal"
+      },
+      "office": "372 Cannon House Office Building",
+      "phone": "202-225-5601"
     },
     "MA-02": {
       "bioguideId": "M000312",
       "name": "James McGovern",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "James",
+        "middle": "P.",
+        "last": "McGovern",
+        "official": "James P. McGovern"
+      },
+      "office": "370 Cannon House Office Building",
+      "phone": "202-225-6101"
     },
     "MA-03": {
       "bioguideId": "T000482",
       "name": "Lori Trahan",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Lori",
+        "last": "Trahan",
+        "official": "Lori Trahan"
+      },
+      "office": "2186 Rayburn House Office Building",
+      "phone": "202-225-3411"
     },
     "MA-04": {
       "bioguideId": "A000148",
       "name": "Jake Auchincloss",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jake",
+        "last": "Auchincloss",
+        "official": "Jake Auchincloss"
+      },
+      "office": "1110 Longworth House Office Building",
+      "phone": "202-225-5931"
     },
     "MA-05": {
       "bioguideId": "C001101",
       "name": "Katherine Clark",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Katherine",
+        "middle": "M.",
+        "last": "Clark",
+        "official": "Katherine M. Clark"
+      },
+      "office": "2368 Rayburn House Office Building",
+      "phone": "202-225-2836"
     },
     "MA-06": {
       "bioguideId": "K000407",
       "name": "Dan Arrigg Koh",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Dan",
+        "middle": "Arrigg",
+        "last": "Koh",
+        "official": "Dan Arrigg Koh"
+      },
+      "office": "2445 Rayburn House Office Building",
+      "phone": "202-225-8020"
     },
     "MA-07": {
       "bioguideId": "P000617",
       "name": "Ayanna Pressley",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ayanna",
+        "last": "Pressley",
+        "official": "Ayanna Pressley"
+      },
+      "office": "402 Cannon House Office Building",
+      "phone": "202-225-5111"
     },
     "MA-08": {
       "bioguideId": "L000562",
       "name": "Stephen Lynch",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Stephen",
+        "middle": "F.",
+        "last": "Lynch",
+        "official": "Stephen F. Lynch"
+      },
+      "office": "2109 Rayburn House Office Building",
+      "phone": "202-225-8273"
     },
     "MA-09": {
       "bioguideId": "K000375",
       "name": "William Keating",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "William",
+        "middle": "R.",
+        "last": "Keating",
+        "official": "William R. Keating"
+      },
+      "office": "2470 Rayburn House Office Building",
+      "phone": "202-225-3111"
     },
     "MD-01": {
       "bioguideId": "H001052",
       "name": "Andy Harris",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Andy",
+        "last": "Harris",
+        "official": "Andy Harris"
+      },
+      "office": "1536 Longworth House Office Building",
+      "phone": "202-225-5311"
     },
     "MD-02": {
       "bioguideId": "O000176",
       "name": "Johnny Olszewski",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Johnny",
+        "last": "Olszewski",
+        "suffix": "Jr.",
+        "official": "Johnny Olszewski, Jr."
+      },
+      "office": "1725 Longworth House Office Building",
+      "phone": "202-225-3061"
     },
     "MD-03": {
       "bioguideId": "E000301",
       "name": "Sarah Elfreth",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Sarah",
+        "last": "Elfreth",
+        "official": "Sarah Elfreth"
+      },
+      "office": "2201 Rayburn House Office Building",
+      "phone": "202-225-4016"
     },
     "MD-04": {
       "bioguideId": "I000058",
       "name": "Glenn Ivey",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Glenn",
+        "last": "Ivey",
+        "official": "Glenn Ivey"
+      },
+      "office": "504 Cannon House Office Building",
+      "phone": "202-225-8699"
     },
     "MD-05": {
       "bioguideId": "B001340",
       "name": "Adrian Boafo",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Adrian",
+        "last": "Boafo",
+        "official": "Adrian Boafo"
+      },
+      "office": "1317 Longworth House Office Building",
+      "phone": "202-225-4131"
     },
     "MD-06": {
       "bioguideId": "M001232",
       "name": "April McClain Delaney",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "April",
+        "last": "McClain Delaney",
+        "official": "April McClain Delaney"
+      },
+      "office": "1130 Longworth House Office Building",
+      "phone": "202-225-2721"
     },
     "MD-07": {
       "bioguideId": "M000687",
       "name": "Kweisi Mfume",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Kweisi",
+        "last": "Mfume",
+        "official": "Kweisi Mfume"
+      },
+      "office": "2263 Rayburn House Office Building",
+      "phone": "202-225-4741"
     },
     "MD-08": {
       "bioguideId": "R000606",
       "name": "Jamie Raskin",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jamie",
+        "last": "Raskin",
+        "official": "Jamie Raskin"
+      },
+      "office": "2242 Rayburn House Office Building",
+      "phone": "202-225-5341"
     },
     "ME-01": {
       "bioguideId": "P000597",
       "name": "Chellie Pingree",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Chellie",
+        "last": "Pingree",
+        "official": "Chellie Pingree"
+      },
+      "office": "2354 Rayburn House Office Building",
+      "phone": "202-225-6116"
     },
     "ME-02": {
       "bioguideId": "L000612",
       "name": "Paul LePage",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Paul",
+        "middle": "R.",
+        "last": "LePage",
+        "official": "Paul R. LePage"
+      },
+      "office": "1719 Longworth House Office Building",
+      "phone": "202-225-6306"
     },
     "MI-01": {
       "bioguideId": "B001301",
       "name": "Jack Bergman",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jack",
+        "last": "Bergman",
+        "official": "Jack Bergman"
+      },
+      "office": "566 Cannon House Office Building",
+      "phone": "202-225-4735"
     },
     "MI-02": {
       "bioguideId": "M001194",
       "name": "John Moolenaar",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "John",
+        "middle": "R.",
+        "last": "Moolenaar",
+        "official": "John R. Moolenaar"
+      },
+      "office": "246 Cannon House Office Building",
+      "phone": "202-225-3561"
     },
     "MI-03": {
       "bioguideId": "S001221",
       "name": "Hillary Scholten",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Hillary",
+        "middle": "J.",
+        "last": "Scholten",
+        "official": "Hillary J. Scholten"
+      },
+      "office": "1526 Longworth House Office Building",
+      "phone": "202-225-3831"
     },
     "MI-04": {
       "bioguideId": "M001250",
       "name": "Sean McCann",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Sean",
+        "last": "McCann",
+        "official": "Sean McCann"
+      },
+      "office": "154 Cannon House Office Building",
+      "phone": "202-225-4401"
     },
     "MI-05": {
       "bioguideId": "W000798",
       "name": "Tim Walberg",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Tim",
+        "last": "Walberg",
+        "official": "Tim Walberg"
+      },
+      "office": "2266 Rayburn House Office Building",
+      "phone": "202-225-6276"
     },
     "MI-06": {
       "bioguideId": "D000624",
       "name": "Debbie Dingell",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Debbie",
+        "last": "Dingell",
+        "official": "Debbie Dingell"
+      },
+      "office": "102 Cannon House Office Building",
+      "phone": "202-225-4071"
     },
     "MI-07": {
       "bioguideId": "L000611",
       "name": "William Lawrence",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "William",
+        "last": "Lawrence",
+        "official": "William Lawrence"
+      },
+      "office": "1529 Longworth House Office Building",
+      "phone": "202-225-4872"
     },
     "MI-08": {
       "bioguideId": "M001237",
       "name": "Kristen McDonald Rivet",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Kristen",
+        "last": "McDonald Rivet",
+        "official": "Kristen McDonald Rivet"
+      },
+      "office": "2352 Rayburn House Office Building",
+      "phone": "202-225-3611"
     },
     "MI-09": {
       "bioguideId": "M001136",
       "name": "Lisa McClain",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Lisa",
+        "middle": "C.",
+        "last": "McClain",
+        "official": "Lisa C. McClain"
+      },
+      "office": "562 Cannon House Office Building",
+      "phone": "202-225-2106"
     },
     "MI-10": {
       "bioguideId": "H001107",
       "name": "Christina Hines",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Christina",
+        "last": "Hines",
+        "official": "Christina Hines"
+      },
+      "office": "1023 Longworth House Office Building",
+      "phone": "202-225-4961"
     },
     "MI-11": {
       "bioguideId": "M001252",
       "name": "Jeremy Moss",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jeremy",
+        "last": "Moss",
+        "official": "Jeremy Moss"
+      },
+      "office": "1320 Longworth House Office Building",
+      "phone": "202-225-8171"
     },
     "MI-12": {
       "bioguideId": "T000481",
       "name": "Rashida Tlaib",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Rashida",
+        "last": "Tlaib",
+        "official": "Rashida Tlaib"
+      },
+      "office": "2438 Rayburn House Office Building",
+      "phone": "202-225-5126"
     },
     "MI-13": {
       "bioguideId": "M001249",
       "name": "Donavan McKinney",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Donavan",
+        "last": "McKinney",
+        "official": "Donavan McKinney"
+      },
+      "office": "1730 Longworth House Office Building",
+      "phone": "202-225-5802"
     },
     "MN-01": {
       "bioguideId": "J000318",
       "name": "Jake Johnson",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jake",
+        "last": "Johnson",
+        "official": "Jake Johnson"
+      },
+      "office": "2418 Rayburn House Office Building",
+      "phone": "202-225-2472"
     },
     "MN-02": {
       "bioguideId": "L000609",
       "name": "Matt Little",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Matt",
+        "last": "Little",
+        "official": "Matt Little"
+      },
+      "office": "1609 Longworth House Office Building",
+      "phone": "202-225-2271"
     },
     "MN-03": {
       "bioguideId": "M001234",
       "name": "Kelly Morrison",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Kelly",
+        "last": "Morrison",
+        "official": "Kelly Morrison"
+      },
+      "office": "248 Cannon House Office Building",
+      "phone": "202-225-2871"
     },
     "MN-04": {
       "bioguideId": "M001143",
       "name": "Betty McCollum",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Betty",
+        "last": "McCollum",
+        "official": "Betty McCollum"
+      },
+      "office": "2426 Rayburn House Office Building",
+      "phone": "202-225-6631"
     },
     "MN-05": {
       "bioguideId": "O000173",
       "name": "Ilhan Omar",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ilhan",
+        "last": "Omar",
+        "official": "Ilhan Omar"
+      },
+      "office": "1126 Longworth House Office Building",
+      "phone": "202-225-4755"
     },
     "MN-06": {
       "bioguideId": "E000294",
       "name": "Tom Emmer",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Tom",
+        "last": "Emmer",
+        "official": "Tom Emmer"
+      },
+      "office": "326 Cannon House Office Building",
+      "phone": "202-225-2331"
     },
     "MN-07": {
       "bioguideId": "F000470",
       "name": "Michelle Fischbach",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Michelle",
+        "last": "Fischbach",
+        "official": "Michelle Fischbach"
+      },
+      "office": "2229 Rayburn House Office Building",
+      "phone": "202-225-2165"
     },
     "MN-08": {
       "bioguideId": "S001212",
       "name": "Pete Stauber",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Pete",
+        "last": "Stauber",
+        "official": "Pete Stauber"
+      },
+      "office": "145 Cannon House Office Building",
+      "phone": "202-225-6211"
     },
     "MO-01": {
       "bioguideId": "B001324",
       "name": "Wesley Bell",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Wesley",
+        "last": "Bell",
+        "official": "Wesley Bell"
+      },
+      "office": "2239 Rayburn House Office Building",
+      "phone": "202-225-2406"
     },
     "MO-02": {
       "bioguideId": "W000836",
       "name": "Fred Wellman",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Fred",
+        "last": "Wellman",
+        "official": "Fred Wellman"
+      },
+      "office": "1323 Longworth House Office Building",
+      "phone": "202-225-1621"
     },
     "MO-03": {
       "bioguideId": "O000177",
       "name": "Robert Onder",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Robert",
+        "middle": "F.",
+        "last": "Onder",
+        "suffix": "Jr.",
+        "official": "Robert F. Onder, Jr."
+      },
+      "office": "2447 Rayburn House Office Building",
+      "phone": "202-225-2956"
     },
     "MO-04": {
       "bioguideId": "A000379",
       "name": "Mark Alford",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mark",
+        "last": "Alford",
+        "official": "Mark Alford"
+      },
+      "office": "2347 Rayburn House Office Building",
+      "phone": "202-225-2876"
     },
     "MO-05": {
       "bioguideId": "C001061",
       "name": "Emanuel Cleaver",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Emanuel",
+        "last": "Cleaver",
+        "official": "Emanuel Cleaver"
+      },
+      "office": "2217 Rayburn House Office Building",
+      "phone": "202-225-4535"
     },
     "MO-06": {
       "bioguideId": "S001235",
       "name": "Chris Stigall",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Chris",
+        "last": "Stigall",
+        "official": "Chris Stigall"
+      },
+      "office": "324 Cannon House Office Building",
+      "phone": "202-225-7041"
     },
     "MO-07": {
       "bioguideId": "B001316",
       "name": "Eric Burlison",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Eric",
+        "last": "Burlison",
+        "official": "Eric Burlison"
+      },
+      "office": "2312 Rayburn House Office Building",
+      "phone": "202-225-6536"
     },
     "MO-08": {
       "bioguideId": "S001195",
       "name": "Jason Smith",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jason",
+        "last": "Smith",
+        "official": "Jason Smith"
+      },
+      "office": "2269 Rayburn House Office Building",
+      "phone": "202-225-4404"
     },
     "MP-AL": {
       "bioguideId": "K000404",
       "name": "Kimberlyn King-Hinds",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Kimberlyn",
+        "last": "King-Hinds",
+        "official": "Kimberlyn King-Hinds"
+      },
+      "office": "425 Cannon House Office Building",
+      "phone": "202-225-2646"
     },
     "MS-01": {
       "bioguideId": "K000388",
       "name": "Trent Kelly",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Trent",
+        "last": "Kelly",
+        "official": "Trent Kelly"
+      },
+      "office": "2268 Rayburn House Office Building",
+      "phone": "202-225-4306"
     },
     "MS-02": {
       "bioguideId": "T000193",
       "name": "Bennie Thompson",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Bennie",
+        "middle": "G.",
+        "last": "Thompson",
+        "official": "Bennie G. Thompson"
+      },
+      "office": "2466 Rayburn House Office Building",
+      "phone": "202-225-5876"
     },
     "MS-03": {
       "bioguideId": "G000591",
       "name": "Michael Guest",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Michael",
+        "last": "Guest",
+        "official": "Michael Guest"
+      },
+      "office": "450 Cannon House Office Building",
+      "phone": "202-225-5031"
     },
     "MS-04": {
       "bioguideId": "E000235",
       "name": "Mike Ezell",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mike",
+        "last": "Ezell",
+        "official": "Mike Ezell"
+      },
+      "office": "443 Cannon House Office Building",
+      "phone": "202-225-5772"
     },
     "MT-01": {
       "bioguideId": "F000488",
       "name": "Sam Forstag",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Sam",
+        "last": "Forstag",
+        "official": "Sam Forstag"
+      },
+      "office": "2351 Rayburn House Office Building",
+      "phone": "202-225-5628"
     },
     "MT-02": {
       "bioguideId": "D000634",
       "name": "Troy Downing",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Troy",
+        "last": "Downing",
+        "official": "Troy Downing"
+      },
+      "office": "2133 Rayburn House Office Building",
+      "phone": "202-225-3211"
     },
     "NC-01": {
       "bioguideId": "D000230",
       "name": "Donald Davis",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Donald",
+        "middle": "G.",
+        "last": "Davis",
+        "official": "Donald G. Davis"
+      },
+      "office": "1123 Longworth House Office Building",
+      "phone": "202-225-3101"
     },
     "NC-02": {
       "bioguideId": "R000305",
       "name": "Deborah Ross",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Deborah",
+        "middle": "K.",
+        "last": "Ross",
+        "official": "Deborah K. Ross"
+      },
+      "office": "2234 Rayburn House Office Building",
+      "phone": "202-225-3032"
     },
     "NC-03": {
       "bioguideId": "S001242",
       "name": "Raymond Smith",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Raymond",
+        "middle": "E.",
+        "last": "Smith",
+        "suffix": "Jr.",
+        "official": "Raymond E. Smith, Jr."
+      },
+      "office": "407 Cannon House Office Building",
+      "phone": "202-225-3415"
     },
     "NC-04": {
       "bioguideId": "F000477",
       "name": "Valerie Foushee",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Valerie",
+        "middle": "P.",
+        "last": "Foushee",
+        "official": "Valerie P. Foushee"
+      },
+      "office": "2452 Rayburn House Office Building",
+      "phone": "202-225-1784"
     },
     "NC-05": {
       "bioguideId": "H001110",
       "name": "Chuck Hubbard",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Chuck",
+        "last": "Hubbard",
+        "official": "Chuck Hubbard"
+      },
+      "office": "2462 Rayburn House Office Building",
+      "phone": "202-225-2071"
     },
     "NC-06": {
       "bioguideId": "J000313",
       "name": "Cyril Jefferson",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Cyril",
+        "last": "Jefferson",
+        "official": "Cyril Jefferson"
+      },
+      "office": "1520 Longworth House Office Building",
+      "phone": "202-225-3065"
     },
     "NC-07": {
       "bioguideId": "R000603",
       "name": "David Rouzer",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "David",
+        "last": "Rouzer",
+        "official": "David Rouzer"
+      },
+      "office": "2333 Rayburn House Office Building",
+      "phone": "202-225-2731"
     },
     "NC-08": {
       "bioguideId": "H001102",
       "name": "Mark Harris",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mark",
+        "last": "Harris",
+        "official": "Mark Harris"
+      },
+      "office": "126 Cannon House Office Building",
+      "phone": "202-225-1976"
     },
     "NC-09": {
       "bioguideId": "O000178",
       "name": "Richard Ojeda",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Richard",
+        "last": "Ojeda",
+        "suffix": "II",
+        "official": "Richard Ojeda II"
+      },
+      "office": "1616 Longworth House Office Building",
+      "phone": "202-225-3715"
     },
     "NC-10": {
       "bioguideId": "H001101",
       "name": "Pat Harrigan",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Pat",
+        "last": "Harrigan",
+        "official": "Pat Harrigan"
+      },
+      "office": "2434 Rayburn House Office Building",
+      "phone": "202-225-2576"
     },
     "NC-11": {
       "bioguideId": "A000386",
       "name": "Jamie Ager",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jamie",
+        "last": "Ager",
+        "official": "Jamie Ager"
+      },
+      "office": "1632 Longworth House Office Building",
+      "phone": "202-225-6401"
     },
     "NC-12": {
       "bioguideId": "A000370",
       "name": "Alma Adams",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Alma",
+        "middle": "S.",
+        "last": "Adams",
+        "official": "Alma S. Adams"
+      },
+      "office": "2436 Rayburn House Office Building",
+      "phone": "202-225-1510"
     },
     "NC-13": {
       "bioguideId": "B001332",
       "name": "Paul Barringer",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Paul",
+        "last": "Barringer",
+        "official": "Paul Barringer"
+      },
+      "office": "1208 Longworth House Office Building",
+      "phone": "202-225-4531"
     },
     "NC-14": {
       "bioguideId": "W000833",
       "name": "LaKesha Womack",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "LaKesha",
+        "last": "Womack",
+        "official": "LaKesha Womack"
+      },
+      "office": "2459 Rayburn House Office Building",
+      "phone": "202-225-5634"
     },
     "ND-AL": {
       "bioguideId": "F000482",
       "name": "Julie Fedorchak",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Julie",
+        "last": "Fedorchak",
+        "official": "Julie Fedorchak"
+      },
+      "office": "2243 Rayburn House Office Building",
+      "phone": "202-225-2611"
     },
     "NE-01": {
       "bioguideId": "F000474",
       "name": "Mike Flood",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mike",
+        "last": "Flood",
+        "official": "Mike Flood"
+      },
+      "office": "343 Cannon House Office Building",
+      "phone": "202-225-4806"
     },
     "NE-02": {
       "bioguideId": "P000626",
       "name": "Denise Powell",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Denise",
+        "last": "Powell",
+        "official": "Denise Powell"
+      },
+      "office": "1607 Longworth House Office Building",
+      "phone": "202-225-4155"
     },
     "NE-03": {
       "bioguideId": "S001172",
       "name": "Adrian Smith",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Adrian",
+        "last": "Smith",
+        "official": "Adrian Smith"
+      },
+      "office": "502 Cannon House Office Building",
+      "phone": "202-225-6435"
     },
     "NH-01": {
       "bioguideId": "S001239",
       "name": "Stefany Shaheen",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Stefany",
+        "last": "Shaheen",
+        "official": "Stefany Shaheen"
+      },
+      "office": "1222 Longworth House Office Building",
+      "phone": "202-225-5456"
     },
     "NH-02": {
       "bioguideId": "G000604",
       "name": "Maggie Goodlander",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Maggie",
+        "last": "Goodlander",
+        "official": "Maggie Goodlander"
+      },
+      "office": "223 Cannon House Office Building",
+      "phone": "202-225-5206"
     },
     "NJ-01": {
       "bioguideId": "N000188",
       "name": "Donald Norcross",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Donald",
+        "last": "Norcross",
+        "official": "Donald Norcross"
+      },
+      "office": "2372 Rayburn House Office Building",
+      "phone": "202-225-6501"
     },
     "NJ-02": {
       "bioguideId": "M001253",
       "name": "Zack Mullock",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Zack",
+        "last": "Mullock",
+        "official": "Zack Mullock"
+      },
+      "office": "1337 Longworth House Office Building",
+      "phone": "202-225-6572"
     },
     "NJ-03": {
       "bioguideId": "C001136",
       "name": "Herbert Conaway",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Herbert",
+        "middle": "C.",
+        "last": "Conaway",
+        "suffix": "Jr.",
+        "official": "Herbert C. Conaway, Jr."
+      },
+      "office": "1022 Longworth House Office Building",
+      "phone": "202-225-4765"
     },
     "NJ-04": {
       "bioguideId": "S000522",
       "name": "Christopher Smith",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Christopher",
+        "middle": "H.",
+        "last": "Smith",
+        "official": "Christopher H. Smith"
+      },
+      "office": "2373 Rayburn House Office Building",
+      "phone": "202-225-3765"
     },
     "NJ-05": {
       "bioguideId": "G000583",
       "name": "Josh Gottheimer",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Josh",
+        "last": "Gottheimer",
+        "official": "Josh Gottheimer"
+      },
+      "office": "106 Cannon House Office Building",
+      "phone": "202-225-4465"
     },
     "NJ-06": {
       "bioguideId": "P000034",
       "name": "Frank Pallone",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Frank",
+        "last": "Pallone",
+        "suffix": "Jr.",
+        "official": "Frank Pallone, Jr."
+      },
+      "office": "2107 Rayburn House Office Building",
+      "phone": "202-225-4671"
     },
     "NJ-07": {
       "bioguideId": "B001337",
       "name": "Rebecca Bennett",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Rebecca",
+        "middle": "A.",
+        "last": "Bennett",
+        "official": "Rebecca A. Bennett"
+      },
+      "office": "2160 Rayburn House Office Building",
+      "phone": "202-225-5361"
     },
     "NJ-08": {
       "bioguideId": "M001226",
       "name": "Robert Menendez",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Robert",
+        "last": "Menendez",
+        "official": "Robert Menendez"
+      },
+      "office": "2353 Rayburn House Office Building",
+      "phone": "202-225-7919"
     },
     "NJ-09": {
       "bioguideId": "P000621",
       "name": "Nellie Pou",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Nellie",
+        "last": "Pou",
+        "official": "Nellie Pou"
+      },
+      "office": "2136 Rayburn House Office Building",
+      "phone": "202-225-5751"
     },
     "NJ-10": {
       "bioguideId": "M001229",
       "name": "LaMonica McIver",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "LaMonica",
+        "last": "McIver",
+        "official": "LaMonica McIver"
+      },
+      "office": "524 Cannon House Office Building",
+      "phone": "202-225-3436"
     },
     "NJ-11": {
       "bioguideId": "M001246",
       "name": "Analilia Mejia",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Analilia",
+        "last": "Mejia",
+        "official": "Analilia Mejia"
+      },
+      "office": "2455 Rayburn House Office Building",
+      "phone": "202-225-5034"
     },
     "NJ-12": {
       "bioguideId": "H001108",
       "name": "Adam Hamawy",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Adam",
+        "last": "Hamawy",
+        "official": "Adam Hamawy"
+      },
+      "office": "2458 Rayburn House Office Building",
+      "phone": "202-225-5801"
     },
     "NM-01": {
       "bioguideId": "S001218",
       "name": "Melanie Stansbury",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Melanie",
+        "middle": "A.",
+        "last": "Stansbury",
+        "official": "Melanie A. Stansbury"
+      },
+      "office": "452 Cannon House Office Building",
+      "phone": "202-225-6316"
     },
     "NM-02": {
       "bioguideId": "V000136",
       "name": "Gabe Vasquez",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Gabe",
+        "last": "Vasquez",
+        "official": "Gabe Vasquez"
+      },
+      "office": "322 Cannon House Office Building",
+      "phone": "202-225-2365"
     },
     "NM-03": {
       "bioguideId": "L000273",
       "name": "Teresa Leger Fernandez",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Teresa",
+        "last": "Leger Fernandez",
+        "official": "Teresa Leger Fernandez"
+      },
+      "office": "104 Cannon House Office Building",
+      "phone": "202-225-6190"
     },
     "NV-01": {
       "bioguideId": "T000468",
       "name": "Dina Titus",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Dina",
+        "last": "Titus",
+        "official": "Dina Titus"
+      },
+      "office": "2370 Rayburn House Office Building",
+      "phone": "202-225-5965"
     },
     "NV-02": {
       "bioguideId": "B001336",
       "name": "Teresa Benitez-Thompson",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Teresa",
+        "last": "Benitez-Thompson",
+        "official": "Teresa Benitez-Thompson"
+      },
+      "office": "121 Cannon House Office Building",
+      "phone": "202-225-6155"
     },
     "NV-03": {
       "bioguideId": "L000590",
       "name": "Susie Lee",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Susie",
+        "last": "Lee",
+        "official": "Susie Lee"
+      },
+      "office": "2265 Rayburn House Office Building",
+      "phone": "202-225-3252"
     },
     "NV-04": {
       "bioguideId": "H001066",
       "name": "Steven Horsford",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Steven",
+        "last": "Horsford",
+        "official": "Steven Horsford"
+      },
+      "office": "406 Cannon House Office Building",
+      "phone": "202-225-9894"
     },
     "NY-01": {
       "bioguideId": "L000598",
       "name": "Nick LaLota",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Nick",
+        "last": "LaLota",
+        "official": "Nick LaLota"
+      },
+      "office": "2454 Rayburn House Office Building",
+      "phone": "202-225-3826"
     },
     "NY-02": {
       "bioguideId": "G000597",
       "name": "Andrew Garbarino",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Andrew",
+        "middle": "R.",
+        "last": "Garbarino",
+        "official": "Andrew R. Garbarino"
+      },
+      "office": "2344 Rayburn House Office Building",
+      "phone": "202-225-7896"
     },
     "NY-03": {
       "bioguideId": "S001201",
       "name": "Thomas Suozzi",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Thomas",
+        "middle": "R.",
+        "last": "Suozzi",
+        "official": "Thomas R. Suozzi"
+      },
+      "office": "203 Cannon House Office Building",
+      "phone": "202-225-3335"
     },
     "NY-04": {
       "bioguideId": "G000602",
       "name": "Laura Gillen",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Laura",
+        "last": "Gillen",
+        "official": "Laura Gillen"
+      },
+      "office": "428 Cannon House Office Building",
+      "phone": "202-225-5516"
     },
     "NY-05": {
       "bioguideId": "M001137",
       "name": "Gregory Meeks",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Gregory",
+        "middle": "W.",
+        "last": "Meeks",
+        "official": "Gregory W. Meeks"
+      },
+      "office": "2310 Rayburn House Office Building",
+      "phone": "202-225-3461"
     },
     "NY-06": {
       "bioguideId": "M001188",
       "name": "Grace Meng",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Grace",
+        "last": "Meng",
+        "official": "Grace Meng"
+      },
+      "office": "2468 Rayburn House Office Building",
+      "phone": "202-225-2601"
     },
     "NY-07": {
       "bioguideId": "V000141",
       "name": "Claire Valdez",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Claire",
+        "last": "Valdez",
+        "official": "Claire Valdez"
+      },
+      "office": "1519 Longworth House Office Building",
+      "phone": "202-225-2361"
     },
     "NY-08": {
       "bioguideId": "J000294",
       "name": "Hakeem Jeffries",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Hakeem",
+        "middle": "S.",
+        "last": "Jeffries",
+        "official": "Hakeem S. Jeffries"
+      },
+      "office": "2267 Rayburn House Office Building",
+      "phone": "202-225-5936"
     },
     "NY-09": {
       "bioguideId": "C001067",
       "name": "Yvette Clarke",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Yvette",
+        "middle": "D.",
+        "last": "Clarke",
+        "official": "Yvette D. Clarke"
+      },
+      "office": "2058 Rayburn House Office Building",
+      "phone": "202-225-6231"
     },
     "NY-10": {
       "bioguideId": "L000613",
       "name": "Brad Lander",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Brad",
+        "last": "Lander",
+        "official": "Brad Lander"
+      },
+      "office": "1610 Longworth House Office Building",
+      "phone": "202-225-7944"
     },
     "NY-11": {
       "bioguideId": "M000317",
       "name": "Nicole Malliotakis",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Nicole",
+        "last": "Malliotakis",
+        "official": "Nicole Malliotakis"
+      },
+      "office": "1124 Longworth House Office Building",
+      "phone": "202-225-3371"
     },
     "NY-12": {
       "bioguideId": "L000610",
       "name": "Micah Lasher",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Micah",
+        "last": "Lasher",
+        "official": "Micah Lasher"
+      },
+      "office": "2442 Rayburn House Office Building",
+      "phone": "202-225-5635"
     },
     "NY-13": {
       "bioguideId": "A000385",
       "name": "Darializa Avila Chevalier",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Darializa",
+        "last": "Avila Chevalier",
+        "official": "Darializa Avila Chevalier"
+      },
+      "office": "1415 Longworth House Office Building",
+      "phone": "202-225-4365"
     },
     "NY-14": {
       "bioguideId": "O000172",
       "name": "Alexandria Ocasio-Cortez",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Alexandria",
+        "last": "Ocasio-Cortez",
+        "official": "Alexandria Ocasio-Cortez"
+      },
+      "office": "250 Cannon House Office Building",
+      "phone": "202-225-3965"
     },
     "NY-15": {
       "bioguideId": "T000486",
       "name": "Ritchie Torres",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ritchie",
+        "last": "Torres",
+        "official": "Ritchie Torres"
+      },
+      "office": "2334 Rayburn House Office Building",
+      "phone": "202-225-4361"
     },
     "NY-16": {
       "bioguideId": "L000606",
       "name": "George Latimer",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "George",
+        "last": "Latimer",
+        "official": "George Latimer"
+      },
+      "office": "1507 Longworth House Office Building",
+      "phone": "202-225-2464"
     },
     "NY-17": {
       "bioguideId": "C001142",
       "name": "Cait Conley",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Cait",
+        "last": "Conley",
+        "official": "Cait Conley"
+      },
+      "office": "1605 Longworth House Office Building",
+      "phone": "202-225-6506"
     },
     "NY-18": {
       "bioguideId": "R000579",
       "name": "Patrick Ryan",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Patrick",
+        "last": "Ryan",
+        "official": "Patrick Ryan"
+      },
+      "office": "1724 Longworth House Office Building",
+      "phone": "202-225-5614"
     },
     "NY-19": {
       "bioguideId": "R000622",
       "name": "Josh Riley",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Josh",
+        "last": "Riley",
+        "official": "Josh Riley"
+      },
+      "office": "128 Cannon House Office Building",
+      "phone": "202-225-5441"
     },
     "NY-20": {
       "bioguideId": "T000469",
       "name": "Paul Tonko",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Paul",
+        "last": "Tonko",
+        "official": "Paul Tonko"
+      },
+      "office": "2306 Rayburn House Office Building",
+      "phone": "202-225-5076"
     },
     "NY-21": {
       "bioguideId": "C001139",
       "name": "Anthony Thomas Constantino",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Anthony",
+        "middle": "Thomas",
+        "last": "Constantino",
+        "official": "Anthony Thomas Constantino"
+      },
+      "office": "1305 Longworth House Office Building",
+      "phone": "202-225-4611"
     },
     "NY-22": {
       "bioguideId": "M001231",
       "name": "John Mannion",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "John",
+        "middle": "W.",
+        "last": "Mannion",
+        "official": "John W. Mannion"
+      },
+      "office": "2230 Rayburn House Office Building",
+      "phone": "202-225-3701"
     },
     "NY-23": {
       "bioguideId": "L000600",
       "name": "Nicholas Langworthy",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Nicholas",
+        "middle": "A.",
+        "last": "Langworthy",
+        "official": "Nicholas A. Langworthy"
+      },
+      "office": "2427 Rayburn House Office Building",
+      "phone": "202-225-3161"
     },
     "NY-24": {
       "bioguideId": "T000478",
       "name": "Claudia Tenney",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Claudia",
+        "last": "Tenney",
+        "official": "Claudia Tenney"
+      },
+      "office": "2256 Rayburn House Office Building",
+      "phone": "202-225-3665"
     },
     "NY-25": {
       "bioguideId": "M001206",
       "name": "Joseph Morelle",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Joseph",
+        "middle": "D.",
+        "last": "Morelle",
+        "official": "Joseph D. Morelle"
+      },
+      "office": "522 Cannon House Office Building",
+      "phone": "202-225-3615"
     },
     "NY-26": {
       "bioguideId": "K000402",
       "name": "Timothy Kennedy",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Timothy",
+        "middle": "M.",
+        "last": "Kennedy",
+        "official": "Timothy M. Kennedy"
+      },
+      "office": "423 Cannon House Office Building",
+      "phone": "202-225-3306"
     },
     "OH-01": {
       "bioguideId": "L000601",
       "name": "Greg Landsman",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Greg",
+        "last": "Landsman",
+        "official": "Greg Landsman"
+      },
+      "office": "2244 Rayburn House Office Building",
+      "phone": "202-225-2216"
     },
     "OH-02": {
       "bioguideId": "T000490",
       "name": "David Taylor",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "David",
+        "middle": "J.",
+        "last": "Taylor",
+        "official": "David J. Taylor"
+      },
+      "office": "325 Cannon House Office Building",
+      "phone": "202-225-3164"
     },
     "OH-03": {
       "bioguideId": "B001281",
       "name": "Joyce Beatty",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Joyce",
+        "last": "Beatty",
+        "official": "Joyce Beatty"
+      },
+      "office": "2079 Rayburn House Office Building",
+      "phone": "202-225-4324"
     },
     "OH-04": {
       "bioguideId": "J000289",
       "name": "Jim Jordan",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jim",
+        "last": "Jordan",
+        "official": "Jim Jordan"
+      },
+      "office": "2056 Rayburn House Office Building",
+      "phone": "202-225-2676"
     },
     "OH-05": {
       "bioguideId": "L000566",
       "name": "Robert Latta",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Robert",
+        "middle": "E.",
+        "last": "Latta",
+        "official": "Robert E. Latta"
+      },
+      "office": "2307 Rayburn House Office Building",
+      "phone": "202-225-6405"
     },
     "OH-06": {
       "bioguideId": "R000619",
       "name": "Michael Rulli",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Michael",
+        "middle": "A.",
+        "last": "Rulli",
+        "official": "Michael A. Rulli"
+      },
+      "office": "421 Cannon House Office Building",
+      "phone": "202-225-5705"
     },
     "OH-07": {
       "bioguideId": "P000623",
       "name": "Brian Poindexter",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Brian",
+        "last": "Poindexter",
+        "official": "Brian Poindexter"
+      },
+      "office": "1628 Longworth House Office Building",
+      "phone": "202-225-3876"
     },
     "OH-08": {
       "bioguideId": "D000626",
       "name": "Warren Davidson",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Warren",
+        "last": "Davidson",
+        "official": "Warren Davidson"
+      },
+      "office": "2113 Rayburn House Office Building",
+      "phone": "202-225-6205"
     },
     "OH-09": {
       "bioguideId": "K000009",
       "name": "Marcy Kaptur",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Marcy",
+        "last": "Kaptur",
+        "official": "Marcy Kaptur"
+      },
+      "office": "2314 Rayburn House Office Building",
+      "phone": "202-225-4146"
     },
     "OH-10": {
       "bioguideId": "K000408",
       "name": "Kristina Knickerbocker",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Kristina",
+        "last": "Knickerbocker",
+        "official": "Kristina Knickerbocker"
+      },
+      "office": "1213 Longworth House Office Building",
+      "phone": "202-225-6465"
     },
     "OH-11": {
       "bioguideId": "B001313",
       "name": "Shontel Brown",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Shontel",
+        "middle": "M.",
+        "last": "Brown",
+        "official": "Shontel M. Brown"
+      },
+      "office": "466 Cannon House Office Building",
+      "phone": "202-225-7032"
     },
     "OH-12": {
       "bioguideId": "B001306",
       "name": "Troy Balderson",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Troy",
+        "last": "Balderson",
+        "official": "Troy Balderson"
+      },
+      "office": "2137 Rayburn House Office Building",
+      "phone": "202-225-5355"
     },
     "OH-13": {
       "bioguideId": "S001223",
       "name": "Emilia Strong Sykes",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Emilia",
+        "middle": "Strong",
+        "last": "Sykes",
+        "official": "Emilia Strong Sykes"
+      },
+      "office": "1227 Longworth House Office Building",
+      "phone": "202-225-6265"
     },
     "OH-14": {
       "bioguideId": "J000295",
       "name": "David Joyce",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "David",
+        "middle": "P.",
+        "last": "Joyce",
+        "official": "David P. Joyce"
+      },
+      "office": "2065 Rayburn House Office Building",
+      "phone": "202-225-5731"
     },
     "OH-15": {
       "bioguideId": "L000617",
       "name": "Don Leonard",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Don",
+        "middle": "R.",
+        "last": "Leonard",
+        "official": "Don R. Leonard"
+      },
+      "office": "2453 Rayburn House Office Building",
+      "phone": "202-225-2015"
     },
     "OK-01": {
       "bioguideId": "T000493",
       "name": "Mark Tedford",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Mark",
+        "last": "Tedford",
+        "official": "Mark Tedford"
+      },
+      "office": "451 Cannon House Office Building",
+      "phone": "202-225-2211"
     },
     "OK-02": {
       "bioguideId": "B001317",
       "name": "Josh Brecheen",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Josh",
+        "last": "Brecheen",
+        "official": "Josh Brecheen"
+      },
+      "office": "351 Cannon House Office Building",
+      "phone": "202-225-2701"
     },
     "OK-03": {
       "bioguideId": "L000491",
       "name": "Frank Lucas",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Frank",
+        "middle": "D.",
+        "last": "Lucas",
+        "official": "Frank D. Lucas"
+      },
+      "office": "2405 Rayburn House Office Building",
+      "phone": "202-225-5565"
     },
     "OK-04": {
       "bioguideId": "C001053",
       "name": "Tom Cole",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Tom",
+        "last": "Cole",
+        "official": "Tom Cole"
+      },
+      "office": "2207 Rayburn House Office Building",
+      "phone": "202-225-6165"
     },
     "OK-05": {
       "bioguideId": "B000740",
       "name": "Stephanie Bice",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Stephanie",
+        "middle": "I.",
+        "last": "Bice",
+        "official": "Stephanie I. Bice"
+      },
+      "office": "2402 Rayburn House Office Building",
+      "phone": "202-225-2132"
     },
     "OR-01": {
       "bioguideId": "B001278",
       "name": "Suzanne Bonamici",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Suzanne",
+        "last": "Bonamici",
+        "official": "Suzanne Bonamici"
+      },
+      "office": "2231 Rayburn House Office Building",
+      "phone": "202-225-0855"
     },
     "OR-02": {
       "bioguideId": "B000668",
       "name": "Cliff Bentz",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Cliff",
+        "last": "Bentz",
+        "official": "Cliff Bentz"
+      },
+      "office": "304 Cannon House Office Building",
+      "phone": "202-225-6730"
     },
     "OR-03": {
       "bioguideId": "D000635",
       "name": "Maxine Dexter",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Maxine",
+        "last": "Dexter",
+        "official": "Maxine Dexter"
+      },
+      "office": "1207 Longworth House Office Building",
+      "phone": "202-225-4811"
     },
     "OR-04": {
       "bioguideId": "H001094",
       "name": "Val Hoyle",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Val",
+        "middle": "T.",
+        "last": "Hoyle",
+        "official": "Val T. Hoyle"
+      },
+      "office": "1620 Longworth House Office Building",
+      "phone": "202-225-6416"
     },
     "OR-05": {
       "bioguideId": "B001326",
       "name": "Janelle Bynum",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Janelle",
+        "middle": "S.",
+        "last": "Bynum",
+        "official": "Janelle S. Bynum"
+      },
+      "office": "1427 Longworth House Office Building",
+      "phone": "202-225-5711"
     },
     "OR-06": {
       "bioguideId": "S001226",
       "name": "Andrea Salinas",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Andrea",
+        "last": "Salinas",
+        "official": "Andrea Salinas"
+      },
+      "office": "403 Cannon House Office Building",
+      "phone": "202-225-5643"
     },
     "PA-01": {
       "bioguideId": "H001105",
       "name": "Bob Harvie",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Bob",
+        "last": "Harvie",
+        "official": "Bob Harvie"
+      },
+      "office": "152 Cannon House Office Building",
+      "phone": "202-225-4276"
     },
     "PA-02": {
       "bioguideId": "B001296",
       "name": "Brendan Boyle",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Brendan",
+        "middle": "F.",
+        "last": "Boyle",
+        "official": "Brendan F. Boyle"
+      },
+      "office": "1502 Longworth House Office Building",
+      "phone": "202-225-6111"
     },
     "PA-03": {
       "bioguideId": "R000625",
       "name": "Christopher Rabb",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Christopher",
+        "middle": "M.",
+        "last": "Rabb",
+        "official": "Christopher M. Rabb"
+      },
+      "office": "125 Cannon House Office Building",
+      "phone": "202-225-4001"
     },
     "PA-04": {
       "bioguideId": "D000631",
       "name": "Madeleine Dean",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Madeleine",
+        "last": "Dean",
+        "official": "Madeleine Dean"
+      },
+      "office": "300 Cannon House Office Building",
+      "phone": "202-225-4731"
     },
     "PA-05": {
       "bioguideId": "S001205",
       "name": "Mary Gay Scanlon",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mary Gay",
+        "last": "Scanlon",
+        "official": "Mary Gay Scanlon"
+      },
+      "office": "1214 Longworth House Office Building",
+      "phone": "202-225-2011"
     },
     "PA-06": {
       "bioguideId": "H001085",
       "name": "Chrissy Houlahan",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Chrissy",
+        "last": "Houlahan",
+        "official": "Chrissy Houlahan"
+      },
+      "office": "1727 Longworth House Office Building",
+      "phone": "202-225-4315"
     },
     "PA-07": {
       "bioguideId": "B001335",
       "name": "Robert Brooks",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Robert",
+        "middle": "R.",
+        "last": "Brooks",
+        "official": "Robert R. Brooks"
+      },
+      "office": "1404 Longworth House Office Building",
+      "phone": "202-225-6411"
     },
     "PA-08": {
       "bioguideId": "C001144",
       "name": "Paige Cognetti",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Paige",
+        "middle": "G.",
+        "last": "Cognetti",
+        "official": "Paige G. Cognetti"
+      },
+      "office": "1117 Longworth House Office Building",
+      "phone": "202-225-5546"
     },
     "PA-09": {
       "bioguideId": "M001204",
       "name": "Daniel Meuser",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Daniel",
+        "last": "Meuser",
+        "official": "Daniel Meuser"
+      },
+      "office": "350 Cannon House Office Building",
+      "phone": "202-225-6511"
     },
     "PA-10": {
       "bioguideId": "S001237",
       "name": "Janelle Stelson",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Janelle",
+        "last": "Stelson",
+        "official": "Janelle Stelson"
+      },
+      "office": "1339 Longworth House Office Building",
+      "phone": "202-225-5836"
     },
     "PA-11": {
       "bioguideId": "S001199",
       "name": "Lloyd Smucker",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Lloyd",
+        "last": "Smucker",
+        "official": "Lloyd Smucker"
+      },
+      "office": "302 Cannon House Office Building",
+      "phone": "202-225-2411"
     },
     "PA-12": {
       "bioguideId": "L000602",
       "name": "Summer Lee",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Summer",
+        "middle": "L.",
+        "last": "Lee",
+        "official": "Summer L. Lee"
+      },
+      "office": "2437 Rayburn House Office Building",
+      "phone": "202-225-2135"
     },
     "PA-13": {
       "bioguideId": "J000302",
       "name": "John Joyce",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "John",
+        "last": "Joyce",
+        "official": "John Joyce"
+      },
+      "office": "2102 Rayburn House Office Building",
+      "phone": "202-225-2431"
     },
     "PA-14": {
       "bioguideId": "R000610",
       "name": "Guy Reschenthaler",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Guy",
+        "last": "Reschenthaler",
+        "official": "Guy Reschenthaler"
+      },
+      "office": "2209 Rayburn House Office Building",
+      "phone": "202-225-2065"
     },
     "PA-15": {
       "bioguideId": "T000467",
       "name": "Glenn Thompson",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Glenn",
+        "last": "Thompson",
+        "official": "Glenn Thompson"
+      },
+      "office": "400 Cannon House Office Building",
+      "phone": "202-225-5121"
     },
     "PA-16": {
       "bioguideId": "K000376",
       "name": "Mike Kelly",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mike",
+        "last": "Kelly",
+        "official": "Mike Kelly"
+      },
+      "office": "1707 Longworth House Office Building",
+      "phone": "202-225-5406"
     },
     "PA-17": {
       "bioguideId": "D000530",
       "name": "Christopher Deluzio",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Christopher",
+        "middle": "R.",
+        "last": "Deluzio",
+        "official": "Christopher R. Deluzio"
+      },
+      "office": "1511 Longworth House Office Building",
+      "phone": "202-225-2301"
     },
     "PR-AL": {
       "bioguideId": "H001103",
       "name": "Pablo José Hernández",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Pablo",
+        "middle": "José",
+        "last": "Hernández",
+        "official": "Pablo José Hernández"
+      },
+      "office": "2232 Rayburn House Office Building",
+      "phone": "202-225-2615"
     },
     "RI-01": {
       "bioguideId": "A000380",
       "name": "Gabe Amo",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Gabe",
+        "last": "Amo",
+        "official": "Gabe Amo"
+      },
+      "office": "1119 Longworth House Office Building",
+      "phone": "202-225-4911"
     },
     "RI-02": {
       "bioguideId": "M001223",
       "name": "Seth Magaziner",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Seth",
+        "last": "Magaziner",
+        "official": "Seth Magaziner"
+      },
+      "office": "252 Cannon House Office Building",
+      "phone": "202-225-2735"
     },
     "SC-01": {
       "bioguideId": "L000614",
       "name": "Nancy Lacore",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Nancy",
+        "last": "Lacore",
+        "official": "Nancy Lacore"
+      },
+      "office": "1531 Longworth House Office Building",
+      "phone": "202-225-3176"
     },
     "SC-02": {
       "bioguideId": "W000795",
       "name": "Joe Wilson",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Joe",
+        "last": "Wilson",
+        "official": "Joe Wilson"
+      },
+      "office": "1436 Longworth House Office Building",
+      "phone": "202-225-2452"
     },
     "SC-03": {
       "bioguideId": "B001325",
       "name": "Sheri Biggs",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Sheri",
+        "last": "Biggs",
+        "official": "Sheri Biggs"
+      },
+      "office": "2349 Rayburn House Office Building",
+      "phone": "202-225-5301"
     },
     "SC-04": {
       "bioguideId": "T000480",
       "name": "William Timmons",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "William",
+        "middle": "R.",
+        "last": "Timmons",
+        "suffix": "IV",
+        "official": "William R. Timmons IV"
+      },
+      "office": "267 Cannon House Office Building",
+      "phone": "202-225-6030"
     },
     "SC-05": {
       "bioguideId": "C001143",
       "name": "Wes Climer",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Wes",
+        "last": "Climer",
+        "official": "Wes Climer"
+      },
+      "office": "1713 Longworth House Office Building",
+      "phone": "202-225-5501"
     },
     "SC-06": {
       "bioguideId": "C000537",
       "name": "James Clyburn",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "James",
+        "middle": "E.",
+        "last": "Clyburn",
+        "official": "James E. Clyburn"
+      },
+      "office": "274 Cannon House Office Building",
+      "phone": "202-225-3315"
     },
     "SC-07": {
       "bioguideId": "F000478",
       "name": "Russell Fry",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Russell",
+        "last": "Fry",
+        "official": "Russell Fry"
+      },
+      "office": "345 Cannon House Office Building",
+      "phone": "202-225-9895"
     },
     "SD-AL": {
       "bioguideId": "J000316",
       "name": "Marty Jackley",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Marty",
+        "middle": "J.",
+        "last": "Jackley",
+        "official": "Marty J. Jackley"
+      },
+      "office": "1424 Longworth House Office Building",
+      "phone": "202-225-2801"
     },
     "TN-01": {
       "bioguideId": "H001086",
       "name": "Diana Harshbarger",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Diana",
+        "last": "Harshbarger",
+        "official": "Diana Harshbarger"
+      },
+      "office": "167 Cannon House Office Building",
+      "phone": "202-225-6356"
     },
     "TN-02": {
       "bioguideId": "B001309",
       "name": "Tim Burchett",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Tim",
+        "last": "Burchett",
+        "official": "Tim Burchett"
+      },
+      "office": "408 Cannon House Office Building",
+      "phone": "202-225-5435"
     },
     "TN-03": {
       "bioguideId": "F000459",
       "name": "Charles J. \"Chuck\" Fleischmann",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Charles",
+        "middle": "J. \"Chuck\"",
+        "last": "Fleischmann",
+        "official": "Charles J. \"Chuck\" Fleischmann"
+      },
+      "office": "2187 Rayburn House Office Building",
+      "phone": "202-225-3271"
     },
     "TN-04": {
       "bioguideId": "B001333",
       "name": "Victoria Broderick",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Victoria",
+        "last": "Broderick",
+        "official": "Victoria Broderick"
+      },
+      "office": "1133 Longworth House Office Building",
+      "phone": "202-225-6831"
     },
     "TN-05": {
       "bioguideId": "H001106",
       "name": "Charlie Hatcher",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Charlie",
+        "last": "Hatcher",
+        "official": "Charlie Hatcher"
+      },
+      "office": "1013 Longworth House Office Building",
+      "phone": "202-225-4311"
     },
     "TN-06": {
       "bioguideId": "G000610",
       "name": "Johnny Garrett",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Johnny",
+        "last": "Garrett",
+        "official": "Johnny Garrett"
+      },
+      "office": "228 Cannon House Office Building",
+      "phone": "202-225-4231"
     },
     "TN-07": {
       "bioguideId": "V000139",
       "name": "Matt Van Epps",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Matt",
+        "last": "Van Epps",
+        "official": "Matt Van Epps"
+      },
+      "office": "2429 Rayburn House Office Building",
+      "phone": "202-225-2811"
     },
     "TN-08": {
       "bioguideId": "K000392",
       "name": "David Kustoff",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "David",
+        "last": "Kustoff",
+        "official": "David Kustoff"
+      },
+      "office": "560 Cannon House Office Building",
+      "phone": "202-225-4714"
     },
     "TN-09": {
       "bioguideId": "T000495",
       "name": "Brent Taylor",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Brent",
+        "last": "Taylor",
+        "official": "Brent Taylor"
+      },
+      "office": "1630 Longworth House Office Building",
+      "phone": "202-225-3265"
     },
     "TX-01": {
       "bioguideId": "M001224",
       "name": "Nathaniel Moran",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Nathaniel",
+        "last": "Moran",
+        "official": "Nathaniel Moran"
+      },
+      "office": "2412 Rayburn House Office Building",
+      "phone": "202-225-3035"
     },
     "TX-02": {
       "bioguideId": "T000494",
       "name": "Steve Toth",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Steve",
+        "last": "Toth",
+        "official": "Steve Toth"
+      },
+      "office": "1508 Longworth House Office Building",
+      "phone": "202-225-6565"
     },
     "TX-03": {
       "bioguideId": "S001224",
       "name": "Keith Self",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Keith",
+        "last": "Self",
+        "official": "Keith Self"
+      },
+      "office": "1030 Longworth House Office Building",
+      "phone": "202-225-4201"
     },
     "TX-04": {
       "bioguideId": "F000246",
       "name": "Pat Fallon",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Pat",
+        "last": "Fallon",
+        "official": "Pat Fallon"
+      },
+      "office": "2416 Rayburn House Office Building",
+      "phone": "202-225-6673"
     },
     "TX-05": {
       "bioguideId": "G000589",
       "name": "Lance Gooden",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Lance",
+        "last": "Gooden",
+        "official": "Lance Gooden"
+      },
+      "office": "2431 Rayburn House Office Building",
+      "phone": "202-225-3484"
     },
     "TX-06": {
       "bioguideId": "E000071",
       "name": "Jake Ellzey",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jake",
+        "last": "Ellzey",
+        "official": "Jake Ellzey"
+      },
+      "office": "2262 Rayburn House Office Building",
+      "phone": "202-225-2002"
     },
     "TX-07": {
       "bioguideId": "F000468",
       "name": "Lizzie Fletcher",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Lizzie",
+        "last": "Fletcher",
+        "official": "Lizzie Fletcher"
+      },
+      "office": "2004 Rayburn House Office Building",
+      "phone": "202-225-2571"
     },
     "TX-08": {
       "bioguideId": "S001241",
       "name": "Jessica Steinmann",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jessica",
+        "last": "Steinmann",
+        "official": "Jessica Steinmann"
+      },
+      "office": "1721 Longworth House Office Building",
+      "phone": "202-225-4901"
     },
     "TX-09": {
       "bioguideId": "G000618",
       "name": "Leticia Gutierrez",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Leticia",
+        "last": "Gutierrez",
+        "official": "Leticia Gutierrez"
+      },
+      "office": "1419 Longworth House Office Building",
+      "phone": "202-225-7508"
     },
     "TX-10": {
       "bioguideId": "G000613",
       "name": "Chris Gober",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Chris",
+        "last": "Gober",
+        "official": "Chris Gober"
+      },
+      "office": "426 Cannon House Office Building",
+      "phone": "202-225-2401"
     },
     "TX-11": {
       "bioguideId": "P000048",
       "name": "August Pfluger",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "August",
+        "last": "Pfluger",
+        "official": "August Pfluger"
+      },
+      "office": "2202 Rayburn House Office Building",
+      "phone": "202-225-3605"
     },
     "TX-12": {
       "bioguideId": "G000601",
       "name": "Craig Goldman",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Craig",
+        "last": "Goldman",
+        "official": "Craig Goldman"
+      },
+      "office": "2465 Rayburn House Office Building",
+      "phone": "202-225-5071"
     },
     "TX-13": {
       "bioguideId": "J000304",
       "name": "Ronny Jackson",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ronny",
+        "last": "Jackson",
+        "official": "Ronny Jackson"
+      },
+      "office": "2021 Rayburn House Office Building",
+      "phone": "202-225-3706"
     },
     "TX-14": {
       "bioguideId": "W000814",
       "name": "Randy Weber",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Randy",
+        "middle": "K.",
+        "last": "Weber",
+        "suffix": "Sr.",
+        "official": "Randy K. Weber, Sr."
+      },
+      "office": "174 Cannon House Office Building",
+      "phone": "202-225-2831"
     },
     "TX-15": {
       "bioguideId": "P000627",
       "name": "Bobby Pulido",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Bobby",
+        "last": "Pulido",
+        "official": "Bobby Pulido"
+      },
+      "office": "1232 Longworth House Office Building",
+      "phone": "202-225-9901"
     },
     "TX-16": {
       "bioguideId": "E000299",
       "name": "Veronica Escobar",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Veronica",
+        "last": "Escobar",
+        "official": "Veronica Escobar"
+      },
+      "office": "2448 Rayburn House Office Building",
+      "phone": "202-225-4831"
     },
     "TX-17": {
       "bioguideId": "S000250",
       "name": "Pete Sessions",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Pete",
+        "last": "Sessions",
+        "official": "Pete Sessions"
+      },
+      "office": "2204 Rayburn House Office Building",
+      "phone": "202-225-6105"
     },
     "TX-18": {
       "bioguideId": "M001245",
       "name": "Christian Menefee",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Christian",
+        "middle": "D.",
+        "last": "Menefee",
+        "official": "Christian D. Menefee"
+      },
+      "office": "568 Cannon House Office Building",
+      "phone": "202-225-3816"
     },
     "TX-19": {
       "bioguideId": "S001240",
       "name": "Tom Sell",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Tom",
+        "last": "Sell",
+        "official": "Tom Sell"
+      },
+      "office": "1027 Longworth House Office Building",
+      "phone": "202-225-4005"
     },
     "TX-20": {
       "bioguideId": "C001091",
       "name": "Joaquin Castro",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Joaquin",
+        "last": "Castro",
+        "official": "Joaquin Castro"
+      },
+      "office": "2111 Rayburn House Office Building",
+      "phone": "202-225-3236"
     },
     "TX-21": {
       "bioguideId": "T000492",
       "name": "Mark Teixeira",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Mark",
+        "last": "Teixeira",
+        "official": "Mark Teixeira"
+      },
+      "office": "1032 Longworth House Office Building",
+      "phone": "202-225-4236"
     },
     "TX-22": {
       "bioguideId": "N000195",
       "name": "Trever Nehls",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Trever",
+        "middle": "J.",
+        "last": "Nehls",
+        "official": "Trever J. Nehls"
+      },
+      "office": "1239 Longworth House Office Building",
+      "phone": "202-225-5951"
     },
     "TX-23": {
       "bioguideId": "P000625",
       "name": "Katy Padilla Stout",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Katy",
+        "last": "Padilla Stout",
+        "official": "Katy Padilla Stout"
+      },
+      "office": "1205 Longworth House Office Building",
+      "phone": "202-225-4511"
     },
     "TX-24": {
       "bioguideId": "V000134",
       "name": "Beth Van Duyne",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Beth",
+        "last": "Van Duyne",
+        "official": "Beth Van Duyne"
+      },
+      "office": "1714 Longworth House Office Building",
+      "phone": "202-225-6605"
     },
     "TX-25": {
       "bioguideId": "W000816",
       "name": "Roger Williams",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Roger",
+        "last": "Williams",
+        "official": "Roger Williams"
+      },
+      "office": "2336 Rayburn House Office Building",
+      "phone": "202-225-9896"
     },
     "TX-26": {
       "bioguideId": "G000603",
       "name": "Brandon Gill",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Brandon",
+        "last": "Gill",
+        "official": "Brandon Gill"
+      },
+      "office": "309 Cannon House Office Building",
+      "phone": "202-225-7772"
     },
     "TX-27": {
       "bioguideId": "C001115",
       "name": "Michael Cloud",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Michael",
+        "last": "Cloud",
+        "official": "Michael Cloud"
+      },
+      "office": "569 Cannon House Office Building",
+      "phone": "202-225-7742"
     },
     "TX-28": {
       "bioguideId": "C001063",
       "name": "Henry Cuellar",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Henry",
+        "last": "Cuellar",
+        "official": "Henry Cuellar"
+      },
+      "office": "2308 Rayburn House Office Building",
+      "phone": "202-225-1640"
     },
     "TX-29": {
       "bioguideId": "G000587",
       "name": "Sylvia Garcia",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Sylvia",
+        "middle": "R.",
+        "last": "Garcia",
+        "official": "Sylvia R. Garcia"
+      },
+      "office": "2419 Rayburn House Office Building",
+      "phone": "202-225-1688"
     },
     "TX-30": {
       "bioguideId": "H001109",
       "name": "Frederick Douglas Haynes",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Frederick",
+        "middle": "Douglas",
+        "last": "Haynes",
+        "suffix": "III",
+        "official": "Frederick Douglas Haynes III"
+      },
+      "office": "2443 Rayburn House Office Building",
+      "phone": "202-225-8885"
     },
     "TX-31": {
       "bioguideId": "C001051",
       "name": "John Carter",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "John",
+        "middle": "R.",
+        "last": "Carter",
+        "official": "John R. Carter"
+      },
+      "office": "2208 Rayburn House Office Building",
+      "phone": "202-225-3864"
     },
     "TX-32": {
       "bioguideId": "Y000068",
       "name": "Jace Yarbrough",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jace",
+        "last": "Yarbrough",
+        "official": "Jace Yarbrough"
+      },
+      "office": "1229 Longworth House Office Building",
+      "phone": "202-225-2231"
     },
     "TX-33": {
       "bioguideId": "A000376",
       "name": "Colin Allred",
       "party": "D",
-      "priorCongress": 118
+      "priorCongress": 118,
+      "nameParts": {
+        "first": "Colin",
+        "middle": "Z.",
+        "last": "Allred",
+        "official": "Colin Z. Allred"
+      },
+      "office": "346 Cannon House Office Building",
+      "phone": "202-225-9897"
     },
     "TX-34": {
       "bioguideId": "G000581",
       "name": "Vicente Gonzalez",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Vicente",
+        "last": "Gonzalez",
+        "official": "Vicente Gonzalez"
+      },
+      "office": "1501 Longworth House Office Building",
+      "phone": "202-225-2531"
     },
     "TX-35": {
       "bioguideId": "G000619",
       "name": "Johnny Garcia",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Johnny",
+        "middle": "C.",
+        "last": "Garcia",
+        "official": "Johnny C. Garcia"
+      },
+      "office": "1516 Longworth House Office Building",
+      "phone": "202-225-4865"
     },
     "TX-36": {
       "bioguideId": "B001291",
       "name": "Brian Babin",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Brian",
+        "last": "Babin",
+        "official": "Brian Babin"
+      },
+      "office": "2236 Rayburn House Office Building",
+      "phone": "202-225-1555"
     },
     "TX-37": {
       "bioguideId": "C001131",
       "name": "Greg Casar",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Greg",
+        "last": "Casar",
+        "official": "Greg Casar"
+      },
+      "office": "2366 Rayburn House Office Building",
+      "phone": "202-225-5645"
     },
     "TX-38": {
       "bioguideId": "B001329",
       "name": "Jon Bonck",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Jon",
+        "last": "Bonck",
+        "official": "Jon Bonck"
+      },
+      "office": "1716 Longworth House Office Building",
+      "phone": "202-225-5646"
     },
     "UT-01": {
       "bioguideId": "M001209",
       "name": "Ben McAdams",
       "party": "D",
-      "priorCongress": 116
+      "priorCongress": 116,
+      "nameParts": {
+        "first": "Ben",
+        "last": "McAdams",
+        "official": "Ben McAdams"
+      },
+      "office": "2342 Rayburn House Office Building",
+      "phone": "202-225-3011"
     },
     "UT-02": {
       "bioguideId": "M001213",
       "name": "Blake Moore",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Blake",
+        "middle": "D.",
+        "last": "Moore",
+        "official": "Blake D. Moore"
+      },
+      "office": "1131 Longworth House Office Building",
+      "phone": "202-225-0453"
     },
     "UT-03": {
       "bioguideId": "M001228",
       "name": "Celeste Maloy",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Celeste",
+        "last": "Maloy",
+        "official": "Celeste Maloy"
+      },
+      "office": "249 Cannon House Office Building",
+      "phone": "202-225-9730"
     },
     "UT-04": {
       "bioguideId": "K000403",
       "name": "Mike Kennedy",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mike",
+        "last": "Kennedy",
+        "official": "Mike Kennedy"
+      },
+      "office": "2238 Rayburn House Office Building",
+      "phone": "202-225-7751"
     },
     "VA-01": {
       "bioguideId": "T000496",
       "name": "Shannon Taylor",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Shannon",
+        "middle": "L.",
+        "last": "Taylor",
+        "official": "Shannon L. Taylor"
+      },
+      "office": "2430 Rayburn House Office Building",
+      "phone": "202-225-4261"
     },
     "VA-02": {
       "bioguideId": "L000591",
       "name": "Elaine Luria",
       "party": "D",
-      "priorCongress": 117
+      "priorCongress": 117,
+      "nameParts": {
+        "first": "Elaine",
+        "middle": "G.",
+        "last": "Luria",
+        "official": "Elaine G. Luria"
+      },
+      "office": "446 Cannon House Office Building",
+      "phone": "202-225-4215"
     },
     "VA-03": {
       "bioguideId": "S000185",
       "name": "Robert C. \"Bobby\" Scott",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Robert",
+        "middle": "C. \"Bobby\"",
+        "last": "Scott",
+        "official": "Robert C. \"Bobby\" Scott"
+      },
+      "office": "2328 Rayburn House Office Building",
+      "phone": "202-225-8351"
     },
     "VA-04": {
       "bioguideId": "M001227",
       "name": "Jennifer McClellan",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Jennifer",
+        "middle": "L.",
+        "last": "McClellan",
+        "official": "Jennifer L. McClellan"
+      },
+      "office": "2433 Rayburn House Office Building",
+      "phone": "202-225-6365"
     },
     "VA-05": {
       "bioguideId": "M001239",
       "name": "John McGuire",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "John",
+        "middle": "J.",
+        "last": "McGuire",
+        "suffix": "III",
+        "official": "John J. McGuire III"
+      },
+      "office": "107 Cannon House Office Building",
+      "phone": "202-225-4711"
     },
     "VA-06": {
       "bioguideId": "C001118",
       "name": "Ben Cline",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Ben",
+        "last": "Cline",
+        "official": "Ben Cline"
+      },
+      "office": "1011 Longworth House Office Building",
+      "phone": "202-225-5431"
     },
     "VA-07": {
       "bioguideId": "V000138",
       "name": "Eugene Simon Vindman",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Eugene",
+        "middle": "Simon",
+        "last": "Vindman",
+        "official": "Eugene Simon Vindman"
+      },
+      "office": "2439 Rayburn House Office Building",
+      "phone": "202-225-2815"
     },
     "VA-08": {
       "bioguideId": "B001292",
       "name": "Donald Beyer",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Donald",
+        "middle": "S.",
+        "last": "Beyer",
+        "suffix": "Jr.",
+        "official": "Donald S. Beyer, Jr."
+      },
+      "office": "1226 Longworth House Office Building",
+      "phone": "202-225-4376"
     },
     "VA-09": {
       "bioguideId": "G000568",
       "name": "H. Morgan Griffith",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "H.",
+        "middle": "Morgan",
+        "last": "Griffith",
+        "official": "H. Morgan Griffith"
+      },
+      "office": "2110 Rayburn House Office Building",
+      "phone": "202-225-3861"
     },
     "VA-10": {
       "bioguideId": "S001230",
       "name": "Suhas Subramanyam",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Suhas",
+        "last": "Subramanyam",
+        "official": "Suhas Subramanyam"
+      },
+      "office": "2417 Rayburn House Office Building",
+      "phone": "202-225-5136"
     },
     "VA-11": {
       "bioguideId": "W000831",
       "name": "James Walkinshaw",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "James",
+        "middle": "R.",
+        "last": "Walkinshaw",
+        "official": "James R. Walkinshaw"
+      },
+      "office": "2464 Rayburn House Office Building",
+      "phone": "202-225-1492"
     },
     "VI-AL": {
       "bioguideId": "S001236",
       "name": "Janelle Sarauw",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Janelle",
+        "middle": "K.",
+        "last": "Sarauw",
+        "official": "Janelle K. Sarauw"
+      },
+      "office": "2446 Rayburn House Office Building",
+      "phone": "202-225-1790"
     },
     "VT-AL": {
       "bioguideId": "B001318",
       "name": "Becca Balint",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Becca",
+        "last": "Balint",
+        "official": "Becca Balint"
+      },
+      "office": "1114 Longworth House Office Building",
+      "phone": "202-225-4115"
     },
     "WA-01": {
       "bioguideId": "D000617",
       "name": "Suzan DelBene",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Suzan",
+        "middle": "K.",
+        "last": "DelBene",
+        "official": "Suzan K. DelBene"
+      },
+      "office": "2311 Rayburn House Office Building",
+      "phone": "202-225-6311"
     },
     "WA-02": {
       "bioguideId": "L000560",
       "name": "Rick Larsen",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Rick",
+        "last": "Larsen",
+        "official": "Rick Larsen"
+      },
+      "office": "2163 Rayburn House Office Building",
+      "phone": "202-225-2605"
     },
     "WA-03": {
       "bioguideId": "G000600",
       "name": "Marie Gluesenkamp Perez",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Marie",
+        "middle": "Gluesenkamp",
+        "last": "Perez",
+        "official": "Marie Gluesenkamp Perez"
+      },
+      "office": "2332 Rayburn House Office Building",
+      "phone": "202-225-3536"
     },
     "WA-04": {
       "bioguideId": "M001251",
       "name": "Amanda McKinney",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Amanda",
+        "last": "McKinney",
+        "official": "Amanda McKinney"
+      },
+      "office": "1108 Longworth House Office Building",
+      "phone": "202-225-5816"
     },
     "WA-05": {
       "bioguideId": "B001322",
       "name": "Michael Baumgartner",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Michael",
+        "last": "Baumgartner",
+        "official": "Michael Baumgartner"
+      },
+      "office": "244 Cannon House Office Building",
+      "phone": "202-225-2006"
     },
     "WA-06": {
       "bioguideId": "R000621",
       "name": "Emily Randall",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Emily",
+        "last": "Randall",
+        "official": "Emily Randall"
+      },
+      "office": "1533 Longworth House Office Building",
+      "phone": "202-225-5916"
     },
     "WA-07": {
       "bioguideId": "J000298",
       "name": "Pramila Jayapal",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Pramila",
+        "last": "Jayapal",
+        "official": "Pramila Jayapal"
+      },
+      "office": "2346 Rayburn House Office Building",
+      "phone": "202-225-3106"
     },
     "WA-08": {
       "bioguideId": "S001216",
       "name": "Kim Schrier",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Kim",
+        "last": "Schrier",
+        "official": "Kim Schrier"
+      },
+      "office": "2055 Rayburn House Office Building",
+      "phone": "202-225-7761"
     },
     "WA-09": {
       "bioguideId": "S000510",
       "name": "Adam Smith",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Adam",
+        "last": "Smith",
+        "official": "Adam Smith"
+      },
+      "office": "2264 Rayburn House Office Building",
+      "phone": "202-225-8901"
     },
     "WA-10": {
       "bioguideId": "S001159",
       "name": "Marilyn Strickland",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Marilyn",
+        "last": "Strickland",
+        "official": "Marilyn Strickland"
+      },
+      "office": "1201 Longworth House Office Building",
+      "phone": "202-225-9740"
     },
     "WI-01": {
       "bioguideId": "B001330",
       "name": "Mitchell Berman",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Mitchell",
+        "last": "Berman",
+        "official": "Mitchell Berman"
+      },
+      "office": "1530 Longworth House Office Building",
+      "phone": "202-225-3031"
     },
     "WI-02": {
       "bioguideId": "P000607",
       "name": "Mark Pocan",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Mark",
+        "last": "Pocan",
+        "official": "Mark Pocan"
+      },
+      "office": "1026 Longworth House Office Building",
+      "phone": "202-225-2906"
     },
     "WI-03": {
       "bioguideId": "C001141",
       "name": "Rebecca Cooke",
       "party": "D",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Rebecca",
+        "middle": "J.",
+        "last": "Cooke",
+        "official": "Rebecca J. Cooke"
+      },
+      "office": "1230 Longworth House Office Building",
+      "phone": "202-225-5506"
     },
     "WI-04": {
       "bioguideId": "M001160",
       "name": "Gwen Moore",
       "party": "D",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Gwen",
+        "last": "Moore",
+        "official": "Gwen Moore"
+      },
+      "office": "2252 Rayburn House Office Building",
+      "phone": "202-225-4572"
     },
     "WI-05": {
       "bioguideId": "F000471",
       "name": "Scott Fitzgerald",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Scott",
+        "last": "Fitzgerald",
+        "official": "Scott Fitzgerald"
+      },
+      "office": "2444 Rayburn House Office Building",
+      "phone": "202-225-5101"
     },
     "WI-06": {
       "bioguideId": "G000576",
       "name": "Glenn Grothman",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Glenn",
+        "last": "Grothman",
+        "official": "Glenn Grothman"
+      },
+      "office": "1211 Longworth House Office Building",
+      "phone": "202-225-2476"
     },
     "WI-07": {
       "bioguideId": "A000384",
       "name": "Michael Alfonso",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Michael",
+        "last": "Alfonso",
+        "official": "Michael Alfonso"
+      },
+      "office": "1510 Longworth House Office Building",
+      "phone": "202-225-3365"
     },
     "WI-08": {
       "bioguideId": "W000829",
       "name": "Tony Wied",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Tony",
+        "last": "Wied",
+        "official": "Tony Wied"
+      },
+      "office": "424 Cannon House Office Building",
+      "phone": "202-225-5665"
     },
     "WV-01": {
       "bioguideId": "M001205",
       "name": "Carol Miller",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Carol",
+        "middle": "D.",
+        "last": "Miller",
+        "official": "Carol D. Miller"
+      },
+      "office": "465 Cannon House Office Building",
+      "phone": "202-225-3452"
     },
     "WV-02": {
       "bioguideId": "M001235",
       "name": "Riley Moore",
       "party": "R",
-      "priorCongress": 119
+      "priorCongress": 119,
+      "nameParts": {
+        "first": "Riley",
+        "middle": "M.",
+        "last": "Moore",
+        "official": "Riley M. Moore"
+      },
+      "office": "444 Cannon House Office Building",
+      "phone": "202-225-2711"
     },
     "WY-AL": {
       "bioguideId": "G000616",
       "name": "Chuck Gray",
       "party": "R",
-      "priorCongress": null
+      "priorCongress": null,
+      "nameParts": {
+        "first": "Chuck",
+        "last": "Gray",
+        "official": "Chuck Gray"
+      },
+      "office": "1421 Longworth House Office Building",
+      "phone": "202-225-2311"
+    }
+  },
+  "returning": {
+    "C001054": {
+      "id": {
+        "bioguide": "C001054",
+        "fec": ["H0AL01055"],
+        "opensecrets": "N00044245",
+        "govtrack": 456799,
+        "wikidata": "Q102277702",
+        "wikipedia": "Jerry Carl",
+        "google_entity_id": "kg:/g/11j2j1brnb",
+        "pictorial": 12894,
+        "votesmart": 143749,
+        "ballotpedia": "Jerry Carl"
+      },
+      "name": {
+        "first": "Jerry",
+        "middle": "Lee",
+        "last": "Carl",
+        "suffix": "Jr.",
+        "official_full": "Jerry L. Carl"
+      },
+      "bio": {
+        "gender": "M",
+        "birthday": "1958-06-17"
+      },
+      "terms": [
+        {
+          "type": "rep",
+          "start": "2021-01-03",
+          "end": "2023-01-03",
+          "state": "AL",
+          "district": 1,
+          "party": "Republican",
+          "address": "1330 Longworth House Office Building Washington DC 20515-0101",
+          "office": "1330 Longworth House Office Building",
+          "phone": "202-225-4931",
+          "url": "https://carl.house.gov"
+        },
+        {
+          "type": "rep",
+          "start": "2023-01-03",
+          "end": "2025-01-03",
+          "state": "AL",
+          "district": 1,
+          "party": "Republican",
+          "url": "https://carl.house.gov",
+          "address": "1330 Longworth House Office Building Washington DC 20515-0101",
+          "office": "1330 Longworth House Office Building",
+          "phone": "202-225-4931"
+        }
+      ]
+    },
+    "S001153": {
+      "id": {
+        "bioguide": "S001153",
+        "thomas": "01636",
+        "govtrack": 400384,
+        "opensecrets": "N00009586",
+        "votesmart": 3585,
+        "fec": ["H0CA31087"],
+        "cspan": 85603,
+        "wikipedia": "Hilda Solis",
+        "icpsr": 20105,
+        "house_history": 22566,
+        "wikidata": "Q50610",
+        "google_entity_id": "kg:/m/024ttc",
+        "ballotpedia": "Hilda Solis"
+      },
+      "name": {
+        "first": "Hilda",
+        "middle": "L.",
+        "last": "Solis"
+      },
+      "bio": {
+        "birthday": "1957-10-20",
+        "gender": "F"
+      },
+      "terms": [
+        {
+          "type": "rep",
+          "start": "2001-01-03",
+          "end": "2003-01-03",
+          "state": "CA",
+          "district": 31,
+          "party": "Democrat"
+        },
+        {
+          "type": "rep",
+          "start": "2003-01-07",
+          "end": "2005-01-03",
+          "state": "CA",
+          "district": 32,
+          "party": "Democrat",
+          "url": "http://www.house.gov/solis"
+        },
+        {
+          "type": "rep",
+          "start": "2005-01-04",
+          "end": "2007-01-03",
+          "state": "CA",
+          "district": 32,
+          "party": "Democrat",
+          "url": "http://www.house.gov/solis"
+        },
+        {
+          "type": "rep",
+          "start": "2007-01-04",
+          "end": "2009-01-03",
+          "state": "CA",
+          "district": 32,
+          "party": "Democrat",
+          "url": "http://solis.house.gov"
+        },
+        {
+          "type": "rep",
+          "start": "2009-01-06",
+          "end": "2009-02-24",
+          "state": "CA",
+          "district": 32,
+          "party": "Democrat",
+          "url": "http://solis.house.gov"
+        }
+      ]
+    },
+    "B001253": {
+      "id": {
+        "bioguide": "B001253",
+        "thomas": "01782",
+        "govtrack": 400631,
+        "opensecrets": "N00024875",
+        "votesmart": 33448,
+        "fec": ["H2IL08088"],
+        "wikipedia": "Melissa Bean",
+        "house_history": 10405,
+        "icpsr": 20509,
+        "wikidata": "Q445046",
+        "google_entity_id": "kg:/m/03xjjx",
+        "ballotpedia": "Melissa Bean"
+      },
+      "name": {
+        "first": "Melissa",
+        "middle": "L.",
+        "last": "Bean"
+      },
+      "bio": {
+        "birthday": "1962-01-22",
+        "gender": "F"
+      },
+      "terms": [
+        {
+          "type": "rep",
+          "start": "2005-01-04",
+          "end": "2007-01-03",
+          "state": "IL",
+          "district": 8,
+          "party": "Democrat"
+        },
+        {
+          "type": "rep",
+          "start": "2007-01-04",
+          "end": "2009-01-03",
+          "state": "IL",
+          "district": 8,
+          "party": "Democrat",
+          "url": "http://www.house.gov/bean"
+        },
+        {
+          "type": "rep",
+          "start": "2009-01-06",
+          "end": "2011-01-03",
+          "state": "IL",
+          "district": 8,
+          "party": "Democrat",
+          "url": "http://www.house.gov/bean"
+        }
+      ]
+    },
+    "A000376": {
+      "id": {
+        "bioguide": "A000376",
+        "fec": ["H8TX32098"],
+        "govtrack": 412828,
+        "opensecrets": "N00040989",
+        "wikipedia": "Colin Allred",
+        "wikidata": "Q5144845",
+        "votesmart": 177357,
+        "icpsr": 21900,
+        "ballotpedia": "Colin Allred",
+        "pictorial": 13289
+      },
+      "name": {
+        "first": "Colin",
+        "middle": "Z.",
+        "last": "Allred",
+        "official_full": "Colin Z. Allred"
+      },
+      "bio": {
+        "gender": "M",
+        "birthday": "1983-04-15"
+      },
+      "terms": [
+        {
+          "type": "rep",
+          "start": "2019-01-03",
+          "end": "2021-01-03",
+          "state": "TX",
+          "district": 32,
+          "party": "Democrat",
+          "phone": "202-225-2231",
+          "address": "328 Cannon House Office Building Washington DC 20515-4332",
+          "office": "328 Cannon House Office Building",
+          "url": "https://allred.house.gov"
+        },
+        {
+          "type": "rep",
+          "start": "2021-01-03",
+          "end": "2023-01-03",
+          "state": "TX",
+          "district": 32,
+          "party": "Democrat",
+          "url": "https://allred.house.gov",
+          "address": "114 Cannon House Office Building Washington DC 20515-4332",
+          "office": "114 Cannon House Office Building",
+          "phone": "202-225-2231"
+        },
+        {
+          "type": "rep",
+          "start": "2023-01-03",
+          "end": "2025-01-03",
+          "state": "TX",
+          "district": 32,
+          "party": "Democrat",
+          "url": "https://allred.house.gov",
+          "address": "348 Cannon House Office Building Washington DC 20515-4332",
+          "office": "348 Cannon House Office Building",
+          "phone": "202-225-2231"
+        }
+      ]
+    },
+    "M001209": {
+      "id": {
+        "bioguide": "M001209",
+        "fec": ["H8UT04053"],
+        "govtrack": 412829,
+        "wikipedia": "Ben McAdams",
+        "wikidata": "Q4886138",
+        "opensecrets": "N00042013",
+        "google_entity_id": "kg:/m/0bbv3kw",
+        "votesmart": 117512,
+        "icpsr": 21943,
+        "ballotpedia": "Ben McAdams"
+      },
+      "name": {
+        "first": "Ben",
+        "last": "McAdams",
+        "official_full": "Ben McAdams"
+      },
+      "bio": {
+        "gender": "M",
+        "birthday": "1974-12-05"
+      },
+      "terms": [
+        {
+          "type": "rep",
+          "start": "2019-01-03",
+          "end": "2021-01-03",
+          "state": "UT",
+          "district": 4,
+          "party": "Democrat",
+          "phone": "202-225-3011",
+          "address": "130 Cannon House Office Building Washington DC 20515-4404",
+          "office": "130 Cannon House Office Building",
+          "url": "https://mcadams.house.gov"
+        }
+      ]
+    },
+    "L000591": {
+      "id": {
+        "bioguide": "L000591",
+        "fec": ["H8VA02111"],
+        "govtrack": 412830,
+        "wikipedia": "Elaine Luria",
+        "wikidata": "Q58323073",
+        "votesmart": 179677,
+        "opensecrets": "N00042293",
+        "ballotpedia": "Elaine Luria",
+        "icpsr": 21941,
+        "google_entity_id": "kg:/g/11gtd16xvy"
+      },
+      "name": {
+        "first": "Elaine",
+        "middle": "G.",
+        "last": "Luria",
+        "official_full": "Elaine G. Luria"
+      },
+      "bio": {
+        "gender": "F",
+        "birthday": "1975-08-15"
+      },
+      "terms": [
+        {
+          "type": "rep",
+          "start": "2019-01-03",
+          "end": "2021-01-03",
+          "state": "VA",
+          "district": 2,
+          "party": "Democrat",
+          "phone": "202-225-4215",
+          "address": "534 Cannon House Office Building Washington DC 20515-4602",
+          "office": "534 Cannon House Office Building",
+          "url": "https://luria.house.gov"
+        },
+        {
+          "type": "rep",
+          "start": "2021-01-03",
+          "end": "2023-01-03",
+          "state": "VA",
+          "district": 2,
+          "party": "Democrat",
+          "url": "https://luria.house.gov",
+          "address": "412 Cannon House Office Building Washington DC 20515-4602",
+          "office": "412 Cannon House Office Building",
+          "phone": "202-225-4215"
+        }
+      ]
     }
   }
 }

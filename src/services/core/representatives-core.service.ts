@@ -21,13 +21,14 @@ import { getAllEnhancedRepresentatives } from '@/features/representatives/servic
 import { govCache } from '@/services/cache';
 import logger from '@/lib/logging/simple-logger';
 import type { EnhancedRepresentative } from '@/types/representative';
+import { rosterTtl } from '@/lib/cache/roster-ttl';
 
 export class RepresentativesCoreService {
   /**
    * Get all representatives with intelligent caching - DIRECT function call, no HTTP
    */
   static async getAllRepresentatives(): Promise<EnhancedRepresentative[]> {
-    const cacheKey = 'core:all-representatives';
+    const cacheKey = 'core:all-representatives:v2';
     const startTime = Date.now();
 
     try {
@@ -53,7 +54,7 @@ export class RepresentativesCoreService {
 
       // Cache the result with appropriate TTL
       await govCache.set(cacheKey, representatives, {
-        ttl: 86400000, // 24 hours in milliseconds
+        ttl: rosterTtl(86400) * 1000, // at most 24 hours, in milliseconds
         source: 'congress-legislators-direct',
         dataType: 'representatives',
       });
@@ -76,7 +77,7 @@ export class RepresentativesCoreService {
    * Get representatives by state - DIRECT data filtering, no HTTP
    */
   static async getRepresentativesByState(state: string): Promise<EnhancedRepresentative[]> {
-    const cacheKey = `core:representatives:state:${state}`;
+    const cacheKey = `core:representatives:state:v2:${state}`;
     const startTime = Date.now();
 
     try {
@@ -97,7 +98,7 @@ export class RepresentativesCoreService {
 
       // Cache state-specific results
       await govCache.set(cacheKey, stateReps, {
-        ttl: 86400000, // 24 hours - state delegations change rarely
+        ttl: rosterTtl(86400) * 1000, // at most 24 hours, in milliseconds
         source: 'congress-legislators-filtered',
         dataType: 'representatives',
       });
@@ -123,7 +124,7 @@ export class RepresentativesCoreService {
    * Get single representative by bioguide ID - DIRECT lookup, no HTTP
    */
   static async getRepresentativeById(bioguideId: string): Promise<EnhancedRepresentative | null> {
-    const cacheKey = `core:representative:v2:${bioguideId}`;
+    const cacheKey = `core:representative:v3:${bioguideId}`;
     const startTime = Date.now();
 
     try {
@@ -143,10 +144,9 @@ export class RepresentativesCoreService {
       const representative = allReps.find(rep => rep.bioguideId === bioguideId);
 
       if (representative) {
-        // Cache individual representative with biographical data
-        // Biographical info changes rarely (elections every 2 years)
+        // The record names a seat, so it lives no longer than the roster does.
         await govCache.set(cacheKey, representative, {
-          ttl: 15552000000, // 6 months - biographical data is nearly static
+          ttl: rosterTtl(86400) * 1000,
           source: 'congress-legislators-individual',
           dataType: 'representatives',
         });

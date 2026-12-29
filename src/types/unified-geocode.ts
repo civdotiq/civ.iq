@@ -62,6 +62,10 @@ export interface UnifiedGeocodeResult {
     website?: string;
     contactForm?: string;
     imageUrl?: string;
+    /** Their term has ended; the roster doesn't yet show who holds the seat. */
+    termEnded?: boolean;
+    /** The seat comes from the House Clerk's unofficial list; the roster hasn't caught up. */
+    fromClerkList?: { source: string; published: string };
   }>;
   stateLegislators?: {
     senator?: {

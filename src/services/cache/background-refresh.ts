@@ -14,6 +14,7 @@ import {
 import { fecApiService } from '@/lib/fec/fec-api-service';
 import { getFECIdFromBioguide } from '@/lib/data/bioguide-fec-mapping';
 import { findNewestCycleWithData, getRecentElectionCycles } from '@/lib/fec/election-cycle';
+import { rosterTtl } from '@/lib/cache/roster-ttl';
 
 /**
  * Safely extracts an error message from an unknown error value
@@ -93,6 +94,7 @@ async function refreshRepresentative(
     try {
       const repData = await getEnhancedRepresentative(bioguideId);
       await govCache.set(repCacheKey, repData, {
+        ttl: rosterTtl(86400) * 1000,
         dataType: 'representatives',
         source: 'background-refresh',
       });
