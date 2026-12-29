@@ -37,7 +37,10 @@
 
 import logger from '@/lib/logging/simple-logger';
 import { getRedisCache } from '@/lib/cache/redis-client';
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import {
+  getCurrentCongressNumber,
+  getCurrentSessionNumber,
+} from '@/lib/data/congressional-constants';
 import {
   batchVotingService,
   type StandardizedVote,
@@ -409,7 +412,7 @@ export async function buildChamberBaselines(
   options: { fetchBudgetMs?: number } = {}
 ): Promise<ChamberBaselines | null> {
   const started = Date.now();
-  const session = new Date().getFullYear() % 2 === 1 ? 1 : 2;
+  const session = getCurrentSessionNumber();
 
   const corpus =
     chamber === 'House'

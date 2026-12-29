@@ -8,7 +8,7 @@
 
 import { XMLParser } from 'fast-xml-parser';
 import logger from '@/lib/logging/simple-logger';
-import { isServedCongress } from '@/lib/data/congressional-constants';
+import { isServedCongress, getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { getLegislatorInfoMap, getSenatorBioguideLookup } from '@/lib/data/legislator-mappings';
 import { isBioguideId, isLisMemberId } from '@/lib/votes/vote-links';
 import { getRedisCache } from '@/lib/cache/redis-client';
@@ -177,7 +177,7 @@ export function parseVoteId(voteId: string): {
   if (senateMatch && senateMatch[2]) {
     return {
       chamber: 'Senate',
-      congress: senateMatch[1] || '119',
+      congress: senateMatch[1] || String(getCurrentCongressNumber()),
       rollNumber: senateMatch[2],
       numericId: senateMatch[2],
     };
@@ -186,7 +186,7 @@ export function parseVoteId(voteId: string): {
   const numericMatch = voteId.match(/(\d+)$/);
   return {
     chamber: 'Senate',
-    congress: '119',
+    congress: String(getCurrentCongressNumber()),
     rollNumber: numericMatch?.[1] || voteId,
     numericId: numericMatch?.[1] || voteId,
   };
@@ -599,7 +599,7 @@ async function parseSenateVote(
 
     return {
       voteId: paddedVoteId,
-      congress: String(rcv.congress || '119'),
+      congress: String(rcv.congress || String(getCurrentCongressNumber())),
       session: String(rcv.session || '1'),
       rollNumber: parseInt(String(rcv.vote_number || voteId)),
       date: String(rcv.vote_date || ''),

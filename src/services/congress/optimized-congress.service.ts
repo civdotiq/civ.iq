@@ -3,6 +3,7 @@
  * Fixes the performance issues in the original implementation
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { govCache } from '@/services/cache';
 import {
@@ -398,7 +399,7 @@ function billsWalkCacheKey(bioguideId: string, congress: number, includeAmendmen
  */
 export async function warmComprehensiveBillsByMember(
   bioguideId: string,
-  congress: number = 119
+  congress: number = getCurrentCongressNumber()
 ): Promise<'fresh' | 'refreshed' | 'locked'> {
   return refreshStaleWhileRevalidate(
     billsWalkCacheKey(bioguideId, congress, false),
@@ -420,7 +421,7 @@ export async function getComprehensiveBillsByMember(
     bioguideId,
     limit = 25,
     page = 1,
-    congress = 119,
+    congress = getCurrentCongressNumber(),
     includeAmendments = false,
     requireFresh = false,
   } = request;
@@ -511,7 +512,7 @@ export async function getOptimizedBillsByMember(
     bioguideId,
     limit = 25, // Reasonable default
     page = 1,
-    congress = 119, // Current congress only by default
+    congress = getCurrentCongressNumber(), // Current congress only by default
     includeAmendments = false,
   } = request;
 
@@ -655,7 +656,8 @@ type BillsSummaryResult = {
 };
 
 export async function getBillsSummary(bioguideId: string): Promise<BillsSummaryResult> {
-  const cacheKey = `bills-summary:${bioguideId}`;
+  const congress = getCurrentCongressNumber();
+  const cacheKey = `bills-summary:v2:${congress}:${bioguideId}`;
   const cached = await govCache.get<BillsSummaryResult>(cacheKey);
 
   if (cached) {
@@ -669,14 +671,21 @@ export async function getBillsSummary(bioguideId: string): Promise<BillsSummaryR
     // Use client-side congress filtering for both sponsored and cosponsored
     // (Congress.gov API ignores the congress param — pagination.count is always all-time)
     const [sponsoredData, cosponsoredData] = await Promise.all([
-      fetchSponsoredLegislation(bioguideId, apiKey, 119, 250, 1),
-      fetchCosponsoredLegislation(bioguideId, apiKey, 119, 250, 1, CAREER_COSPONSORED_PAGE_CAP),
+      fetchSponsoredLegislation(bioguideId, apiKey, congress, 250, 1),
+      fetchCosponsoredLegislation(
+        bioguideId,
+        apiKey,
+        congress,
+        250,
+        1,
+        CAREER_COSPONSORED_PAGE_CAP
+      ),
     ]);
 
     const result: BillsSummaryResult = {
       currentCongress: {
         count: sponsoredData.total,
-        congress: 119,
+        congress,
       },
       cosponsoredCount: cosponsoredData.total,
       totalCurrentCongress: sponsoredData.total,
@@ -692,7 +701,7 @@ export async function getBillsSummary(bioguideId: string): Promise<BillsSummaryR
   } catch (error) {
     logger.error('Bills summary fetch failed', error as Error, { bioguideId });
     return {
-      currentCongress: { count: 0, congress: 119 },
+      currentCongress: { count: 0, congress },
       cosponsoredCount: 0,
       totalCurrentCongress: 0,
       recentBills: [],

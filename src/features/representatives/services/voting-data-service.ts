@@ -8,7 +8,10 @@
  * Aggregates voting records from multiple sources to provide comprehensive data
  */
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import {
+  getCurrentCongressNumber,
+  getCurrentSessionNumber,
+} from '@/lib/data/congressional-constants';
 import { congressApi } from './congress-api';
 import { parseRollCallXML } from '../../legislation/services/rollcall-parser';
 import { logger } from '@/lib/logging/logger-edge';
@@ -485,11 +488,13 @@ export class VotingDataService {
 
   private buildRollCallUrl(chamber: 'House' | 'Senate', rollNumber: number): string {
     const year = new Date().getFullYear();
+    const congress = getCurrentCongressNumber();
+    const session = getCurrentSessionNumber();
 
     if (chamber === 'House') {
       return `https://clerk.house.gov/evs/${year}/roll${rollNumber.toString().padStart(3, '0')}.xml`;
     } else {
-      return `https://www.senate.gov/legislative/LIS/roll_call_votes/vote${119}${1}/vote_${119}_${1}_${rollNumber.toString().padStart(5, '0')}.xml`;
+      return `https://www.senate.gov/legislative/LIS/roll_call_votes/vote${congress}${session}/vote_${congress}_${session}_${rollNumber.toString().padStart(5, '0')}.xml`;
     }
   }
 

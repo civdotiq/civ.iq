@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-28T23:04:03.597Z",
+  "congress": 120,
+  "menuUpdatedAt": "2026-12-28T23:04:03.597Z",
+  "rolls": 0,
+  "rollsPerSession": {},
+  "memberVotes": 0,
+  "firstVoteDate": null,
+  "lastVoteDate": null,
+  "compressedBytes": 194,
+  "sha256": "882ab6ac4038e49c09eaec20269cef58d36e2c860b737bf5deae7c8653496fe0",
+  "source": "Empty until the first Senate roll call of the 120th Congress; then the Congressional Record (GovInfo) with Congress.gov for what each vote was on (sync-senate-votes-from-record workflow)"
+}

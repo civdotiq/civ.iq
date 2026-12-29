@@ -8,6 +8,7 @@
  * Detects new congressional hearings from GovInfo API.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { nostrConfig } from '@/config/nostr.config';
 import type { CivicEvent, HearingEvent } from '@/types/nostr';
@@ -81,7 +82,7 @@ export async function detectHearingEvents(): Promise<CivicEvent[]> {
         const hearingData: HearingEvent = {
           packageId: pkg.packageId,
           title: pkg.title,
-          congress: parseInt(pkg.congress) || 119,
+          congress: parseInt(pkg.congress) || getCurrentCongressNumber(),
           chamber,
           dateIssued: pkg.dateIssued,
           url: `https://www.govinfo.gov/app/details/${pkg.packageId}`,

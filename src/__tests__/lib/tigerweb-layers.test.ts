@@ -1,4 +1,4 @@
-import { TIGERWEB_SITTING_LAYERS, resolveTigerwebLayer } from '@/lib/tigerweb-layers';
+import { resolveTigerwebLayer, sittingCongressionalLayer } from '@/lib/tigerweb-layers';
 
 describe('resolveTigerwebLayer', () => {
   const originalFetch = global.fetch;
@@ -18,8 +18,19 @@ describe('resolveTigerwebLayer', () => {
         ],
       }),
     }) as unknown as typeof fetch;
-    const { name, fallback } = TIGERWEB_SITTING_LAYERS.cd;
+    const { name, fallback } = sittingCongressionalLayer(new Date('2026-12-28T00:00:00Z'));
     expect(name).toBe('119th Congressional Districts');
     await expect(resolveTigerwebLayer(name, fallback)).resolves.toBe(4);
+  });
+
+  it('switches lines and district column together when the 120th convenes', () => {
+    expect(sittingCongressionalLayer(new Date('2027-01-03T16:59:59Z'))).toMatchObject({
+      name: '119th Congressional Districts',
+      field: 'CD119',
+    });
+    expect(sittingCongressionalLayer(new Date('2027-01-03T17:00:00Z'))).toMatchObject({
+      name: '120th Congressional Districts',
+      field: 'CD120',
+    });
   });
 });

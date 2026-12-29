@@ -56,13 +56,7 @@ class DataValidationRunner {
 
     const requiredVars = ['CONGRESS_API_KEY', 'CENSUS_API_KEY', 'FEC_API_KEY'];
 
-    const optionalVars = [
-      'CURRENT_CONGRESS',
-      'CONGRESS_START_DATE',
-      'CONGRESS_END_DATE',
-      'OPENSTATES_API_KEY',
-      'OPENAI_API_KEY',
-    ];
+    const optionalVars = ['OPENSTATES_API_KEY', 'OPENAI_API_KEY'];
 
     this.summary.totalChecks += requiredVars.length + optionalVars.length;
 
@@ -93,22 +87,6 @@ class DataValidationRunner {
         this.summary.passed++;
       }
     }
-
-    // Validate 119th Congress configuration
-    const currentCongress = process.env.CURRENT_CONGRESS;
-    if (currentCongress && currentCongress !== String(getCurrentCongressNumber())) {
-      this.recordIssue(
-        'error',
-        'environment',
-        `CURRENT_CONGRESS should be ${getCurrentCongressNumber()}, got ${currentCongress}`
-      );
-      this.summary.failed++;
-    } else if (currentCongress === String(getCurrentCongressNumber())) {
-      console.log('  [OK]CURRENT_CONGRESS: matches the sitting Congress');
-      this.summary.passed++;
-    }
-
-    this.summary.totalChecks++;
   }
 
   private async validateApiConnections(): Promise<void> {

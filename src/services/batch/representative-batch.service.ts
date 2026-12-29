@@ -3,6 +3,7 @@
  * Calls services directly instead of making HTTP requests
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { govCache } from '@/services/cache';
 import {
@@ -216,7 +217,7 @@ export async function executeBatchRequest(request: BatchRequest): Promise<BatchR
             page: options.bills?.page || 1,
           });
 
-          result = createLegacyResponse(billsResult, 119);
+          result = createLegacyResponse(billsResult, getCurrentCongressNumber());
         }
         break;
       }
@@ -281,7 +282,7 @@ export async function executeBatchRequest(request: BatchRequest): Promise<BatchR
               bill: vote.bill || {
                 number: 'N/A',
                 title: 'Vote without associated bill',
-                congress: '119',
+                congress: String(getCurrentCongressNumber()),
                 type: 'House Resolution',
               },
               question: vote.question || 'Unknown Question',

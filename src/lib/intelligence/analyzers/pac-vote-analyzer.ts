@@ -492,7 +492,7 @@ function tallyRecipientVotes(
       const session = voteYear ? (voteYear % 2 === 1 ? 1 : 2) : undefined;
       const baseline = batchVotingService.getPartyYeaRate(
         recipient.chamber,
-        119,
+        getCurrentCongressNumber(),
         vote.rollCallNumber,
         recipient.party,
         session

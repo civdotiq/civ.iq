@@ -10,6 +10,7 @@
  * Used by both the standard summary route and the streaming summary route.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 
 export interface BillTextResult {
@@ -31,7 +32,7 @@ export async function fetchBillText(billId: string): Promise<BillTextResult | nu
     if (parts.length < 3) {
       throw new Error('Invalid bill ID format: expected congress-type-number');
     }
-    const congress = parseInt(parts[0]!) || 119;
+    const congress = parseInt(parts[0]!) || getCurrentCongressNumber();
     const billType = parts[1]!;
     const billNumber = parts.slice(2).join('-');
 

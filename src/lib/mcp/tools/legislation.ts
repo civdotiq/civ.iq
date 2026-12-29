@@ -6,6 +6,7 @@
 import {
   getCurrentCongressNumber,
   getServedCongressRange,
+  getCurrentSessionNumber,
 } from '@/lib/data/congressional-constants';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -250,7 +251,7 @@ export function registerLegislationTools(server: McpServer): void {
         }
 
         const congressNum = congress ?? getCurrentCongressNumber();
-        const sessionNum = session ?? (new Date().getFullYear() % 2 === 1 ? 1 : 2);
+        const sessionNum = session ?? getCurrentSessionNumber();
 
         // Congress.gov v3 uses hyphenated path: house-vote (not house/vote)
         const response = await fetch(

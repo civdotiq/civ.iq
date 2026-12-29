@@ -12,6 +12,7 @@ import type { BackboneResponse } from '@/types/backbone-response';
 import {
   resolveTigerwebLayer,
   TIGERWEB_SITTING_LAYERS,
+  sittingCongressionalLayer,
 } from '@/lib/services/tigerweb-boundary.service';
 
 export const dynamic = 'force-dynamic';
@@ -291,7 +292,7 @@ function calculateBoundingBox(
   };
 }
 
-// Fetch real congressional district boundary from Census TIGER (119th Congress)
+// Fetch real congressional district boundary from Census TIGER (sitting Congress)
 async function fetchCongressionalDistrict(
   stateFips: string,
   district: string
@@ -299,14 +300,12 @@ async function fetchCongressionalDistrict(
   const monitor = monitorExternalApi('census-tiger', 'congressional-district', '');
 
   try {
-    // 119th Congressional Districts, resolved by name: Sept 2026 made layer 0
-    // the 120th Congress, where the CD119 field doesn't exist.
-    const layerId = await resolveTigerwebLayer(
-      TIGERWEB_SITTING_LAYERS.cd.name,
-      TIGERWEB_SITTING_LAYERS.cd.fallback
-    );
+    // The sitting Congress's layer, resolved by name. Its district column is
+    // named after the Congress (CD119, CD120), so both come from one place.
+    const { name, fallback, field } = sittingCongressionalLayer();
+    const layerId = await resolveTigerwebLayer(name, fallback);
     const paddedDistrict = district.padStart(2, '0');
-    const whereClause = `STATE='${stateFips}' AND CD119='${paddedDistrict}'`;
+    const whereClause = `STATE='${stateFips}' AND ${field}='${paddedDistrict}'`;
     const url = `https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Legislative/MapServer/${layerId}/query?where=${encodeURIComponent(whereClause)}&outFields=*&outSR=4326&f=geojson`;
 
     const response = await fetch(url);

@@ -14,6 +14,7 @@
  * GOVINFO_API_KEY and X-API-Key convention as the hearings integration.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { cachedFetch } from '@/lib/cache';
 import logger from '@/lib/logging/simple-logger';
 
@@ -78,7 +79,7 @@ export async function searchBillsByKeyword(
   const clean = sanitizeQuery(query);
   if (!clean) return [];
 
-  const congress = opts.congress ?? 119;
+  const congress = opts.congress ?? getCurrentCongressNumber();
   const limit = Math.min(opts.limit ?? 20, 50);
   const apiKey = process.env.GOVINFO_API_KEY ?? 'DEMO_KEY';
   const cacheKey = `bill-search:${congress}:${opts.type ?? 'all'}:${limit}:${clean.toLowerCase()}`;

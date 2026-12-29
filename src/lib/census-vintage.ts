@@ -33,6 +33,16 @@ export function currentOfficeholderVintage(now: Date = new Date()): string {
 }
 
 /**
+ * Vintage for state legislative districts. It does not switch with Congress:
+ * legislatures seat new members on their own dates, and our district → member
+ * keys (src/data/sld-district-keys.json) cover the 2024 lines only. An answer
+ * on the 2026 lines can't be matched to those keys, so every address would lose
+ * its state legislators. Move this to LATEST_VINTAGE in the same change that
+ * rebuilds the keys on the 2026 lines.
+ */
+export const STATE_LEGISLATIVE_VINTAGE = SITTING_119TH_VINTAGE;
+
+/**
  * ACS 5-year release behind district demographics (2024 = 2020–2024
  * estimates). 2024 is the first release tabulated on the sitting lines: the
  * 119th Congressional Districts and the 2024 state legislative districts.

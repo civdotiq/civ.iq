@@ -8,6 +8,7 @@
  * Detects new bill introductions and actions from Congress.gov API.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { nostrConfig } from '@/config/nostr.config';
 import type { CivicEvent, BillActionEvent, BillIntroducedEvent } from '@/types/nostr';
@@ -269,7 +270,7 @@ export interface BillDetection {
 
 /** Detect new bill events from Congress.gov API, with the window's end time */
 export async function detectBillEventsWithWindow(): Promise<BillDetection> {
-  const congress = process.env.CURRENT_CONGRESS || '119';
+  const congress = String(getCurrentCongressNumber());
   const cache = getRedisCache();
   const events: CivicEvent[] = [];
   const now = Date.now();

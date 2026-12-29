@@ -187,15 +187,6 @@ export const CONGRESS_SESSIONS = {
 } as const;
 
 /**
- * Current active Congress (119th)
- *
- * @deprecated Evaluated once at module load, so a long-lived process keeps
- * the stale session after a Congress boundary. Use getCurrentCongressNumber()
- * or getCurrentCongressSession() instead.
- */
-export const CURRENT_CONGRESS = CONGRESS_SESSIONS[119];
-
-/**
  * Calculate Congress number from year
  * Formula: floor((year - 1789) / 2) + 1
  */
@@ -206,21 +197,34 @@ export function getCongressNumber(year: number): number {
 /**
  * Get current Congress number based on today's date.
  *
- * A new Congress convenes January 3 of odd years (20th Amendment), NOT
- * January 1 — so on Jan 1–2 of an odd year the previous Congress is still
- * sitting. Computed in UTC so every server instance agrees on the boundary.
+ * Terms end, and a new Congress begins, at noon Eastern on January 3 of odd
+ * years (20th Amendment), NOT January 1 — so until then the previous Congress
+ * is still sitting. Noon EST is 17:00 UTC, the same instant the address lookup
+ * switches lines (CONGRESS_120_CONVENES_MS). Computed in UTC so every server
+ * instance agrees on the boundary. Call it when the number is needed: a value
+ * kept at module load goes stale in a process that lives across the boundary.
  */
 export function getCurrentCongressNumber(now: Date = new Date()): number {
   const year = now.getUTCFullYear();
   const congressFromYear = getCongressNumber(year);
   if (year % 2 === 1) {
-    // Odd year: before Jan 3 UTC the outgoing Congress is still sitting
-    const convening = Date.UTC(year, 0, 3);
+    // Odd year: before noon ET on Jan 3 the outgoing Congress is still sitting
+    const convening = Date.UTC(year, 0, 3, 17);
     if (now.getTime() < convening) {
       return congressFromYear - 1;
     }
   }
   return congressFromYear;
+}
+
+/**
+ * Current session (1 or 2) of the sitting Congress. Counted from the year the
+ * Congress began, not from odd/even years: from January 1 until noon ET on
+ * January 3 of an odd year it is still the outgoing Congress's session 2.
+ */
+export function getCurrentSessionNumber(now: Date = new Date()): number {
+  const startYear = 1789 + (getCurrentCongressNumber(now) - 1) * 2;
+  return now.getUTCFullYear() > startYear ? 2 : 1;
 }
 
 /**

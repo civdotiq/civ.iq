@@ -9,7 +9,10 @@
  */
 
 import { logger } from '@/lib/logging/logger-edge';
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import {
+  getCurrentCongressNumber,
+  getCurrentSessionNumber,
+} from '@/lib/data/congressional-constants';
 import { getSenatorBioguideLookup } from '@/lib/data/legislator-mappings';
 import { circuitBreakers } from '@/lib/circuit-breaker';
 import { getSenateCorpusRollCalls } from './roll-call-corpus';
@@ -493,11 +496,6 @@ export function isSenateXmlDisabled(): boolean {
   return Boolean(process.env.VERCEL);
 }
 
-/** Session of the current calendar year: odd year = 1, even year = 2. */
-function currentSessionNumber(): number {
-  return new Date().getFullYear() % 2 === 1 ? 1 : 2;
-}
-
 export class BatchVotingService {
   private static instance: BatchVotingService;
   private cache = new InMemoryCache();
@@ -551,7 +549,7 @@ export class BatchVotingService {
     bypassCache = false
   ): Promise<MemberVoteRecord[]> {
     const startTime = Date.now();
-    const fallbackSession = session ?? currentSessionNumber();
+    const fallbackSession = session ?? getCurrentSessionNumber();
 
     try {
       // Step 1: Get vote list (single API call, cached for the whole Congress)
@@ -612,7 +610,7 @@ export class BatchVotingService {
     limit = 20
   ): Promise<MemberVoteRecord[]> {
     // Live XML URLs need a concrete session; the corpus can span both.
-    const session = sessionFilter ?? currentSessionNumber();
+    const session = sessionFilter ?? getCurrentSessionNumber();
 
     // Corpus first (MR10): the mirrored senate.gov corpus in Redis serves
     // every environment, with menu-derived question/result/bill metadata.
@@ -683,7 +681,7 @@ export class BatchVotingService {
    */
   async getHouseVoteListCount(
     congress = getCurrentCongressNumber(),
-    session = new Date().getFullYear() % 2 === 1 ? 1 : 2
+    session = getCurrentSessionNumber()
   ): Promise<number> {
     try {
       const voteList = await this.getHouseVoteList(congress, session, 10000);
@@ -700,7 +698,7 @@ export class BatchVotingService {
    */
   async getHouseVoteListItems(
     congress = getCurrentCongressNumber(),
-    session = new Date().getFullYear() % 2 === 1 ? 1 : 2,
+    session = getCurrentSessionNumber(),
     limit = 10000
   ): Promise<VoteListItem[]> {
     try {
@@ -726,7 +724,7 @@ export class BatchVotingService {
 
   async getHouseChamberRollCalls(
     congress = getCurrentCongressNumber(),
-    session = new Date().getFullYear() % 2 === 1 ? 1 : 2,
+    session = getCurrentSessionNumber(),
     limit = 50,
     bypassCache = false
   ): Promise<StandardizedVote[]> {
@@ -753,7 +751,7 @@ export class BatchVotingService {
    */
   async getSenateChamberRollCalls(
     congress = getCurrentCongressNumber(),
-    session = new Date().getFullYear() % 2 === 1 ? 1 : 2,
+    session = getCurrentSessionNumber(),
     limit = 50
   ): Promise<StandardizedVote[]> {
     // Corpus first (MR10) — see getSenateMemberVotes for the rationale.

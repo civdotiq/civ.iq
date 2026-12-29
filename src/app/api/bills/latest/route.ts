@@ -99,7 +99,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
 
     // Use current Congress (119th - 2025-2027)
-    const congress = process.env.CURRENT_CONGRESS || String(getCurrentCongressNumber());
+    const congress = String(getCurrentCongressNumber());
     const { searchParams } = req.nextUrl;
     const validSorts = ['updateDate+desc', 'updateDate+asc', 'number+desc', 'number+asc'];
     const sortParam = searchParams.get('sort') || 'updateDate+desc';

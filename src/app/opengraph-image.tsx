@@ -35,7 +35,7 @@ async function fetchBillCount(): Promise<string> {
   const apiKey = process.env.CONGRESS_API_KEY;
   if (!apiKey) return BILLS_FALLBACK;
 
-  const congress = process.env.CURRENT_CONGRESS || String(getCurrentCongressNumber());
+  const congress = String(getCurrentCongressNumber());
   try {
     const res = await fetch(`https://api.congress.gov/v3/bill/${congress}?limit=1&format=json`, {
       headers: { Accept: 'application/json', 'X-API-Key': apiKey },

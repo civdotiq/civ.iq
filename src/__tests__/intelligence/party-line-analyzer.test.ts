@@ -57,6 +57,7 @@ import {
   normalizePartyLabel,
   MIN_VOTES_FOR_ALIGNMENT,
 } from '@/lib/intelligence/analyzers/party-line-analyzer';
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import type { StandardizedVote } from '@/features/representatives/services/batch-voting-service';
 
 // ── Fixture Helpers ───────────────────────────────────────────────
@@ -493,7 +494,9 @@ describe('analyzePartyLineAlignment', () => {
     await analyzePartyLineAlignment('D000001');
 
     expect(mockRedisSet).toHaveBeenCalledTimes(1);
-    expect(mockRedisSet.mock.calls[0][0]).toBe('insight:party_line:D000001');
+    expect(mockRedisSet.mock.calls[0][0]).toBe(
+      `insight:party_line:${getCurrentCongressNumber()}:D000001`
+    );
   });
 
   it('routes Senate representatives to the Senate data path', async () => {

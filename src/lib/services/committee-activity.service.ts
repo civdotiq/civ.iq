@@ -18,13 +18,13 @@
  * committee-filtered meetings endpoint), with parallel detail fetches.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { cachedFetch } from '@/lib/cache';
 import { cachedStaleWhileRevalidate } from '@/services/cache/unified-cache.service';
 import logger from '@/lib/logging/simple-logger';
 import { mapWithConcurrency } from '@/lib/utils/concurrency';
 
 const CONGRESS_API_KEY = process.env.CONGRESS_API_KEY;
-const CURRENT_CONGRESS = 119;
 const ACTIVITY_TTL = 2 * 60 * 60; // 2 hours
 
 // Default number of recent bills to enrich per committee
@@ -295,7 +295,7 @@ async function loadCommitteeMeetings(
   // Fetch many list items because most won't match the target committee —
   // Congress.gov does not expose a committee-filtered meeting endpoint.
   // Congress.gov API requires explicit format=json; the Accept header is ignored
-  const listUrl = `https://api.congress.gov/v3/committee-meeting/${CURRENT_CONGRESS}/${apiChamber}?limit=${MEETINGS_LIST_LIMIT}&offset=${offset}&format=json`;
+  const listUrl = `https://api.congress.gov/v3/committee-meeting/${getCurrentCongressNumber()}/${apiChamber}?limit=${MEETINGS_LIST_LIMIT}&offset=${offset}&format=json`;
   const listResponse = await fetch(listUrl, {
     headers: { Accept: 'application/json', 'X-API-Key': CONGRESS_API_KEY! },
     signal: AbortSignal.timeout(15_000),
@@ -348,7 +348,7 @@ async function fetchMeetingDetail(
   attempt = 1
 ): Promise<CongressMeetingDetail | null> {
   try {
-    const detailUrl = `https://api.congress.gov/v3/committee-meeting/${CURRENT_CONGRESS}/${apiChamber}/${eventId}?format=json`;
+    const detailUrl = `https://api.congress.gov/v3/committee-meeting/${getCurrentCongressNumber()}/${apiChamber}/${eventId}?format=json`;
     const detailRes = await fetch(detailUrl, {
       headers: { Accept: 'application/json', 'X-API-Key': CONGRESS_API_KEY! },
       signal: AbortSignal.timeout(10_000),
@@ -426,7 +426,7 @@ function transformMeetingDetail(
       format: d.format,
     })),
     hasTranscript: (detail.hearingTranscript?.length ?? 0) > 0,
-    congressGovUrl: `https://www.congress.gov/event/${CURRENT_CONGRESS}th-Congress/${apiChamber}-event/${detail.eventId}`,
+    congressGovUrl: `https://www.congress.gov/event/${getCurrentCongressNumber()}th-Congress/${apiChamber}-event/${detail.eventId}`,
   };
 }
 
@@ -496,8 +496,9 @@ export async function fetchCommitteeBills(
         const billList: CongressCommitteeBillListItem[] = listData['committee-bills']?.bills ?? [];
 
         // Filter to current Congress and pick bills with recent actionDate
+        const currentCongress = getCurrentCongressNumber();
         const currentCongressBills = billList
-          .filter(b => b.congress === CURRENT_CONGRESS && b.actionDate)
+          .filter(b => b.congress === currentCongress && b.actionDate)
           .sort((a, b) => (b.actionDate ?? '').localeCompare(a.actionDate ?? ''))
           .slice(0, detailLimit);
 

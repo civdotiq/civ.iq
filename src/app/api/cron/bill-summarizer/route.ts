@@ -243,7 +243,7 @@ export async function POST(request: NextRequest) {
   });
 
   try {
-    const congress = process.env.CURRENT_CONGRESS || String(getCurrentCongressNumber());
+    const congress = String(getCurrentCongressNumber());
     const bills = await fetchRecentBills(congress);
 
     logger.info(`Fetched ${bills.length} recent bills`, {

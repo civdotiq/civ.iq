@@ -14,10 +14,11 @@ import type { DistrictBoundary } from '@/types/state-legislature';
 import {
   TIGERWEB_BASE,
   TIGERWEB_SITTING_LAYERS,
+  sittingCongressionalLayer,
   resolveTigerwebLayer,
 } from '@/lib/tigerweb-layers';
 
-export { TIGERWEB_SITTING_LAYERS, resolveTigerwebLayer };
+export { TIGERWEB_SITTING_LAYERS, resolveTigerwebLayer, sittingCongressionalLayer };
 
 // State FIPS codes for TIGERweb queries
 const STATE_FIPS: Record<string, string> = {
@@ -184,7 +185,7 @@ export async function getDistrictBoundary(
 }
 
 /**
- * Fetch a single 119th-Congress congressional district boundary from TIGERweb.
+ * Fetch a single sitting-Congress congressional district boundary from TIGERweb.
  *
  * @param geoid 4-digit GEOID (state FIPS + district number, e.g. "2613")
  * @param maxAllowableOffset Optional generalization tolerance in degrees
@@ -201,7 +202,8 @@ export async function getCongressionalDistrictBoundary(
     return null;
   }
 
-  const cacheKey = `tigerweb:boundary:cd119v2:${geoid}:${maxAllowableOffset ?? 'full'}`;
+  const { congress, name, fallback } = sittingCongressionalLayer();
+  const cacheKey = `tigerweb:boundary:cd${congress}v2:${geoid}:${maxAllowableOffset ?? 'full'}`;
 
   try {
     const cached = await govCache.get<DistrictBoundary>(cacheKey);
@@ -218,10 +220,7 @@ export async function getCongressionalDistrictBoundary(
       ...(maxAllowableOffset ? { maxAllowableOffset: String(maxAllowableOffset) } : {}),
     });
 
-    const layer = await resolveTigerwebLayer(
-      TIGERWEB_SITTING_LAYERS.cd.name,
-      TIGERWEB_SITTING_LAYERS.cd.fallback
-    );
+    const layer = await resolveTigerwebLayer(name, fallback);
     const url = `${TIGERWEB_BASE}/${layer}/query?${queryParams}`;
 
     logger.info('Fetching congressional boundary from TIGERweb', { geoid });

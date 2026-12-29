@@ -24,6 +24,7 @@
  * backend for re-enabling those pages once they pass review.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
@@ -210,7 +211,8 @@ export function computeChamberAlignment(
 export async function analyzePartyLineAlignment(
   bioguideId: string
 ): Promise<PartyLineInsight | null> {
-  const cacheKey = `insight:party_line:${bioguideId}`;
+  const congress = getCurrentCongressNumber();
+  const cacheKey = `insight:party_line:${congress}:${bioguideId}`;
 
   try {
     const cached = await getRedisCache().get<PartyLineInsight>(cacheKey);
@@ -240,8 +242,16 @@ export async function analyzePartyLineAlignment(
   const chamber = rep.chamber;
   const rollCalls =
     chamber === 'House'
-      ? await batchVotingService.getHouseChamberRollCalls(119, undefined, DEFAULT_ROLL_CALL_LIMIT)
-      : await batchVotingService.getSenateChamberRollCalls(119, undefined, DEFAULT_ROLL_CALL_LIMIT);
+      ? await batchVotingService.getHouseChamberRollCalls(
+          congress,
+          undefined,
+          DEFAULT_ROLL_CALL_LIMIT
+        )
+      : await batchVotingService.getSenateChamberRollCalls(
+          congress,
+          undefined,
+          DEFAULT_ROLL_CALL_LIMIT
+        );
 
   if (rollCalls.length === 0) {
     logger.warn('[PartyLine] No roll calls available', { bioguideId, chamber });

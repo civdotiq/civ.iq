@@ -3,6 +3,7 @@
  * Pre-loads representative data into Redis to prevent timeout issues
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { govCache } from '@/services/cache';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
@@ -105,7 +106,7 @@ async function refreshRepresentative(
     if (options.includeBills) {
       try {
         // Cache bills summary
-        const billsSummaryKey = `bills-summary:${bioguideId}:119`;
+        const billsSummaryKey = `bills-summary:${bioguideId}:${getCurrentCongressNumber()}`;
         const billsSummary = await getBillsSummary(bioguideId);
         await govCache.set(billsSummaryKey, billsSummary, {
           dataType: 'bills',
@@ -117,7 +118,7 @@ async function refreshRepresentative(
           bioguideId,
           limit: 25,
           page: 1,
-          congress: 119,
+          congress: getCurrentCongressNumber(),
         });
 
         cached.bills = 2;

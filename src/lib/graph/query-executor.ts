@@ -12,6 +12,7 @@
  * 3. Returning matching subgraph + explanation
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { hydrateNeighborhood } from './hydrator';
 import { toCanonicalId, formatNodeLabel, normalizeOrgName } from './normalize';
@@ -373,7 +374,8 @@ async function executeBillQuery(query: StructuredQuery): Promise<QueryResult> {
       };
     }
 
-    const congress = query.filters.find(f => f.field === 'congress')?.value ?? 119;
+    const congress =
+      query.filters.find(f => f.field === 'congress')?.value ?? getCurrentCongressNumber();
     const limit = Math.min(query.limit ?? 20, MAX_CANDIDATES);
 
     // Build URL manually to avoid URLSearchParams encoding '+' as '%2B'

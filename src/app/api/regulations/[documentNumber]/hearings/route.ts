@@ -10,6 +10,7 @@
  * that likely addressed the same regulatory topic. Reverse of committee→regulations.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { NextRequest, NextResponse } from 'next/server';
 import { cachedFetch } from '@/lib/cache';
 import logger from '@/lib/logging/simple-logger';
@@ -161,7 +162,7 @@ export async function GET(
               hearings.push({
                 packageId: pkg.packageId,
                 title: pkg.title,
-                congress: parseInt(pkg.congress) || 119,
+                congress: parseInt(pkg.congress) || getCurrentCongressNumber(),
                 chamber: parseChamber(pkg.docClass),
                 dateIssued: pkg.dateIssued,
                 url: `https://www.govinfo.gov/app/details/${pkg.packageId}`,

@@ -4,15 +4,16 @@
  * Adds retry logic, better error handling, and data enhancement
  */
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import {
+  getCurrentCongressNumber,
+  getCurrentSessionNumber,
+} from '@/lib/data/congressional-constants';
 import { logger } from '@/lib/logging/logger-edge';
 import { getSenatorBioguideLookup } from '@/lib/data/legislator-mappings';
 
 // Configuration
 const CONGRESS_API_BASE = 'https://api.congress.gov/v3';
 const SENATE_GOV_BASE = 'https://www.senate.gov';
-const CURRENT_CONGRESS = getCurrentCongressNumber();
-const CURRENT_SESSION = 1;
 
 interface EnhancedVoteData {
   voteId: string;
@@ -155,8 +156,8 @@ export class EnhancedCongressDataService {
    * Tries multiple endpoints and data sources
    */
   async getHouseVotes(
-    congress = CURRENT_CONGRESS,
-    session = CURRENT_SESSION,
+    congress = getCurrentCongressNumber(),
+    session = getCurrentSessionNumber(),
     limit = 20
   ): Promise<EnhancedVoteData[]> {
     const votes: EnhancedVoteData[] = [];
@@ -371,8 +372,8 @@ export class EnhancedCongressDataService {
    * Enhanced Senate vote fetching with direct XML access (August 2025 - bypassing failed Congress.gov API)
    */
   async getSenateVotes(
-    congress = CURRENT_CONGRESS,
-    session = CURRENT_SESSION,
+    congress = getCurrentCongressNumber(),
+    session = getCurrentSessionNumber(),
     limit = 20
   ): Promise<EnhancedVoteData[]> {
     const votes: EnhancedVoteData[] = [];
@@ -631,8 +632,8 @@ export class EnhancedCongressDataService {
     combined: EnhancedVoteData[];
   }> {
     const [houseVotes, senateVotes] = await Promise.all([
-      this.getHouseVotes(CURRENT_CONGRESS, CURRENT_SESSION, limit),
-      this.getSenateVotes(CURRENT_CONGRESS, CURRENT_SESSION, limit),
+      this.getHouseVotes(getCurrentCongressNumber(), getCurrentSessionNumber(), limit),
+      this.getSenateVotes(getCurrentCongressNumber(), getCurrentSessionNumber(), limit),
     ]);
 
     // Combine and sort by date
@@ -674,8 +675,20 @@ export class EnhancedCongressDataService {
       chamber === 'Both'
         ? await this.getAllCongressionalVotes(limit * 2)
         : chamber === 'House'
-          ? { combined: await this.getHouseVotes(CURRENT_CONGRESS, CURRENT_SESSION, limit * 2) }
-          : { combined: await this.getSenateVotes(CURRENT_CONGRESS, CURRENT_SESSION, limit * 2) };
+          ? {
+              combined: await this.getHouseVotes(
+                getCurrentCongressNumber(),
+                getCurrentSessionNumber(),
+                limit * 2
+              ),
+            }
+          : {
+              combined: await this.getSenateVotes(
+                getCurrentCongressNumber(),
+                getCurrentSessionNumber(),
+                limit * 2
+              ),
+            };
 
     const memberVotes = [];
 

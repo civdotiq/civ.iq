@@ -84,7 +84,7 @@ export async function generateRecentBills(): Promise<DatasetResult> {
     return emptyResult();
   }
 
-  const congress = process.env.CURRENT_CONGRESS || String(getCurrentCongressNumber());
+  const congress = String(getCurrentCongressNumber());
   const url = `https://api.congress.gov/v3/bill/${congress}?limit=250&sort=updateDate+desc&format=json`;
 
   const response = await fetch(url, {

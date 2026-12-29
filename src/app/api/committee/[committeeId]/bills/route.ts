@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE files.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { NextRequest, NextResponse } from 'next/server';
 import { cachedFetch } from '@/lib/cache';
 import logger from '@/lib/logging/simple-logger';
@@ -120,7 +121,7 @@ interface CongressApiResponse {
  */
 async function _fetchCommitteeBills(committeeId: string): Promise<CongressBill[]> {
   return cachedFetch(
-    `committee-bills-${committeeId}`,
+    `committee-bills-${getCurrentCongressNumber()}-${committeeId}`,
     async () => {
       try {
         logger.info('Fetching bills for committee', { committeeId });
@@ -139,7 +140,7 @@ async function _fetchCommitteeBills(committeeId: string): Promise<CongressBill[]
         const congressCommitteeId = transformCommitteeId(committeeId);
 
         const response = await fetch(
-          `${baseUrl}/bill/119/house?committee=${congressCommitteeId}&limit=20`,
+          `${baseUrl}/bill/${getCurrentCongressNumber()}/house?committee=${congressCommitteeId}&limit=20`,
           {
             headers: {
               Accept: 'application/json',
@@ -151,7 +152,7 @@ async function _fetchCommitteeBills(committeeId: string): Promise<CongressBill[]
         if (!response.ok) {
           // Try Senate if House fails
           const senateResponse = await fetch(
-            `${baseUrl}/bill/119/senate?committee=${congressCommitteeId}&limit=20`,
+            `${baseUrl}/bill/${getCurrentCongressNumber()}/senate?committee=${congressCommitteeId}&limit=20`,
             {
               headers: {
                 Accept: 'application/json',

@@ -154,8 +154,7 @@ export async function GET(
 }
 
 function getYearFromCongress(congress: number): number {
-  // 119th Congress starts in 2025
-  return 2025 + (congress - 119) * 2;
+  return 1789 + (congress - 1) * 2;
 }
 
 function parseHouseVote(

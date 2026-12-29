@@ -70,7 +70,6 @@ interface CommitteeMeetingsResponse {
 }
 
 const CONGRESS_API_KEY = process.env.CONGRESS_API_KEY;
-const CURRENT_CONGRESS = getCurrentCongressNumber();
 
 interface CongressMeetingDetail {
   chamber: string;
@@ -124,7 +123,7 @@ async function fetchMeetingDetails(
   if (!CONGRESS_API_KEY) return null;
 
   try {
-    const url = `https://api.congress.gov/v3/committee-meeting/${CURRENT_CONGRESS}/${chamber.toLowerCase()}/${eventId}`;
+    const url = `https://api.congress.gov/v3/committee-meeting/${getCurrentCongressNumber()}/${chamber.toLowerCase()}/${eventId}`;
     const response = await fetch(url, {
       headers: { Accept: 'application/json', 'X-API-Key': CONGRESS_API_KEY || '' },
     });
@@ -169,7 +168,7 @@ async function fetchAllMeetings(
         try {
           // Fetch more than needed to account for filtering
           const fetchLimit = withVideosOnly ? limit * 5 : limit;
-          const listUrl = `https://api.congress.gov/v3/committee-meeting/${CURRENT_CONGRESS}/${ch}?limit=${fetchLimit}&offset=${offset}`;
+          const listUrl = `https://api.congress.gov/v3/committee-meeting/${getCurrentCongressNumber()}/${ch}?limit=${fetchLimit}&offset=${offset}`;
 
           const listResponse = await fetch(listUrl, {
             headers: { Accept: 'application/json', 'X-API-Key': CONGRESS_API_KEY || '' },
@@ -228,7 +227,7 @@ async function fetchAllMeetings(
                   format: d.format,
                 })),
                 hasTranscript: (details.hearingTranscript?.length || 0) > 0,
-                congressGovUrl: `https://www.congress.gov/event/${CURRENT_CONGRESS}th-Congress/${ch}-event/${details.eventId}`,
+                congressGovUrl: `https://www.congress.gov/event/${getCurrentCongressNumber()}th-Congress/${ch}-event/${details.eventId}`,
               };
 
               return transformed;
@@ -299,7 +298,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<CommitteeM
         metadata: {
           lastUpdated: new Date().toISOString(),
           dataSource: 'congress.gov',
-          congress: CURRENT_CONGRESS,
+          congress: getCurrentCongressNumber(),
           chamber,
         },
         liveFloor: {
@@ -327,7 +326,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<CommitteeM
         metadata: {
           lastUpdated: new Date().toISOString(),
           dataSource: 'congress.gov',
-          congress: CURRENT_CONGRESS,
+          congress: getCurrentCongressNumber(),
           chamber: 'all',
         },
         liveFloor: {

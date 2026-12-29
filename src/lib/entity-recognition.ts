@@ -4,6 +4,7 @@
  * Identifies political entities (representatives, bills, committees, donors) in text
  * and provides utilities for linking and tracking connections.
  */
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 
 export interface EntityMatch {
   type: 'representative' | 'bill' | 'committee' | 'donor';
@@ -141,9 +142,9 @@ function processMatch(
       const billType = match[1]?.replace(/\./g, '').toUpperCase();
       const billNumber = match[2];
       if (billType && billNumber) {
-        // Canonical <congress>-<type>-<number> slug (119th Congress assumed) so
+        // Canonical <congress>-<type>-<number> slug (sitting Congress assumed) so
         // /bill/${id} resolves directly instead of 308-redirecting.
-        id = `119-${billType.toLowerCase()}-${billNumber}`;
+        id = `${getCurrentCongressNumber()}-${billType.toLowerCase()}-${billNumber}`;
         confidence = 0.95;
       }
       break;

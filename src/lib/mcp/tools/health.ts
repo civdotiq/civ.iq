@@ -11,6 +11,7 @@
  *   Tier 2: get_district_healthcare_profile
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { cmsProviderService } from '@/lib/data-sources/cms-provider-service';
@@ -25,7 +26,7 @@ async function fetchHealthBills(limit: number): Promise<unknown[]> {
   const apiKey = process.env.CONGRESS_API_KEY;
   if (!apiKey) return [];
   try {
-    const url = `https://api.congress.gov/v3/bill/119?format=json&limit=${limit}&sort=updateDate+desc`;
+    const url = `https://api.congress.gov/v3/bill/${getCurrentCongressNumber()}?format=json&limit=${limit}&sort=updateDate+desc`;
     const response = await fetch(url, {
       headers: {
         Accept: 'application/json',

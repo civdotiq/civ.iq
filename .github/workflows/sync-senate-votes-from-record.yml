@@ -5,7 +5,7 @@ name: Sync Senate Votes from the Congressional Record
 # the morning after it is held; this reads new ones, checks them (the checks
 # matched all 915 roll calls of the 119th Congress to senate.gov, PR #328),
 # looks up what each vote was on in Congress.gov, commits them to
-# data/senate-votes-119.json.br and posts them to the app. See
+# data/senate-votes-{congress}.json.br and posts them to the app. See
 # scripts/sync-senate-votes-from-record.ts.
 
 on:
@@ -59,10 +59,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- data/senate-votes-119.json.br; then
+          # Whichever Congress the script wrote (it follows the calendar).
+          if git diff --quiet -- 'data/senate-votes-*.json.br'; then
             echo "No change to the stored Senate votes"
           else
-            git add data/senate-votes-119.json.br data/senate-votes-119.meta.json
+            git add data/senate-votes-*.json.br data/senate-votes-*.meta.json
             git commit -m "chore(senate-votes): add Senate roll calls from the Congressional Record [skip ci]"
             # Rebase and retry rather than merge: main-protection enforces
             # linear history. Only data/ files are touched here.

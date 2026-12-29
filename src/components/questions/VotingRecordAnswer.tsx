@@ -10,6 +10,7 @@
  * Server component. All data passed as typed props from the page.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import Link from 'next/link';
 
 import { buildBillUrl } from '@/lib/helpers/url-builders';
@@ -159,7 +160,7 @@ function RecentVotesPod({
       <ul className="divide-y divide-gray-200">
         {recent.map(vote => {
           const billId = vote.bill?.number
-            ? `${vote.bill.congress ?? 119}-${(vote.bill.type ?? 'hr').toLowerCase()}-${vote.bill.number}`
+            ? `${vote.bill.congress ?? getCurrentCongressNumber()}-${(vote.bill.type ?? 'hr').toLowerCase()}-${vote.bill.number}`
             : null;
           const baseTitle = voteRowTitle(vote);
           const duplicated = (titleCounts.get(baseTitle) ?? 0) > 1;
@@ -250,7 +251,7 @@ function LegislationPod({ bills }: { bills: BillsData | null }) {
               {latestBill.number ? (
                 <Link
                   href={buildBillUrl(
-                    latestBill.congress ?? 119,
+                    latestBill.congress ?? getCurrentCongressNumber(),
                     latestBill.type ?? 'hr',
                     latestBill.number
                   )}

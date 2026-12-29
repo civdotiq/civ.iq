@@ -14,6 +14,7 @@
  * the caching behavior of the API routes they replace.
  */
 
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { cachedFetch } from '@/lib/cache';
 import { fecApiService } from '@/lib/fec/fec-api-service';
 import { getFECIdFromBioguide } from '@/lib/data/bioguide-fec-mapping';
@@ -330,13 +331,14 @@ export async function fetchVotingRecordData(
   bioguideId: string,
   chamber: 'House' | 'Senate'
 ): Promise<VotingRecordTemplateData> {
+  const congress = getCurrentCongressNumber();
   const [rawVotes, billsResponse] = await Promise.all([
     cachedFetch(
-      `question:votes:${bioguideId}`,
+      `question:votes:${congress}:${bioguideId}`,
       () =>
         chamber === 'House'
-          ? batchVotingService.getHouseMemberVotes(bioguideId, 119, undefined, 20)
-          : batchVotingService.getSenateMemberVotes(bioguideId, 119, undefined, 20),
+          ? batchVotingService.getHouseMemberVotes(bioguideId, congress, undefined, 20)
+          : batchVotingService.getSenateMemberVotes(bioguideId, congress, undefined, 20),
       VOTES_TTL
     ).catch(() => []),
     getComprehensiveBillsByMember({ bioguideId }).catch(() => null),
