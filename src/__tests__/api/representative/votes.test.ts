@@ -109,6 +109,43 @@ describe('/api/representative/[bioguideId]/votes', () => {
     mockBatchVotingService.getSenateMemberVotes.mockResolvedValue(mockSenateVotes);
   });
 
+  describe('House counts and empty answers', () => {
+    const get = async () => {
+      const { GET } = await import('@/app/api/representative/[bioguideId]/votes/route');
+      const { NextRequest } = await import('next/server');
+      return GET(new NextRequest('http://localhost/api/representative/P000197/votes'), {
+        params: Promise.resolve({ bioguideId: 'P000197' }),
+      });
+    };
+
+    it('adds up the party counts and names the bill an amendment vote was on', async () => {
+      mockBatchVotingService.getHouseMemberVotes.mockResolvedValue([
+        {
+          ...mockHouseVotes[0]!,
+          bill: undefined,
+          amendedBillTitle: 'Defense Act',
+          partyTotals: {
+            D: { yes: 5, no: 207, not_voting: 3, present: 0 },
+            R: { yes: 213, no: 1, not_voting: 6, present: 0 },
+            I: { yes: 1, no: 0, not_voting: 0, present: 0 },
+          },
+        },
+      ]);
+      const [vote] = (await (await get()).json()).votes;
+      expect(vote.total).toEqual({ yes: 219, no: 208, not_voting: 9, present: 0 });
+      expect(vote.party_breakdown.republican.yes).toBe(213);
+      expect(vote.party_breakdown.independent.yes).toBe(1);
+      expect(vote.bill.title).toBe('Defense Act');
+    });
+
+    it('hands the cache a bare empty list, which it refuses to keep', async () => {
+      const { cachedFetch } = await import('@/services/cache');
+      mockBatchVotingService.getHouseMemberVotes.mockResolvedValue([]);
+      await get();
+      await expect((cachedFetch as jest.Mock).mock.results[0]!.value).resolves.toEqual([]);
+    });
+  });
+
   describe('Success Cases', () => {
     it('should return votes for House member', async () => {
       const request = createMockRequest('http://localhost:3000/api/representative/P000197/votes');

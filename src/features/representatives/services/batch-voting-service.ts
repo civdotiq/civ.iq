@@ -17,6 +17,19 @@ import { getSenatorBioguideLookup } from '@/lib/data/legislator-mappings';
 import { circuitBreakers } from '@/lib/circuit-breaker';
 import { getSenateCorpusRollCalls } from './roll-call-corpus';
 import {
+  hasNoYeaOrNay,
+  hasPlaceholderTitle,
+  positionOf,
+  readHouseRolls,
+  readRecentHouseList,
+  saveHouseRolls,
+  saveRecentHouseList,
+  SHARED_LIST_SIZE,
+  toHouseRoll,
+  type HouseRoll,
+  type VotePartyCount,
+} from './house-roll-store';
+import {
   amendmentSponsorLabel,
   cleanAmendmentPurpose,
   isNominationNumber,
@@ -166,6 +179,50 @@ class HttpClient {
 
 // Singleton HTTP client instance
 const httpClient = HttpClient.getInstance();
+
+/** Time allowed for the first and second try at a Congress.gov request. */
+const CONGRESS_TIMEOUTS_MS = [3000, 6000];
+
+/**
+ * GET a Congress.gov JSON document.
+ *
+ * It normally answers within about a second, but a few requests in every
+ * hundred hang, however many run at once. Give up early and ask again rather
+ * than wait out one long timeout and lose the vote. The shared circuit breaker
+ * sees one failure only if both tries fail: random hangs must not open it and
+ * block every other Congress.gov request.
+ */
+async function fetchCongressJson(
+  url: string,
+  apiKey: string | undefined
+): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const attempt = async (timeoutMs: number) => {
+    const response = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'CivicIntelHub/1.0 (+https://github.com/PublicDataWorks/civ-iq)',
+        ...(apiKey ? { 'X-API-Key': apiKey } : {}),
+      },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (response.status >= 500) throw new Error(`Congress.gov answered ${response.status}`);
+    // Read the body here, so a hang partway through is retried too.
+    const data: unknown = response.ok ? await response.json() : null;
+    return { ok: response.ok, status: response.status, data };
+  };
+
+  return circuitBreakers.congress.execute(async () => {
+    try {
+      return await attempt(CONGRESS_TIMEOUTS_MS[0]!);
+    } catch (error) {
+      logger.debug('Congress.gov request failed, asking once more', {
+        url,
+        error: (error as Error).message,
+      });
+      return attempt(CONGRESS_TIMEOUTS_MS[1]!);
+    }
+  });
+}
 
 // Simple concurrency limiter implementation
 class ConcurrencyLimiter {
@@ -384,6 +441,10 @@ export interface MemberVoteRecord extends Pick<
   result: string;
   bill?: StandardizedVote['bill'];
   rollCallNumber?: number;
+  /** House only: title of the bill an amendment vote was on (`bill` is unset). */
+  amendedBillTitle?: string;
+  /** House only: the whole chamber's vote, by party letter. */
+  partyTotals?: Record<string, VotePartyCount>;
 }
 
 export interface VoteListItem {
@@ -395,6 +456,24 @@ export interface VoteListItem {
   legislationNumber?: string;
   legislationType?: string;
   legislationUrl?: string;
+  /** Set on amendment votes, which the list returns without their bill. */
+  amendmentNumber?: string;
+}
+
+/** The vote list (`/house-vote/{cong}`); each item is read field by field. */
+interface HouseVoteListResponse {
+  houseRollCallVotes?: Record<string, unknown>[];
+  pagination?: { count?: number };
+}
+
+/** The fields read from a bill's own record (`/bill/{cong}/{type}/{number}`). */
+interface BillDetailResponse {
+  bill?: { title?: string; shortTitle?: string; policyArea?: { name?: string } };
+}
+
+/** The fields read from a roll call's own record (`/house-vote/{cong}/{sess}/{rollNum}`). */
+interface HouseVoteDetailResponse {
+  houseRollCallVote?: { legislationType?: string; legislationNumber?: string };
 }
 
 /**
@@ -501,6 +580,9 @@ export class BatchVotingService {
   private cache = new InMemoryCache();
   private circuitBreaker = new CircuitBreaker();
   private limiter = new ConcurrencyLimiter(5); // Max 5 concurrent requests
+  // Congress.gov answers 20 at once as fast as one; the hourly quota counts
+  // requests, not how many run together.
+  private houseLimiter = new ConcurrencyLimiter(15);
 
   // Read API key lazily so dotenv has time to load in scripts
   private get apiKey(): string | undefined {
@@ -531,6 +613,7 @@ export class BatchVotingService {
   configureBatchMode(options: { concurrency?: number; delayMs?: number }): void {
     this.limiter = new ConcurrencyLimiter(options.concurrency ?? 2);
     this.limiter.delayMs = options.delayMs ?? 300;
+    this.houseLimiter = this.limiter;
   }
 
   /**
@@ -570,13 +653,8 @@ export class BatchVotingService {
       }
 
       // Step 2: Batch process all votes with caching and parallel fetching
-      const votes = await this.batchProcessHouseVotes(
-        voteList,
-        bioguideId,
-        bypassCache,
-        congress,
-        fallbackSession
-      );
+      const rolls = await this.getHouseRolls(voteList, bypassCache, congress, fallbackSession);
+      const votes = this.memberVotesFromRolls(bioguideId, rolls);
 
       logger.info('House member votes retrieved (optimized)', {
         bioguideId,
@@ -866,21 +944,15 @@ export class BatchVotingService {
       return cached.slice(0, limit);
     }
 
+    if (!bypassCache && limit <= SHARED_LIST_SIZE) {
+      const shared = await readRecentHouseList(congress);
+      if (shared) return shared.slice(0, limit);
+    }
+
     try {
       const baseUrl = `https://api.congress.gov/v3/house-vote/${congress}`;
       const pageLimit = 250; // Maximum allowed by Congress.gov API
-      let offset = 0;
-      let hasMore = true;
-      const allVotes: VoteListItem[] = [];
-
-      logger.info('Fetching House votes with pagination', {
-        congress,
-        session,
-        requestedLimit: limit,
-        pageSize: pageLimit,
-      });
-
-      while (hasMore) {
+      const fetchPage = async (offset: number) => {
         const params = new URLSearchParams({
           format: 'json',
           limit: pageLimit.toString(),
@@ -888,22 +960,15 @@ export class BatchVotingService {
           sort: 'date:desc',
         });
 
-        const response = await httpClient.fetch(`${baseUrl}?${params}`, {
-          headers: {
-            ...(this.apiKey ? { 'X-API-Key': this.apiKey } : {}),
-          },
-          signal: AbortSignal.timeout(10000), // Increased timeout for larger requests
-        });
+        const response = await fetchCongressJson(`${baseUrl}?${params}`, this.apiKey);
 
         if (!response.ok) {
           throw new Error(`House vote list API failed: ${response.status}`);
         }
 
-        const data = await response.json();
-        const votes = data.rollCallVotes || data.houseRollCallVotes || data.votes || [];
-
-        // Parse and add votes from this page
-        const pageVotes: VoteListItem[] = votes.map((vote: Record<string, unknown>) => ({
+        const data = response.data as HouseVoteListResponse;
+        const votes = data.houseRollCallVotes ?? [];
+        const items: VoteListItem[] = votes.map((vote: Record<string, unknown>) => ({
           rollCallNumber: Number(vote.rollCallNumber || vote.number) || 0,
           sourceDataURL: String(vote.sourceDataURL || ''),
           date: String(vote.date || vote.voteDate || vote.startDate || ''),
@@ -912,43 +977,25 @@ export class BatchVotingService {
           legislationNumber: vote.legislationNumber ? String(vote.legislationNumber) : undefined,
           legislationType: vote.legislationType ? String(vote.legislationType) : undefined,
           legislationUrl: vote.legislationUrl ? String(vote.legislationUrl) : undefined,
+          amendmentNumber: vote.amendmentNumber ? String(vote.amendmentNumber) : undefined,
         }));
 
-        allVotes.push(...pageVotes);
+        return { items, total: Number(data.pagination?.count) || items.length };
+      };
 
-        // Check pagination info to determine if there are more pages
-        const pagination = data.pagination;
-        if (pagination) {
-          const totalCount = pagination.count || 0;
-          const currentPageSize = votes.length;
-
-          // Continue if there's a next URL or if we haven't fetched all items yet
-          hasMore = !!pagination.next || offset + currentPageSize < totalCount;
-
-          // No early stop: the API returns pages ordered by updateDate (the
-          // sort param is broken, see below), so "enough votes" from early
-          // pages is an arbitrary subset — stopping there made small-limit
-          // callers return stale votes (April rolls as "newest" in July).
-          // Every page must be fetched before the client-side sort below;
-          // the full list is cached under this congress/session key anyway.
-        } else {
-          // No pagination info means this is likely the last/only page
-          hasMore = false;
-        }
-
-        if (hasMore) {
-          offset += pageLimit;
-          logger.debug('Fetching next page of House votes', {
-            offset,
-            votesFetchedSoFar: allVotes.length,
-          });
-        }
-      }
+      // Every page is needed: the API returns pages ordered by updateDate (the
+      // sort param is broken, see below), so "enough votes" from early pages is
+      // an arbitrary subset. The first page says how many there are.
+      const firstPage = await fetchPage(0);
+      const offsets: number[] = [];
+      for (let o = pageLimit; o < firstPage.total; o += pageLimit) offsets.push(o);
+      const otherPages = await Promise.all(offsets.map(fetchPage));
+      const allVotes = [firstPage, ...otherPages].flatMap(page => page.items);
 
       logger.info('Completed fetching House votes from Congress.gov', {
         congress,
         totalVotesFetched: allVotes.length,
-        pagesRetrieved: Math.ceil(offset / pageLimit) + 1,
+        pagesRetrieved: offsets.length + 1,
       });
 
       // NOTE: clerk.house.gov supplemental fetching disabled due to 403 blocking
@@ -980,6 +1027,7 @@ export class BatchVotingService {
       // Cache the complete sorted list for 15 minutes (matches voting cache TTL for freshness during active sessions)
       if (allVotes.length > 0) {
         this.cache.set(cacheKey, allVotes, 15 * 60 * 1000);
+        if (!bypassCache) await saveRecentHouseList(congress, allVotes);
       }
 
       return allVotes.slice(0, limit);
@@ -993,24 +1041,96 @@ export class BatchVotingService {
   }
 
   /**
-   * Batch process House votes with parallel XML fetching and caching
+   * Compact House roll calls for a vote list: this server's memory first, then
+   * the shared cache, then Congress.gov for the rest. Long lists (whole-Congress
+   * sweeps) skip the shared cache, which holds only recent votes.
    */
-  private async batchProcessHouseVotes(
+  private async getHouseRolls(
     voteList: VoteListItem[],
-    bioguideId: string,
-    bypassCache = false,
-    congress = getCurrentCongressNumber(),
-    session = 1
-  ): Promise<MemberVoteRecord[]> {
-    const allVotes = await this.fetchHouseVotesRaw(voteList, bypassCache, congress, session);
-    return this.extractMemberVotes(bioguideId, allVotes);
+    bypassCache: boolean,
+    congress: number,
+    fallbackSession: number
+  ): Promise<HouseRoll[]> {
+    const useStore = !bypassCache && voteList.length <= SHARED_LIST_SIZE;
+    const ids = voteList.map(v => ({
+      session: this.sessionForVote(v, fallbackSession),
+      rollCallNumber: v.rollCallNumber,
+    }));
+    const stored = useStore ? await readHouseRolls(congress, ids) : [];
+    const missing = voteList.filter((_, i) => !stored[i]);
+    const fetched = await this.fetchHouseVotesRaw(missing, bypassCache, congress, fallbackSession);
+
+    const amendmentVotes = new Set(
+      missing
+        .filter(v => v.amendmentNumber && !v.legislationNumber)
+        .map(v => `${this.sessionForVote(v, fallbackSession)}-${v.rollCallNumber}`)
+    );
+    const complete: HouseRoll[] = [];
+    const fresh = await Promise.all(
+      fetched.map(async vote => {
+        const onAmendment = amendmentVotes.has(`${vote.session}-${vote.rollCallNumber}`);
+        const amendedBillTitle =
+          onAmendment && useStore ? await this.getAmendedBillTitle(vote) : undefined;
+        const roll = toHouseRoll(vote, amendedBillTitle);
+        // Keep only whole answers: a title that failed to load is retried next time.
+        const whole = !hasPlaceholderTitle(roll.bill) && (!onAmendment || amendedBillTitle);
+        if (whole && !hasNoYeaOrNay(roll)) complete.push(roll);
+        return roll;
+      })
+    );
+    if (useStore && complete.length > 0) await saveHouseRolls(congress, complete);
+
+    return [...stored.filter((roll): roll is HouseRoll => roll !== null), ...fresh];
+  }
+
+  /** An amendment vote's bill, which only the vote's own record names. */
+  private async getAmendedBillTitle(vote: StandardizedVote): Promise<string | undefined> {
+    try {
+      const url = `https://api.congress.gov/v3/house-vote/${vote.congress}/${vote.session}/${vote.rollCallNumber}?format=json`;
+      const response = await fetchCongressJson(url, this.apiKey);
+      if (!response.ok) return undefined;
+      const detail = (response.data as HouseVoteDetailResponse).houseRollCallVote;
+      if (!detail?.legislationType || !detail.legislationNumber) return undefined;
+      const bill = await this.fetchBillDetails(
+        detail.legislationNumber,
+        detail.legislationType,
+        undefined,
+        vote.congress
+      );
+      return bill && !hasPlaceholderTitle(bill) ? bill.title : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private memberVotesFromRolls(bioguideId: string, rolls: HouseRoll[]): MemberVoteRecord[] {
+    return rolls
+      .flatMap(roll => {
+        const position = positionOf(roll, bioguideId);
+        if (!position) return [];
+        return [
+          {
+            voteId: roll.voteId,
+            date: roll.date,
+            question: roll.question,
+            position,
+            result: roll.result,
+            bill: roll.bill,
+            rollCallNumber: roll.rollCallNumber,
+            ...(roll.amendedBillTitle ? { amendedBillTitle: roll.amendedBillTitle } : {}),
+            // A vote cast by name has no yes or no to count.
+            ...(hasNoYeaOrNay(roll) ? {} : { partyTotals: roll.partyTotals }),
+          },
+        ];
+      })
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }
 
   /**
    * Fetch raw StandardizedVote objects for a list of House votes,
    * using the shared cache and parallel XML parsing pipeline.
    *
-   * Unlike batchProcessHouseVotes, this does not narrow to a single
+   * Unlike getHouseMemberVotes, this does not narrow to a single
    * member — callers get the full memberVotes array so they can
    * compute chamber-wide statistics (party-line alignment, etc.).
    */
@@ -1052,7 +1172,7 @@ export class BatchVotingService {
     // Step 2: Fetch uncached rosters from Congress.gov JSON /members in parallel.
     // (clerk.house.gov XML is Akamai-blocked from Vercel cloud IPs; MR12.)
     const fetchTasks = uncachedVotes.map(vote =>
-      this.limiter.run(() =>
+      this.houseLimiter.run(() =>
         this.fetchAndParseHouseMembersJSON(vote, congress, this.sessionForVote(vote, session))
       )
     );
@@ -1098,19 +1218,13 @@ export class BatchVotingService {
 
     try {
       const data = await this.circuitBreaker.call(async () => {
-        const res = await httpClient.fetch(url, {
-          headers: {
-            ...(this.apiKey ? { 'X-API-Key': this.apiKey } : {}),
-            Accept: 'application/json',
-          },
-          signal: AbortSignal.timeout(10000),
-        });
+        const res = await fetchCongressJson(url, this.apiKey);
 
         if (!res.ok) {
           throw new Error(`Members JSON fetch failed: ${res.status}`);
         }
 
-        return (await res.json()) as HouseMembersJsonResponse;
+        return res.data as HouseMembersJsonResponse;
       });
 
       const standardizedVote = this.adaptHouseMembersJSON(data, vote, congress, session);
@@ -1522,10 +1636,7 @@ export class BatchVotingService {
       // gives 5–20 fine-grained tags ("Defense spending", "Health insurance")
       // that drive bill-sector classification downstream (MR15).
       const [response, subjectsResponse] = await Promise.all([
-        httpClient.fetch(apiUrl, {
-          headers: { 'X-API-Key': this.apiKey },
-          signal: AbortSignal.timeout(2000),
-        }),
+        fetchCongressJson(apiUrl, this.apiKey),
         httpClient
           .fetch(subjectsUrl, {
             headers: { 'X-API-Key': this.apiKey },
@@ -1550,8 +1661,7 @@ export class BatchVotingService {
         };
       }
 
-      const data = await response.json();
-      const billData = data.bill;
+      const billData = (response.data as BillDetailResponse).bill;
 
       if (!billData) {
         return {

@@ -18,6 +18,7 @@ import {
 } from '@/lib/data/congressional-constants';
 import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
+import type { MemberVoteRecord } from '@/features/representatives/services/batch-voting-service';
 import { memberRecordCongress } from '@/features/representatives/utils/former-member';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
 import { cachedFetch, govCache as _govCache } from '@/services/cache';
@@ -28,7 +29,6 @@ import {
 import {
   categorizeVote,
   determineKeyVote,
-  fetchBillDetails,
   getSenateApiVotes,
   type MemberApiVote as Vote,
 } from '@/features/representatives/services/member-api-votes';
@@ -153,132 +153,33 @@ async function getSenateVotes(
   }
 }
 
-/**
- * Cache individual roll-call vote details aggressively (24+ hours)
- */
-type VoteDetailCache = {
-  voteQuestion?: string;
-  result?: string;
-  votePartyTotal?: Array<{
-    party: { name: string; type: string };
-    yeaTotal: number;
-    nayTotal: number;
-    notVotingTotal: number;
-    presentTotal: number;
-  }>;
-  legislationType?: string;
-  legislationNumber?: string;
-};
-
-const voteCache = new Map<string, VoteDetailCache>();
-
-/**
- * Fetch enriched roll-call vote data from Congress.gov API
- * This provides the rich context missing from member summary data
- */
-async function fetchRollCallVoteDetails(
-  congress: number,
-  chamber: 'house' | 'senate',
-  session: number,
-  rollNumber: number
-): Promise<{
-  voteQuestion?: string;
-  result?: string;
-  votePartyTotal?: Array<{
-    party: { name: string; type: string };
-    yeaTotal: number;
-    nayTotal: number;
-    notVotingTotal: number;
-    presentTotal: number;
-  }>;
-  legislationType?: string;
-  legislationNumber?: string;
-} | null> {
-  const cacheKey = `rollcall:${congress}:${chamber}:${session}:${rollNumber}`;
-
-  logger.debug(`Fetching roll-call details`, {
-    congress,
-    chamber,
-    session,
-    rollNumber,
-    cacheKey,
-  });
-
-  // Check cache first (24 hour TTL)
-  if (voteCache.has(cacheKey)) {
-    logger.debug(`Cache hit for roll-call ${rollNumber}`, { cacheKey });
-    return voteCache.get(cacheKey) as VoteDetailCache;
-  }
-
-  try {
-    const url = `https://api.congress.gov/v3/${chamber}-vote/${congress}/${session}/${rollNumber}?format=json`;
-    logger.debug(`Calling Congress.gov API`, { url, rollNumber });
-
-    const response = await fetch(url, {
-      headers: {
-        'X-API-Key': process.env.CONGRESS_API_KEY || '',
-        Accept: 'application/json',
-        'User-Agent': 'CivicIntelHub/1.0',
-      },
-      // 10 second timeout for individual votes
-      signal: AbortSignal.timeout(10000),
-    });
-
-    logger.debug(`Congress.gov API response`, {
-      rollNumber,
-      status: response.status,
-      ok: response.ok,
-      statusText: response.statusText,
-    });
-
-    if (!response.ok) {
-      logger.warn(`Roll-call vote not found: ${rollNumber}`, {
-        congress,
-        chamber,
-        session,
-        status: response.status,
-        statusText: response.statusText,
-      });
-      return null;
-    }
-
-    const data = await response.json();
-    const voteData = data.houseRollCallVote || data.senateRollCallVote;
-
-    if (voteData) {
-      logger.debug(`Roll-call data retrieved successfully`, {
-        rollNumber,
-        hasVotePartyTotal: !!voteData.votePartyTotal,
-        votePartyTotalLength: voteData.votePartyTotal?.length || 0,
-        hasVoteQuestion: !!voteData.voteQuestion,
-      });
-
-      // Cache for 24 hours
-      setTimeout(() => voteCache.delete(cacheKey), 86400000);
-      voteCache.set(cacheKey, voteData);
-      return voteData;
-    }
-
-    logger.warn(`No vote data found in response`, {
-      rollNumber,
-      responseKeys: Object.keys(data),
-    });
-    return null;
-  } catch (error) {
-    logger.error('Error fetching roll-call details', error as Error, {
-      rollNumber,
-      congress,
-      chamber,
-      session,
-      errorType: error?.constructor?.name,
-    });
-    return null;
-  }
+/** Chamber and party counts in the response's shape. */
+function voteCounts(
+  partyTotals: MemberVoteRecord['partyTotals']
+): Pick<Vote, 'total' | 'party_breakdown'> {
+  if (!partyTotals) return {};
+  const none = { yes: 0, no: 0, not_voting: 0, present: 0 };
+  const total = Object.values(partyTotals).reduce(
+    (sum, party) => ({
+      yes: sum.yes + party.yes,
+      no: sum.no + party.no,
+      not_voting: sum.not_voting + party.not_voting,
+      present: sum.present + party.present,
+    }),
+    none
+  );
+  return {
+    total,
+    party_breakdown: {
+      democratic: partyTotals.D ?? none,
+      republican: partyTotals.R ?? none,
+      ...(partyTotals.I ? { independent: partyTotals.I } : {}),
+    },
+  };
 }
 
 /**
- * Enhanced House votes fetching with N+1 enrichment pattern
- * First gets vote summary, then enriches each vote with roll-call details
+ * A House member's newest votes, with the chamber's counts and the bill title.
  */
 async function getHouseVotes(
   bioguideId: string,
@@ -287,13 +188,6 @@ async function getHouseVotes(
   bypassCache = false
 ): Promise<Vote[]> {
   try {
-    logger.info('Fetching House votes with enrichment pattern', {
-      bioguideId,
-      method: 'n+1-enrichment',
-      limit,
-    });
-
-    // Step 1: Get basic vote list from batch service
     const { batchVotingService } =
       await import('@/features/representatives/services/batch-voting-service');
 
@@ -301,237 +195,46 @@ async function getHouseVotes(
       bioguideId,
       congress,
       undefined, // newest votes across both sessions
-      limit, // Limit votes
-      bypassCache // Bypass cache for testing
+      limit,
+      bypassCache
     );
 
-    logger.info('Basic House votes retrieved, starting enrichment', {
-      bioguideId,
-      votesCount: memberVotes.length,
-    });
-
-    // Step 2: Enrich each vote with roll-call details (N+1 pattern)
-    const enrichmentPromises = memberVotes.map(async vote => {
+    return memberVotes.map(vote => {
       const question = vote.question || 'Unknown Question';
       const result = vote.result || 'Unknown';
-      const category = categorizeVote(question);
-      const isKeyVote = determineKeyVote(question, result);
       const rollNumber = vote.rollCallNumber || 0;
-
-      // Enrich with roll-call details if we have a roll number
-      let enrichedTotal: Vote['total'] = undefined;
-      let enrichedPartyBreakdown: Vote['party_breakdown'] = undefined;
-      let enrichedQuestion = question;
-      let enrichedBillTitle = vote.bill?.title || 'Vote without associated bill';
-
-      if (rollNumber > 0) {
-        logger.debug(`Starting enrichment for vote`, {
-          bioguideId,
-          voteId: vote.voteId,
-          rollNumber,
-          currentQuestion: question,
-        });
-
-        try {
-          // The vote's own session: roll-call numbers restart each session, so
-          // today's session would look up a different vote with the same number.
-          const voteYear = new Date(vote.date).getUTCFullYear();
-          const sessionNumber = Number.isNaN(voteYear)
-            ? getCurrentSessionNumber()
-            : voteYear % 2 === 1
-              ? 1
-              : 2;
-
-          // Log for validation and debugging
-          logger.debug('[Vote Enrichment] Session calculated', {
-            voteDate: vote.date,
-            congress,
-            calculatedSession: sessionNumber,
-          });
-          const rollCallDetails = await fetchRollCallVoteDetails(
-            congress,
-            'house',
-            sessionNumber,
-            rollNumber
-          );
-
-          if (rollCallDetails) {
-            // Extract better question text
-            if (rollCallDetails.voteQuestion) {
-              enrichedQuestion = rollCallDetails.voteQuestion;
-            }
-
-            // Calculate totals from party breakdown
-            if (rollCallDetails.votePartyTotal && rollCallDetails.votePartyTotal.length > 0) {
-              const totals = rollCallDetails.votePartyTotal.reduce(
-                (acc, party) => ({
-                  yes: acc.yes + party.yeaTotal,
-                  no: acc.no + party.nayTotal,
-                  not_voting: acc.not_voting + party.notVotingTotal,
-                  present: acc.present + party.presentTotal,
-                }),
-                { yes: 0, no: 0, not_voting: 0, present: 0 }
-              );
-              enrichedTotal = totals;
-
-              // Create party breakdown
-              const partyBreakdown: Vote['party_breakdown'] = {
-                democratic: { yes: 0, no: 0, not_voting: 0, present: 0 },
-                republican: { yes: 0, no: 0, not_voting: 0, present: 0 },
-              };
-
-              rollCallDetails.votePartyTotal.forEach(party => {
-                if (party.party.type === 'D') {
-                  partyBreakdown.democratic = {
-                    yes: party.yeaTotal,
-                    no: party.nayTotal,
-                    not_voting: party.notVotingTotal,
-                    present: party.presentTotal,
-                  };
-                } else if (party.party.type === 'R') {
-                  partyBreakdown.republican = {
-                    yes: party.yeaTotal,
-                    no: party.nayTotal,
-                    not_voting: party.notVotingTotal,
-                    present: party.presentTotal,
-                  };
-                } else if (party.party.type === 'I') {
-                  partyBreakdown.independent = {
-                    yes: party.yeaTotal,
-                    no: party.nayTotal,
-                    not_voting: party.notVotingTotal,
-                    present: party.presentTotal,
-                  };
-                }
-              });
-
-              enrichedPartyBreakdown = partyBreakdown;
-
-              logger.debug(`Enrichment successful for Roll Call #${rollNumber}`, {
-                bioguideId,
-                rollNumber,
-                hasTotal: !!enrichedTotal,
-                totalValues: enrichedTotal,
-                hasPartyBreakdown: !!enrichedPartyBreakdown,
-                partyBreakdown: enrichedPartyBreakdown,
-              });
-            }
-
-            // Enrich bill title if we have legislation details
-            if (rollCallDetails.legislationType && rollCallDetails.legislationNumber) {
-              try {
-                const billDetails = await fetchBillDetails(
-                  vote.bill?.congress ?? congress,
-                  rollCallDetails.legislationType,
-                  rollCallDetails.legislationNumber
-                );
-                if (billDetails?.title) {
-                  enrichedBillTitle = billDetails.title;
-                }
-              } catch (billError) {
-                logger.error(
-                  `Failed to enrich bill title for Roll Call #${rollNumber}`,
-                  billError as Error,
-                  {
-                    bioguideId,
-                    rollNumber,
-                    legislationType: rollCallDetails.legislationType,
-                    legislationNumber: rollCallDetails.legislationNumber,
-                  }
-                );
-              }
-            }
-          } else {
-            logger.debug(`No roll-call details returned for Roll Call #${rollNumber}`, {
-              bioguideId,
-              rollNumber,
-              voteId: vote.voteId,
-            });
-          }
-        } catch (enrichmentError) {
-          logger.error(`Failed to enrich vote Roll Call #${rollNumber}`, enrichmentError as Error, {
-            bioguideId,
-            rollNumber,
-            voteId: vote.voteId,
-          });
-        }
-      } else {
-        logger.debug(`Skipping enrichment - no valid roll number`, {
-          bioguideId,
-          voteId: vote.voteId,
-          rollNumber,
-        });
-      }
+      const billCongress = String(vote.bill?.congress || congress);
+      const counts = voteCounts(vote.partyTotals);
 
       return {
         voteId: vote.voteId,
         bill: {
           number: String(vote.bill?.number || 'N/A'),
-          title: enrichedBillTitle,
-          congress: String(vote.bill?.congress || String(getCurrentCongressNumber())),
+          title: vote.bill?.title || vote.amendedBillTitle || 'Vote without associated bill',
+          congress: billCongress,
           type: vote.bill?.type || 'House Resolution',
           url: vote.bill?.url,
         },
-        question: enrichedQuestion,
+        question,
         result,
         date: vote.date,
         position: vote.position as Vote['position'],
         chamber: 'House' as const,
         rollNumber,
-        description: enrichedQuestion,
-        congressUrl: generateCongressUrl(
-          'House',
-          String(vote.bill?.congress || String(getCurrentCongressNumber())),
-          rollNumber
-        ),
-        category,
-        isKeyVote,
-        total: enrichedTotal,
-        party_breakdown: enrichedPartyBreakdown,
+        description: question,
+        congressUrl: generateCongressUrl('House', billCongress, rollNumber),
+        category: categorizeVote(question),
+        isKeyVote: determineKeyVote(question, result),
+        ...counts,
         metadata: {
           source: 'house-congress-api' as const,
-          confidence: (enrichedTotal ? 'high' : 'medium') as 'high' | 'medium' | 'low',
+          confidence: counts.total ? ('high' as const) : ('medium' as const),
           processingDate: new Date().toISOString(),
         },
       };
     });
-
-    // Execute enrichment calls in controlled batches to avoid rate limits
-    const BATCH_SIZE = 5; // Process 5 votes at a time
-    const enrichedVotes: Vote[] = [];
-
-    logger.info('Processing enrichment in batches', {
-      bioguideId,
-      totalVotes: enrichmentPromises.length,
-      batchSize: BATCH_SIZE,
-    });
-
-    for (let i = 0; i < enrichmentPromises.length; i += BATCH_SIZE) {
-      const batch = enrichmentPromises.slice(i, i + BATCH_SIZE);
-      logger.debug(`Processing enrichment batch ${Math.floor(i / BATCH_SIZE) + 1}`, {
-        bioguideId,
-        batchStart: i,
-        batchEnd: Math.min(i + BATCH_SIZE, enrichmentPromises.length),
-      });
-
-      const batchResults = await Promise.all(batch);
-      enrichedVotes.push(...batchResults);
-
-      // Small delay between batches to be respectful to Congress.gov API
-      if (i + BATCH_SIZE < enrichmentPromises.length) {
-        await new Promise(resolve => setTimeout(resolve, 100)); // 100ms delay
-      }
-    }
-
-    logger.info('House vote enrichment completed', {
-      bioguideId,
-      totalVotes: enrichedVotes.length,
-      enrichedVotes: enrichedVotes.filter(v => v.total).length,
-    });
-
-    return enrichedVotes;
   } catch (error) {
-    logger.error('Error fetching enriched House votes', error as Error, { bioguideId });
+    logger.error('Error fetching House votes', error as Error, { bioguideId });
     return [];
   }
 }
@@ -621,53 +324,22 @@ export async function GET(
       congress === getCurrentCongressNumber()
         ? `${congress}-${getCurrentSessionNumber()}`
         : `${congress}`;
-    const cacheKey = `votes:${bioguideId}:${chamber}:${currentSession}:${limit}`;
+    // v2: holds the bare list, so the cache's own guard refuses to keep an empty
+    // one. A failed fetch used to be kept and shown as "no votes" for 15 minutes.
+    const cacheKey = `votes:v2:${bioguideId}:${chamber}:${currentSession}:${limit}`;
+    const fetchVotes = () =>
+      chamber === 'Senate'
+        ? getSenateVotes(bioguideId, congress, limit)
+        : getHouseVotes(bioguideId, congress, limit, bypassCache);
 
     try {
-      // Bypass cache if requested
-      let votesResult;
-      if (bypassCache) {
-        if (chamber === 'Senate') {
-          const senateVotes = await getSenateVotes(bioguideId, congress, limit);
-          votesResult = { votes: senateVotes, source: 'senate-xml-feed' };
-        } else {
-          const houseVotes = await getHouseVotes(bioguideId, congress, limit, bypassCache);
-          votesResult = { votes: houseVotes, source: 'house-congress-api-enriched' };
-        }
-      } else {
-        votesResult = await cachedFetch(
-          cacheKey,
-          async () => {
-            if (chamber === 'Senate') {
-              // Phase 2: For Senators, fetch real votes from XML feed
-              logger.info('Senator detected - fetching real votes from XML feed (Background)', {
-                bioguideId,
-                name,
-              });
-              const senateVotes = await getSenateVotes(bioguideId, congress, limit);
-              return { votes: senateVotes, source: 'senate-xml-feed' };
-            } else {
-              // Phase 3: For House members, use N+1 enrichment for full context
-              logger.info(
-                'House member detected - enriching votes with roll-call data (Background)',
-                {
-                  bioguideId,
-                  name,
-                }
-              );
-              const houseVotes = await getHouseVotes(bioguideId, congress, limit, bypassCache);
-              return { votes: houseVotes, source: 'house-congress-api-enriched' };
-            }
-          },
-          {
+      votes = bypassCache
+        ? await fetchVotes()
+        : await cachedFetch(cacheKey, fetchVotes, {
             dataType: 'votes', // Use 15-minute cache for fresh voting data
             source: 'votes-enriched-processing',
-          }
-        );
-      }
-
-      votes = votesResult.votes;
-      dataSource = votesResult.source;
+          });
+      dataSource = chamber === 'Senate' ? 'senate-xml-feed' : 'house-congress-api-enriched';
       cached = !bypassCache;
     } catch (error) {
       logger.error(
@@ -719,6 +391,8 @@ export async function GET(
       status: 200,
       headers: {
         'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
+        // An empty list may be a failed fetch: ask again on the next visit.
+        ...(votes.length === 0 ? { 'CDN-Cache-Control': 'no-store' } : {}),
       },
     });
   } catch (error) {
