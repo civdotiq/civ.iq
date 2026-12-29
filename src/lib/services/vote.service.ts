@@ -31,6 +31,8 @@ import {
 import {
   countCandidates,
   isVoteByName,
+  namedVoteResult,
+  officialCandidates,
   readHouseVoteCast,
   type CandidateTotal,
   type VotePosition,
@@ -358,13 +360,7 @@ async function parseHouseVote(
     // said "present" or didn't vote are counted from the member list.
     let candidates: CandidateTotal[] | undefined;
     if (byName) {
-      const official = (vote.votePartyTotal ?? [])
-        .map((t: { candidate?: string; total?: number }) => ({
-          name: t.candidate ?? '',
-          votes: t.total ?? 0,
-        }))
-        .filter((c: CandidateTotal) => c.votes > 0 && !/^(|present|not voting)$/i.test(c.name))
-        .sort((a: CandidateTotal, b: CandidateTotal) => b.votes - a.votes);
+      const official = officialCandidates(vote.votePartyTotal);
       candidates = official.length > 0 ? official : countCandidates(members);
       present = members.filter(m => m.position === 'Present').length;
       absent = members.filter(m => m.position === 'Not Voting').length;
@@ -380,7 +376,7 @@ async function parseHouseVote(
       title: String(vote.voteQuestion || 'House Vote'),
       question: String(vote.voteQuestion || ''),
       description: String(vote.voteQuestion || ''),
-      result: String(vote.result || 'Unknown'),
+      result: namedVoteResult(String(vote.result || 'Unknown'), candidates),
       chamber: 'House',
       yeas,
       nays,

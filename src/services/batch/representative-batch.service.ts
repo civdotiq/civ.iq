@@ -3,6 +3,7 @@
  * Calls services directly instead of making HTTP requests
  */
 
+import { isVoteByName } from '@/lib/votes/vote-by-name';
 import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { govCache } from '@/services/cache';
@@ -281,7 +282,7 @@ export async function executeBatchRequest(request: BatchRequest): Promise<BatchR
               voteId: vote.voteId,
               bill: vote.bill || {
                 number: 'N/A',
-                title: 'Vote without associated bill',
+                title: isVoteByName(vote.question) ? vote.question : 'Vote without associated bill',
                 congress: String(getCurrentCongressNumber()),
                 type: 'House Resolution',
               },
@@ -289,6 +290,7 @@ export async function executeBatchRequest(request: BatchRequest): Promise<BatchR
               result: vote.result || 'Unknown',
               date: vote.date,
               position: vote.position,
+              ...(vote.votedFor ? { votedFor: vote.votedFor } : {}),
               chamber: 'House' as const,
               rollNumber: vote.rollCallNumber || 0,
               description: vote.question || 'Unknown Question',

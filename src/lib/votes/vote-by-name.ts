@@ -49,6 +49,32 @@ export function countCandidates(casts: ReadonlyArray<{ votedFor?: string }>): Ca
     .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
 }
 
+/** Congress.gov's totals for such a vote, most first, without its "Present" and "Not Voting" rows. */
+export function officialCandidates(
+  totals: ReadonlyArray<{ candidate?: string; total?: number }> | undefined
+): CandidateTotal[] {
+  return (totals ?? [])
+    .map(t => ({ name: t.candidate ?? '', votes: t.total ?? 0 }))
+    .filter(c => c.votes > 0 && !/^(|present|not voting)$/i.test(c.name))
+    .sort((a, b) => b.votes - a.votes);
+}
+
+export const NO_SPEAKER_ELECTED = 'No Speaker elected';
+
+/**
+ * The official result names whoever got the most votes, even on a ballot that
+ * elected nobody (January 3, 2023, roll call 2: "Jeffries", with 212 of 434).
+ * The Speaker needs more than half of the votes cast by name.
+ */
+export function namedVoteResult(
+  official: string,
+  candidates: readonly CandidateTotal[] | undefined
+): string {
+  if (!candidates?.length) return official;
+  const cast = candidates.reduce((sum, c) => sum + c.votes, 0);
+  return candidates.some(c => c.votes * 2 > cast) ? official : NO_SPEAKER_ELECTED;
+}
+
 /** "Johnson (LA) 218, Jeffries 215, Emmer 1" */
 export function candidateTotalsText(candidates: readonly CandidateTotal[]): string {
   return candidates.map(c => `${c.name} ${c.votes}`).join(', ');

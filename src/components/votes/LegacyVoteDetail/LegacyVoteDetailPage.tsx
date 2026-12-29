@@ -746,7 +746,8 @@ export function LegacyVoteDetailPage({
 
             for (const member of voteDetail.members) {
               if (crossovers.length >= 5) break;
-              if (member.position === 'Present' || member.position === 'Not Voting') continue;
+              // Only yes and no have a party majority here; a vote by name does not.
+              if (member.position !== 'Yea' && member.position !== 'Nay') continue;
 
               const bioguideId = findBioguideId({
                 firstName: member.firstName,

@@ -2,6 +2,8 @@ import {
   candidateTotalsText,
   countCandidates,
   isVoteByName,
+  namedVoteResult,
+  officialCandidates,
   readHouseVoteCast,
   votedPhrase,
   votePositionLabel,
@@ -56,11 +58,32 @@ describe('votes cast by name', () => {
     expect(candidateTotalsText(countCandidates(casts))).toBe('B 2, A 1');
   });
 
+  it('names a winner only with more than half of the votes cast by name', () => {
+    // January 3, 2023, roll call 2: the official result is "Jeffries", but nobody was elected.
+    const failed = officialCandidates([
+      { candidate: 'McCarthy', total: 203 },
+      { candidate: 'Jeffries', total: 212 },
+      { candidate: 'Biggs', total: 19 },
+      { candidate: 'Present', total: 0 },
+    ]);
+    expect(failed.map(c => c.name)).toEqual(['Jeffries', 'McCarthy', 'Biggs']);
+    expect(namedVoteResult('Jeffries', failed)).toBe('No Speaker elected');
+    // January 7, 2023, roll call 20: 216 of 428, because six members said "present".
+    const won = officialCandidates([
+      { candidate: 'McCarthy', total: 216 },
+      { candidate: 'Jeffries', total: 212 },
+      { candidate: 'Present', total: 6 },
+    ]);
+    expect(namedVoteResult('McCarthy', won)).toBe('McCarthy');
+    expect(namedVoteResult('Johnson (LA)', candidates)).toBe('Johnson (LA)');
+    expect(namedVoteResult('Passed', undefined)).toBe('Passed');
+  });
+
   it('explains the result, and claims a winner only when the record names one', () => {
     expect(explainVoteOutcome(speaker)).toContain('The House elected Johnson (LA) as Speaker.');
     const undecided = explainVoteOutcome({ ...speaker, result: 'No Speaker elected' });
-    expect(undecided).not.toContain('elected No Speaker');
-    expect(undecided).toContain('The official result of this vote is "No Speaker elected".');
+    expect(undecided).toContain('this ballot did not elect a Speaker');
+    expect(undecided).not.toContain('The House elected');
     expect(voteMetaDescription(speaker)).toContain('Johnson (LA) 218, Jeffries 215, Emmer 1');
     expect(voteMetaDescription(speaker)).not.toContain('yea');
   });

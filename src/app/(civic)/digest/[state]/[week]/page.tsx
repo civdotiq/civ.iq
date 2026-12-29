@@ -6,7 +6,7 @@
  * state delegation's positions), bills that moved, and new FEC filings.
  */
 
-import { candidateTotalsText } from '@/lib/votes/vote-by-name';
+import { candidateTotalsText, NO_SPEAKER_ELECTED } from '@/lib/votes/vote-by-name';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -101,7 +101,9 @@ function ResultChip({ vote }: { vote: DigestVote }) {
         passed ? 'bg-black text-white' : 'border-2 border-gray-400 text-gray-600'
       }`}
     >
-      {candidates ? candidateTotalsText(candidates) : `${result} ${yeas}–${nays}`}
+      {candidates
+        ? `${result === NO_SPEAKER_ELECTED ? `${result}: ` : ''}${candidateTotalsText(candidates)}`
+        : `${result} ${yeas}–${nays}`}
     </span>
   );
 }

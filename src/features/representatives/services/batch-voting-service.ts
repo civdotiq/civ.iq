@@ -9,7 +9,13 @@
  */
 
 import { logger } from '@/lib/logging/logger-edge';
-import { isVoteByName, readHouseVoteCast, type VotePosition } from '@/lib/votes/vote-by-name';
+import {
+  countCandidates,
+  isVoteByName,
+  namedVoteResult,
+  readHouseVoteCast,
+  type VotePosition,
+} from '@/lib/votes/vote-by-name';
 import {
   getCurrentCongressNumber,
   getCurrentSessionNumber,
@@ -1351,7 +1357,7 @@ export class BatchVotingService {
       rollCallNumber: voteInfo.rollCallNumber,
       date: voteInfo.date,
       question: envelope.voteQuestion?.trim() || voteInfo.question || 'Unknown Question',
-      result: envelope.result || voteInfo.result,
+      result: namedVoteResult(envelope.result || voteInfo.result, countCandidates(memberVotes)),
       totals,
       memberVotes,
       sourceUrl: envelope.sourceDataURL || voteInfo.sourceDataURL,

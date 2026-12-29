@@ -5,7 +5,7 @@
 
 import type { UnifiedVoteDetail } from '@/lib/services/vote.service';
 import { isNominationNumber } from '@/lib/senate-vote-fields';
-import { candidateTotalsText } from './vote-by-name';
+import { candidateTotalsText, NO_SPEAKER_ELECTED } from './vote-by-name';
 
 type VoteOutcomeInput = Pick<
   UnifiedVoteDetail,
@@ -56,6 +56,9 @@ export function explainVoteOutcome(vote: VoteOutcomeInput): string {
   if (vote.candidates) {
     const how = "Each member votes by saying a candidate's name, not yes or no.";
     const elected = vote.candidates.some(c => c.name === vote.result);
+    if (vote.result === NO_SPEAKER_ELECTED) {
+      return `No candidate got more than half of the votes cast by name, so this ballot did not elect a Speaker. ${how}`;
+    }
     return elected
       ? `The House elected ${vote.result} as Speaker. ${how}`
       : `${how} The official result of this vote is "${vote.result}".`;
