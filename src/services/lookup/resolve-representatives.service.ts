@@ -38,6 +38,7 @@ import {
   resolveBallotDistrict2026,
   type BallotDistrict2026,
 } from '@/lib/data-sources/cd120-districts';
+import { incomingHouseMember, type IncomingHouseMember } from '@/lib/data-sources/members-elect';
 import { censusCongressionalDistrictCode, STATE_FIPS_TO_CODE } from '@/lib/data/us-states';
 import logger from '@/lib/logging/simple-logger';
 
@@ -133,6 +134,8 @@ export interface ResolvedAddress {
   stateSeats: StateSeat[];
   /** The district on the Nov 3, 2026 ballot; null when the CD120 corpus has no answer. */
   ballotDistrict2026: BallotDistrict2026 | null;
+  /** Who takes the House seat on January 3, 2027; null from then on, or when unknown. */
+  incomingHouse: IncomingHouseMember | null;
 }
 
 /**
@@ -215,38 +218,45 @@ export function resolveSeat(
   };
 }
 
+type FederalRoster = Awaited<ReturnType<typeof RepresentativesCoreService.getAllRepresentatives>>;
+
 /** The state's senators and the House member or delegate for one district. */
-async function federalMembers(
+function federalMembers(
+  all: FederalRoster,
   state: string,
   congressionalGeoid: string | undefined
-): Promise<FederalMember[] | null> {
+): FederalMember[] {
+  // Census codes: "00" at-large, "98" delegate seat, else zero-padded.
+  const cdCode = congressionalGeoid ? congressionalGeoid.slice(2) : null;
+  return all
+    .filter(
+      rep =>
+        rep.state === state &&
+        (rep.chamber === 'Senate' ||
+          (cdCode !== null &&
+            censusCongressionalDistrictCode(state, rep.district ?? '') === cdCode))
+    )
+    .map(rep => ({
+      bioguideId: rep.bioguideId,
+      name: rep.name,
+      party: rep.party,
+      state: rep.state,
+      district: rep.district,
+      chamber: rep.chamber,
+      title: rep.title,
+      // The roster keeps office contact details on the current term; the
+      // top-level fields are unset for every member.
+      phone: rep.currentTerm?.phone ?? rep.phone,
+      website: rep.currentTerm?.website ?? rep.website,
+      contactForm: rep.currentTerm?.contactForm,
+      imageUrl: rep.imageUrl,
+    }));
+}
+
+/** Every sitting member of Congress; null when the roster couldn't be read. */
+async function federalRoster(state: string): Promise<FederalRoster | null> {
   try {
-    const all = await RepresentativesCoreService.getAllRepresentatives();
-    // Census codes: "00" at-large, "98" delegate seat, else zero-padded.
-    const cdCode = congressionalGeoid ? congressionalGeoid.slice(2) : null;
-    return all
-      .filter(
-        rep =>
-          rep.state === state &&
-          (rep.chamber === 'Senate' ||
-            (cdCode !== null &&
-              censusCongressionalDistrictCode(state, rep.district ?? '') === cdCode))
-      )
-      .map(rep => ({
-        bioguideId: rep.bioguideId,
-        name: rep.name,
-        party: rep.party,
-        state: rep.state,
-        district: rep.district,
-        chamber: rep.chamber,
-        title: rep.title,
-        // The roster keeps office contact details on the current term; the
-        // top-level fields are unset for every member.
-        phone: rep.currentTerm?.phone ?? rep.phone,
-        website: rep.currentTerm?.website ?? rep.website,
-        contactForm: rep.currentTerm?.contactForm,
-        imageUrl: rep.imageUrl,
-      }));
+    return await RepresentativesCoreService.getAllRepresentatives();
   } catch (error) {
     logger.error('[resolveByAddress] Federal roster unavailable', error as Error, { state });
     return null;
@@ -273,8 +283,8 @@ export async function resolveByAddress(input: ResolveAddressInput): Promise<Reso
     );
   }
 
-  const [federal, roster, ballotDistrict2026] = await Promise.all([
-    federalMembers(state, info.congressionalDistrict?.geoid),
+  const [congress, roster, ballotDistrict2026] = await Promise.all([
+    federalRoster(state),
     getJurisdictionRoster(state),
     resolveBallotDistrict2026(
       info.coordinates.lon,
@@ -298,9 +308,13 @@ export async function resolveByAddress(input: ResolveAddressInput): Promise<Reso
     coordinates: info.coordinates,
     state,
     congressionalDistrict: info.congressionalDistrict ?? null,
-    federal,
+    federal: congress && federalMembers(congress, state, info.congressionalDistrict?.geoid),
     stateSeats,
     ballotDistrict2026,
+    incomingHouse: incomingHouseMember(
+      ballotDistrict2026,
+      congress && congress.filter(m => m.chamber === 'House')
+    ),
   };
 }
 

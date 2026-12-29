@@ -1,0 +1,2652 @@
+{
+  "source": "https://clerk.house.gov/xml/lists/unofficial-120-member-elect-data.xml",
+  "published": "2026-12-17",
+  "seats": {
+    "AK-AL": {
+      "bioguideId": "B001323",
+      "name": "Nicholas Begich",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AL-01": {
+      "bioguideId": "C001054",
+      "name": "Jerry Carl",
+      "party": "R",
+      "priorCongress": 118
+    },
+    "AL-02": {
+      "bioguideId": "F000481",
+      "name": "Shomari Figures",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "AL-03": {
+      "bioguideId": "R000575",
+      "name": "Mike Rogers",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AL-04": {
+      "bioguideId": "A000055",
+      "name": "Robert Aderholt",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AL-05": {
+      "bioguideId": "S001220",
+      "name": "Dale Strong",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AL-06": {
+      "bioguideId": "P000609",
+      "name": "Gary Palmer",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AL-07": {
+      "bioguideId": "S001185",
+      "name": "Terri Sewell",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "AR-01": {
+      "bioguideId": "C001087",
+      "name": "Eric A. \"Rick\" Crawford",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AR-02": {
+      "bioguideId": "H001072",
+      "name": "J. French Hill",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AR-03": {
+      "bioguideId": "W000809",
+      "name": "Steve Womack",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AR-04": {
+      "bioguideId": "W000821",
+      "name": "Bruce Westerman",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AS-AL": {
+      "bioguideId": "R000600",
+      "name": "Aumua Amata Coleman Radewagen",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AZ-01": {
+      "bioguideId": "S001238",
+      "name": "Amish Shah",
+      "party": "D",
+      "priorCongress": null
+    },
+    "AZ-02": {
+      "bioguideId": "C001132",
+      "name": "Elijah Crane",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AZ-03": {
+      "bioguideId": "A000381",
+      "name": "Yassamin Ansari",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "AZ-04": {
+      "bioguideId": "S001211",
+      "name": "Greg Stanton",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "AZ-05": {
+      "bioguideId": "L000616",
+      "name": "Mark Lamb",
+      "party": "R",
+      "priorCongress": null
+    },
+    "AZ-06": {
+      "bioguideId": "M001247",
+      "name": "JoAnna Mendoza",
+      "party": "D",
+      "priorCongress": null
+    },
+    "AZ-07": {
+      "bioguideId": "G000606",
+      "name": "Adelita Grijalva",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "AZ-08": {
+      "bioguideId": "H001098",
+      "name": "Abraham Hamadeh",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "AZ-09": {
+      "bioguideId": "G000565",
+      "name": "Paul Gosar",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "CA-01": {
+      "bioguideId": "M001254",
+      "name": "Mike McGuire",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CA-02": {
+      "bioguideId": "H001068",
+      "name": "Jared Huffman",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-03": {
+      "bioguideId": "B001287",
+      "name": "Ami Bera",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-04": {
+      "bioguideId": "J000315",
+      "name": "Eric Jones",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CA-05": {
+      "bioguideId": "M001177",
+      "name": "Tom McClintock",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "CA-06": {
+      "bioguideId": "P000624",
+      "name": "Richard Pan",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CA-07": {
+      "bioguideId": "M001163",
+      "name": "Doris Matsui",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-08": {
+      "bioguideId": "G000559",
+      "name": "John Garamendi",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-09": {
+      "bioguideId": "H001090",
+      "name": "Josh Harder",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-10": {
+      "bioguideId": "D000623",
+      "name": "Mark DeSaulnier",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-11": {
+      "bioguideId": "W000834",
+      "name": "Scott Wiener",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CA-12": {
+      "bioguideId": "S001231",
+      "name": "Lateefah Simon",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-13": {
+      "bioguideId": "G000605",
+      "name": "Adam Gray",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-14": {
+      "bioguideId": "W000832",
+      "name": "Aisha Wahab",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-15": {
+      "bioguideId": "M001225",
+      "name": "Kevin Mullin",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-16": {
+      "bioguideId": "L000607",
+      "name": "Sam Liccardo",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-17": {
+      "bioguideId": "K000389",
+      "name": "Ro Khanna",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-18": {
+      "bioguideId": "L000397",
+      "name": "Zoe Lofgren",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-19": {
+      "bioguideId": "P000613",
+      "name": "Jimmy Panetta",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-20": {
+      "bioguideId": "F000480",
+      "name": "Vince Fong",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "CA-21": {
+      "bioguideId": "C001059",
+      "name": "Jim Costa",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-22": {
+      "bioguideId": "V000140",
+      "name": "Randy Villegas",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CA-23": {
+      "bioguideId": "O000019",
+      "name": "Jay Obernolte",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "CA-24": {
+      "bioguideId": "C001112",
+      "name": "Salud Carbajal",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-25": {
+      "bioguideId": "R000599",
+      "name": "Raul Ruiz",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-26": {
+      "bioguideId": "I000059",
+      "name": "Jacqui Irwin",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CA-27": {
+      "bioguideId": "W000830",
+      "name": "George Whitesides",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-28": {
+      "bioguideId": "C001080",
+      "name": "Judy Chu",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-29": {
+      "bioguideId": "R000620",
+      "name": "Luz Rivas",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-30": {
+      "bioguideId": "F000483",
+      "name": "Laura Friedman",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-31": {
+      "bioguideId": "C001123",
+      "name": "Gilbert Ray Cisneros",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-32": {
+      "bioguideId": "S000344",
+      "name": "Brad Sherman",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-33": {
+      "bioguideId": "A000371",
+      "name": "Pete Aguilar",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-34": {
+      "bioguideId": "G000617",
+      "name": "Angela Gonzales-Torres",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CA-35": {
+      "bioguideId": "T000474",
+      "name": "Norma Torres",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-36": {
+      "bioguideId": "L000582",
+      "name": "Ted Lieu",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-37": {
+      "bioguideId": "K000400",
+      "name": "Sydney Kamlager-Dove",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-38": {
+      "bioguideId": "S001153",
+      "name": "Hilda Solis",
+      "party": "D",
+      "priorCongress": 111
+    },
+    "CA-39": {
+      "bioguideId": "T000472",
+      "name": "Mark Takano",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-40": {
+      "bioguideId": "C000059",
+      "name": "Ken Calvert",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "CA-41": {
+      "bioguideId": "S001156",
+      "name": "Linda Sánchez",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-42": {
+      "bioguideId": "G000598",
+      "name": "Robert Garcia",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-43": {
+      "bioguideId": "W000187",
+      "name": "Maxine Waters",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-44": {
+      "bioguideId": "B001300",
+      "name": "Nanette Diaz Barragán",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-45": {
+      "bioguideId": "T000491",
+      "name": "Derek Tran",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-46": {
+      "bioguideId": "C001110",
+      "name": "J. Luis Correa",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-47": {
+      "bioguideId": "M001241",
+      "name": "Dave Min",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-48": {
+      "bioguideId": "V000142",
+      "name": "Marni von Wilpert",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CA-49": {
+      "bioguideId": "L000593",
+      "name": "Mike Levin",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-50": {
+      "bioguideId": "P000608",
+      "name": "Scott Peters",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-51": {
+      "bioguideId": "J000305",
+      "name": "Sara Jacobs",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CA-52": {
+      "bioguideId": "V000130",
+      "name": "Juan Vargas",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CO-01": {
+      "bioguideId": "K000410",
+      "name": "Melat Kiros",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CO-02": {
+      "bioguideId": "N000191",
+      "name": "Joe Neguse",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CO-03": {
+      "bioguideId": "H001100",
+      "name": "Jeff Hurd",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "CO-04": {
+      "bioguideId": "L000615",
+      "name": "Eileen Laubacher",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CO-05": {
+      "bioguideId": "K000409",
+      "name": "Jessica Killin",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CO-06": {
+      "bioguideId": "C001121",
+      "name": "Jason Crow",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CO-07": {
+      "bioguideId": "P000620",
+      "name": "Brittany Pettersen",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CO-08": {
+      "bioguideId": "R000623",
+      "name": "Manny Rutinel",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CT-01": {
+      "bioguideId": "B001334",
+      "name": "Luke Bronin",
+      "party": "D",
+      "priorCongress": null
+    },
+    "CT-02": {
+      "bioguideId": "C001069",
+      "name": "Joe Courtney",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CT-03": {
+      "bioguideId": "D000216",
+      "name": "Rosa DeLauro",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CT-04": {
+      "bioguideId": "H001047",
+      "name": "James Himes",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "CT-05": {
+      "bioguideId": "H001081",
+      "name": "Jahana Hayes",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "DC-AL": {
+      "bioguideId": "W000835",
+      "name": "Robert White",
+      "party": "D",
+      "priorCongress": null
+    },
+    "DE-AL": {
+      "bioguideId": "M001238",
+      "name": "Sarah McBride",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "FL-01": {
+      "bioguideId": "P000622",
+      "name": "Jimmy Patronis",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-02": {
+      "bioguideId": "R000624",
+      "name": "Austin Rogers",
+      "party": "R",
+      "priorCongress": null
+    },
+    "FL-03": {
+      "bioguideId": "C001039",
+      "name": "Kat Cammack",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-04": {
+      "bioguideId": "B001314",
+      "name": "Aaron Bean",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-05": {
+      "bioguideId": "R000609",
+      "name": "John Rutherford",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-06": {
+      "bioguideId": "F000484",
+      "name": "Randy Fine",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-07": {
+      "bioguideId": "E000302",
+      "name": "Ryan Elijah",
+      "party": "R",
+      "priorCongress": null
+    },
+    "FL-08": {
+      "bioguideId": "H001099",
+      "name": "Mike Haridopolos",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-09": {
+      "bioguideId": "S001200",
+      "name": "Darren Soto",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "FL-10": {
+      "bioguideId": "F000476",
+      "name": "Maxwell Frost",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "FL-11": {
+      "bioguideId": "S001233",
+      "name": "Joe Strada",
+      "party": "R",
+      "priorCongress": null
+    },
+    "FL-12": {
+      "bioguideId": "B001257",
+      "name": "Gus Bilirakis",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-13": {
+      "bioguideId": "L000596",
+      "name": "Anna Paulina Luna",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-14": {
+      "bioguideId": "C001066",
+      "name": "Kathy Castor",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "FL-15": {
+      "bioguideId": "L000597",
+      "name": "Laurel Lee",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-16": {
+      "bioguideId": "G000612",
+      "name": "Sydney Gruters",
+      "party": "R",
+      "priorCongress": null
+    },
+    "FL-17": {
+      "bioguideId": "S001214",
+      "name": "W. Gregory Steube",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-18": {
+      "bioguideId": "F000472",
+      "name": "Scott Franklin",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-19": {
+      "bioguideId": "S001234",
+      "name": "Jim Schwartzel",
+      "party": "R",
+      "priorCongress": null
+    },
+    "FL-20": {
+      "bioguideId": "W000797",
+      "name": "Debbie Wasserman Schultz",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "FL-21": {
+      "bioguideId": "M001199",
+      "name": "Brian Mast",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-22": {
+      "bioguideId": "D000637",
+      "name": "Pia Dandiya",
+      "party": "D",
+      "priorCongress": null
+    },
+    "FL-23": {
+      "bioguideId": "F000462",
+      "name": "Lois Frankel",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "FL-24": {
+      "bioguideId": "G000614",
+      "name": "Oliver Gilbert",
+      "party": "D",
+      "priorCongress": null
+    },
+    "FL-25": {
+      "bioguideId": "M001217",
+      "name": "Jared Moskowitz",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "FL-26": {
+      "bioguideId": "D000600",
+      "name": "Mario Diaz-Balart",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-27": {
+      "bioguideId": "S000168",
+      "name": "Maria Elvira Salazar",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "FL-28": {
+      "bioguideId": "G000593",
+      "name": "Carlos Gimenez",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "GA-01": {
+      "bioguideId": "K000406",
+      "name": "Jim Kingston",
+      "party": "R",
+      "priorCongress": null
+    },
+    "GA-02": {
+      "bioguideId": "B000490",
+      "name": "Sanford Bishop",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "GA-03": {
+      "bioguideId": "J000311",
+      "name": "Brian Jack",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "GA-04": {
+      "bioguideId": "J000288",
+      "name": "Henry C. \"Hank\" Johnson",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "GA-05": {
+      "bioguideId": "W000788",
+      "name": "Nikema Williams",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "GA-06": {
+      "bioguideId": "M001208",
+      "name": "Lucy McBath",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "GA-07": {
+      "bioguideId": "M001218",
+      "name": "Richard McCormick",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "GA-08": {
+      "bioguideId": "S001189",
+      "name": "Austin Scott",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "GA-09": {
+      "bioguideId": "C001116",
+      "name": "Andrew Clyde",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "GA-10": {
+      "bioguideId": "G000611",
+      "name": "Houston Gaines",
+      "party": "R",
+      "priorCongress": null
+    },
+    "GA-11": {
+      "bioguideId": "C001138",
+      "name": "John Cowan",
+      "party": "R",
+      "priorCongress": null
+    },
+    "GA-12": {
+      "bioguideId": "A000372",
+      "name": "Rick Allen",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "GA-13": {
+      "bioguideId": "C001140",
+      "name": "Jasmine Clark",
+      "party": "D",
+      "priorCongress": null
+    },
+    "GA-14": {
+      "bioguideId": "F000485",
+      "name": "Clay Fuller",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "GU-AL": {
+      "bioguideId": "L000608",
+      "name": "Alicia Garrido Limtiaco",
+      "party": "D",
+      "priorCongress": null
+    },
+    "HI-01": {
+      "bioguideId": "C001055",
+      "name": "Ed Case",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "HI-02": {
+      "bioguideId": "T000487",
+      "name": "Jill Tokuda",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IA-01": {
+      "bioguideId": "B001338",
+      "name": "Christina Bohannan",
+      "party": "D",
+      "priorCongress": null
+    },
+    "IA-02": {
+      "bioguideId": "J000314",
+      "name": "Lindsay James",
+      "party": "D",
+      "priorCongress": null
+    },
+    "IA-03": {
+      "bioguideId": "T000497",
+      "name": "Sarah Trone Garriott",
+      "party": "D",
+      "priorCongress": null
+    },
+    "IA-04": {
+      "bioguideId": "M001248",
+      "name": "Chris McGowan",
+      "party": "R",
+      "priorCongress": null
+    },
+    "ID-01": {
+      "bioguideId": "F000469",
+      "name": "Russ Fulcher",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "ID-02": {
+      "bioguideId": "S001148",
+      "name": "Michael Simpson",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "IL-01": {
+      "bioguideId": "J000309",
+      "name": "Jonathan Jackson",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IL-02": {
+      "bioguideId": "B001331",
+      "name": "Donna Black Miller",
+      "party": "D",
+      "priorCongress": null
+    },
+    "IL-03": {
+      "bioguideId": "R000617",
+      "name": "Delia Ramirez",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IL-04": {
+      "bioguideId": "G000615",
+      "name": "Patty García",
+      "party": "D",
+      "priorCongress": null
+    },
+    "IL-05": {
+      "bioguideId": "Q000023",
+      "name": "Mike Quigley",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IL-06": {
+      "bioguideId": "C001117",
+      "name": "Sean Casten",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IL-07": {
+      "bioguideId": "F000486",
+      "name": "La Shawn Ford",
+      "party": "D",
+      "priorCongress": null
+    },
+    "IL-08": {
+      "bioguideId": "B001253",
+      "name": "Melissa Bean",
+      "party": "D",
+      "priorCongress": 111
+    },
+    "IL-09": {
+      "bioguideId": "B001339",
+      "name": "Daniel Biss",
+      "party": "D",
+      "priorCongress": null
+    },
+    "IL-10": {
+      "bioguideId": "S001190",
+      "name": "Bradley Scott Schneider",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IL-11": {
+      "bioguideId": "F000454",
+      "name": "Bill Foster",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IL-12": {
+      "bioguideId": "B001295",
+      "name": "Mike Bost",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "IL-13": {
+      "bioguideId": "B001315",
+      "name": "Nikki Budzinski",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IL-14": {
+      "bioguideId": "U000040",
+      "name": "Lauren Underwood",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IL-15": {
+      "bioguideId": "M001211",
+      "name": "Mary Miller",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "IL-16": {
+      "bioguideId": "L000585",
+      "name": "Darin LaHood",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "IL-17": {
+      "bioguideId": "S001225",
+      "name": "Eric Sorensen",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IN-01": {
+      "bioguideId": "M001214",
+      "name": "Frank Mrvan",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IN-02": {
+      "bioguideId": "Y000067",
+      "name": "Rudy Yakym",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "IN-03": {
+      "bioguideId": "S001188",
+      "name": "Marlin Stutzman",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "IN-04": {
+      "bioguideId": "B001307",
+      "name": "James Baird",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "IN-05": {
+      "bioguideId": "F000487",
+      "name": "J. D. Ford",
+      "party": "D",
+      "priorCongress": null
+    },
+    "IN-06": {
+      "bioguideId": "S001229",
+      "name": "Jefferson Shreve",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "IN-07": {
+      "bioguideId": "C001072",
+      "name": "André Carson",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "IN-08": {
+      "bioguideId": "M001233",
+      "name": "Mark Messmer",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "IN-09": {
+      "bioguideId": "H001093",
+      "name": "Erin Houchin",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "KS-01": {
+      "bioguideId": "M000871",
+      "name": "Tracey Mann",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "KS-02": {
+      "bioguideId": "S001228",
+      "name": "Derek Schmidt",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "KS-03": {
+      "bioguideId": "D000629",
+      "name": "Sharice Davids",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "KS-04": {
+      "bioguideId": "E000298",
+      "name": "Ron Estes",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "KY-01": {
+      "bioguideId": "C001108",
+      "name": "James Comer",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "KY-02": {
+      "bioguideId": "G000558",
+      "name": "Brett Guthrie",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "KY-03": {
+      "bioguideId": "M001220",
+      "name": "Morgan McGarvey",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "KY-04": {
+      "bioguideId": "G000609",
+      "name": "Ed Gallrein",
+      "party": "R",
+      "priorCongress": null
+    },
+    "KY-05": {
+      "bioguideId": "R000395",
+      "name": "Harold Rogers",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "KY-06": {
+      "bioguideId": "D000636",
+      "name": "Zach Dembo",
+      "party": "D",
+      "priorCongress": null
+    },
+    "LA-01": {
+      "bioguideId": "S001176",
+      "name": "Steve Scalise",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "LA-02": {
+      "bioguideId": "C001125",
+      "name": "Troy Carter",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "LA-03": {
+      "bioguideId": "H001077",
+      "name": "Clay Higgins",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "LA-04": {
+      "bioguideId": "J000299",
+      "name": "Mike Johnson",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "LA-05": {
+      "bioguideId": "F000490",
+      "name": "Gabe Firment",
+      "party": "R",
+      "priorCongress": null
+    },
+    "LA-06": {
+      "bioguideId": "M001255",
+      "name": "Blake Miguez",
+      "party": "R",
+      "priorCongress": null
+    },
+    "MA-01": {
+      "bioguideId": "N000015",
+      "name": "Richard Neal",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MA-02": {
+      "bioguideId": "M000312",
+      "name": "James McGovern",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MA-03": {
+      "bioguideId": "T000482",
+      "name": "Lori Trahan",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MA-04": {
+      "bioguideId": "A000148",
+      "name": "Jake Auchincloss",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MA-05": {
+      "bioguideId": "C001101",
+      "name": "Katherine Clark",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MA-06": {
+      "bioguideId": "K000407",
+      "name": "Dan Arrigg Koh",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MA-07": {
+      "bioguideId": "P000617",
+      "name": "Ayanna Pressley",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MA-08": {
+      "bioguideId": "L000562",
+      "name": "Stephen Lynch",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MA-09": {
+      "bioguideId": "K000375",
+      "name": "William Keating",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MD-01": {
+      "bioguideId": "H001052",
+      "name": "Andy Harris",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MD-02": {
+      "bioguideId": "O000176",
+      "name": "Johnny Olszewski",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MD-03": {
+      "bioguideId": "E000301",
+      "name": "Sarah Elfreth",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MD-04": {
+      "bioguideId": "I000058",
+      "name": "Glenn Ivey",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MD-05": {
+      "bioguideId": "B001340",
+      "name": "Adrian Boafo",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MD-06": {
+      "bioguideId": "M001232",
+      "name": "April McClain Delaney",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MD-07": {
+      "bioguideId": "M000687",
+      "name": "Kweisi Mfume",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MD-08": {
+      "bioguideId": "R000606",
+      "name": "Jamie Raskin",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "ME-01": {
+      "bioguideId": "P000597",
+      "name": "Chellie Pingree",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "ME-02": {
+      "bioguideId": "L000612",
+      "name": "Paul LePage",
+      "party": "R",
+      "priorCongress": null
+    },
+    "MI-01": {
+      "bioguideId": "B001301",
+      "name": "Jack Bergman",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MI-02": {
+      "bioguideId": "M001194",
+      "name": "John Moolenaar",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MI-03": {
+      "bioguideId": "S001221",
+      "name": "Hillary Scholten",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MI-04": {
+      "bioguideId": "M001250",
+      "name": "Sean McCann",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MI-05": {
+      "bioguideId": "W000798",
+      "name": "Tim Walberg",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MI-06": {
+      "bioguideId": "D000624",
+      "name": "Debbie Dingell",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MI-07": {
+      "bioguideId": "L000611",
+      "name": "William Lawrence",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MI-08": {
+      "bioguideId": "M001237",
+      "name": "Kristen McDonald Rivet",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MI-09": {
+      "bioguideId": "M001136",
+      "name": "Lisa McClain",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MI-10": {
+      "bioguideId": "H001107",
+      "name": "Christina Hines",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MI-11": {
+      "bioguideId": "M001252",
+      "name": "Jeremy Moss",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MI-12": {
+      "bioguideId": "T000481",
+      "name": "Rashida Tlaib",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MI-13": {
+      "bioguideId": "M001249",
+      "name": "Donavan McKinney",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MN-01": {
+      "bioguideId": "J000318",
+      "name": "Jake Johnson",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MN-02": {
+      "bioguideId": "L000609",
+      "name": "Matt Little",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MN-03": {
+      "bioguideId": "M001234",
+      "name": "Kelly Morrison",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MN-04": {
+      "bioguideId": "M001143",
+      "name": "Betty McCollum",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MN-05": {
+      "bioguideId": "O000173",
+      "name": "Ilhan Omar",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MN-06": {
+      "bioguideId": "E000294",
+      "name": "Tom Emmer",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MN-07": {
+      "bioguideId": "F000470",
+      "name": "Michelle Fischbach",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MN-08": {
+      "bioguideId": "S001212",
+      "name": "Pete Stauber",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MO-01": {
+      "bioguideId": "B001324",
+      "name": "Wesley Bell",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MO-02": {
+      "bioguideId": "W000836",
+      "name": "Fred Wellman",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MO-03": {
+      "bioguideId": "O000177",
+      "name": "Robert Onder",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MO-04": {
+      "bioguideId": "A000379",
+      "name": "Mark Alford",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MO-05": {
+      "bioguideId": "C001061",
+      "name": "Emanuel Cleaver",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MO-06": {
+      "bioguideId": "S001235",
+      "name": "Chris Stigall",
+      "party": "R",
+      "priorCongress": null
+    },
+    "MO-07": {
+      "bioguideId": "B001316",
+      "name": "Eric Burlison",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MO-08": {
+      "bioguideId": "S001195",
+      "name": "Jason Smith",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MP-AL": {
+      "bioguideId": "K000404",
+      "name": "Kimberlyn King-Hinds",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MS-01": {
+      "bioguideId": "K000388",
+      "name": "Trent Kelly",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MS-02": {
+      "bioguideId": "T000193",
+      "name": "Bennie Thompson",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "MS-03": {
+      "bioguideId": "G000591",
+      "name": "Michael Guest",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MS-04": {
+      "bioguideId": "E000235",
+      "name": "Mike Ezell",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "MT-01": {
+      "bioguideId": "F000488",
+      "name": "Sam Forstag",
+      "party": "D",
+      "priorCongress": null
+    },
+    "MT-02": {
+      "bioguideId": "D000634",
+      "name": "Troy Downing",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NC-01": {
+      "bioguideId": "D000230",
+      "name": "Donald Davis",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NC-02": {
+      "bioguideId": "R000305",
+      "name": "Deborah Ross",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NC-03": {
+      "bioguideId": "S001242",
+      "name": "Raymond Smith",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NC-04": {
+      "bioguideId": "F000477",
+      "name": "Valerie Foushee",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NC-05": {
+      "bioguideId": "H001110",
+      "name": "Chuck Hubbard",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NC-06": {
+      "bioguideId": "J000313",
+      "name": "Cyril Jefferson",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NC-07": {
+      "bioguideId": "R000603",
+      "name": "David Rouzer",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NC-08": {
+      "bioguideId": "H001102",
+      "name": "Mark Harris",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NC-09": {
+      "bioguideId": "O000178",
+      "name": "Richard Ojeda",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NC-10": {
+      "bioguideId": "H001101",
+      "name": "Pat Harrigan",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NC-11": {
+      "bioguideId": "A000386",
+      "name": "Jamie Ager",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NC-12": {
+      "bioguideId": "A000370",
+      "name": "Alma Adams",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NC-13": {
+      "bioguideId": "B001332",
+      "name": "Paul Barringer",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NC-14": {
+      "bioguideId": "W000833",
+      "name": "LaKesha Womack",
+      "party": "D",
+      "priorCongress": null
+    },
+    "ND-AL": {
+      "bioguideId": "F000482",
+      "name": "Julie Fedorchak",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NE-01": {
+      "bioguideId": "F000474",
+      "name": "Mike Flood",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NE-02": {
+      "bioguideId": "P000626",
+      "name": "Denise Powell",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NE-03": {
+      "bioguideId": "S001172",
+      "name": "Adrian Smith",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NH-01": {
+      "bioguideId": "S001239",
+      "name": "Stefany Shaheen",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NH-02": {
+      "bioguideId": "G000604",
+      "name": "Maggie Goodlander",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NJ-01": {
+      "bioguideId": "N000188",
+      "name": "Donald Norcross",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NJ-02": {
+      "bioguideId": "M001253",
+      "name": "Zack Mullock",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NJ-03": {
+      "bioguideId": "C001136",
+      "name": "Herbert Conaway",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NJ-04": {
+      "bioguideId": "S000522",
+      "name": "Christopher Smith",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NJ-05": {
+      "bioguideId": "G000583",
+      "name": "Josh Gottheimer",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NJ-06": {
+      "bioguideId": "P000034",
+      "name": "Frank Pallone",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NJ-07": {
+      "bioguideId": "B001337",
+      "name": "Rebecca Bennett",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NJ-08": {
+      "bioguideId": "M001226",
+      "name": "Robert Menendez",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NJ-09": {
+      "bioguideId": "P000621",
+      "name": "Nellie Pou",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NJ-10": {
+      "bioguideId": "M001229",
+      "name": "LaMonica McIver",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NJ-11": {
+      "bioguideId": "M001246",
+      "name": "Analilia Mejia",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NJ-12": {
+      "bioguideId": "H001108",
+      "name": "Adam Hamawy",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NM-01": {
+      "bioguideId": "S001218",
+      "name": "Melanie Stansbury",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NM-02": {
+      "bioguideId": "V000136",
+      "name": "Gabe Vasquez",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NM-03": {
+      "bioguideId": "L000273",
+      "name": "Teresa Leger Fernandez",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NV-01": {
+      "bioguideId": "T000468",
+      "name": "Dina Titus",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NV-02": {
+      "bioguideId": "B001336",
+      "name": "Teresa Benitez-Thompson",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NV-03": {
+      "bioguideId": "L000590",
+      "name": "Susie Lee",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NV-04": {
+      "bioguideId": "H001066",
+      "name": "Steven Horsford",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-01": {
+      "bioguideId": "L000598",
+      "name": "Nick LaLota",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NY-02": {
+      "bioguideId": "G000597",
+      "name": "Andrew Garbarino",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NY-03": {
+      "bioguideId": "S001201",
+      "name": "Thomas Suozzi",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-04": {
+      "bioguideId": "G000602",
+      "name": "Laura Gillen",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-05": {
+      "bioguideId": "M001137",
+      "name": "Gregory Meeks",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-06": {
+      "bioguideId": "M001188",
+      "name": "Grace Meng",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-07": {
+      "bioguideId": "V000141",
+      "name": "Claire Valdez",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NY-08": {
+      "bioguideId": "J000294",
+      "name": "Hakeem Jeffries",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-09": {
+      "bioguideId": "C001067",
+      "name": "Yvette Clarke",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-10": {
+      "bioguideId": "L000613",
+      "name": "Brad Lander",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NY-11": {
+      "bioguideId": "M000317",
+      "name": "Nicole Malliotakis",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NY-12": {
+      "bioguideId": "L000610",
+      "name": "Micah Lasher",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NY-13": {
+      "bioguideId": "A000385",
+      "name": "Darializa Avila Chevalier",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NY-14": {
+      "bioguideId": "O000172",
+      "name": "Alexandria Ocasio-Cortez",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-15": {
+      "bioguideId": "T000486",
+      "name": "Ritchie Torres",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-16": {
+      "bioguideId": "L000606",
+      "name": "George Latimer",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-17": {
+      "bioguideId": "C001142",
+      "name": "Cait Conley",
+      "party": "D",
+      "priorCongress": null
+    },
+    "NY-18": {
+      "bioguideId": "R000579",
+      "name": "Patrick Ryan",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-19": {
+      "bioguideId": "R000622",
+      "name": "Josh Riley",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-20": {
+      "bioguideId": "T000469",
+      "name": "Paul Tonko",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-21": {
+      "bioguideId": "C001139",
+      "name": "Anthony Thomas Constantino",
+      "party": "R",
+      "priorCongress": null
+    },
+    "NY-22": {
+      "bioguideId": "M001231",
+      "name": "John Mannion",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-23": {
+      "bioguideId": "L000600",
+      "name": "Nicholas Langworthy",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NY-24": {
+      "bioguideId": "T000478",
+      "name": "Claudia Tenney",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "NY-25": {
+      "bioguideId": "M001206",
+      "name": "Joseph Morelle",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "NY-26": {
+      "bioguideId": "K000402",
+      "name": "Timothy Kennedy",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "OH-01": {
+      "bioguideId": "L000601",
+      "name": "Greg Landsman",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "OH-02": {
+      "bioguideId": "T000490",
+      "name": "David Taylor",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OH-03": {
+      "bioguideId": "B001281",
+      "name": "Joyce Beatty",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "OH-04": {
+      "bioguideId": "J000289",
+      "name": "Jim Jordan",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OH-05": {
+      "bioguideId": "L000566",
+      "name": "Robert Latta",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OH-06": {
+      "bioguideId": "R000619",
+      "name": "Michael Rulli",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OH-07": {
+      "bioguideId": "P000623",
+      "name": "Brian Poindexter",
+      "party": "D",
+      "priorCongress": null
+    },
+    "OH-08": {
+      "bioguideId": "D000626",
+      "name": "Warren Davidson",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OH-09": {
+      "bioguideId": "K000009",
+      "name": "Marcy Kaptur",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "OH-10": {
+      "bioguideId": "K000408",
+      "name": "Kristina Knickerbocker",
+      "party": "D",
+      "priorCongress": null
+    },
+    "OH-11": {
+      "bioguideId": "B001313",
+      "name": "Shontel Brown",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "OH-12": {
+      "bioguideId": "B001306",
+      "name": "Troy Balderson",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OH-13": {
+      "bioguideId": "S001223",
+      "name": "Emilia Strong Sykes",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "OH-14": {
+      "bioguideId": "J000295",
+      "name": "David Joyce",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OH-15": {
+      "bioguideId": "L000617",
+      "name": "Don Leonard",
+      "party": "D",
+      "priorCongress": null
+    },
+    "OK-01": {
+      "bioguideId": "T000493",
+      "name": "Mark Tedford",
+      "party": "R",
+      "priorCongress": null
+    },
+    "OK-02": {
+      "bioguideId": "B001317",
+      "name": "Josh Brecheen",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OK-03": {
+      "bioguideId": "L000491",
+      "name": "Frank Lucas",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OK-04": {
+      "bioguideId": "C001053",
+      "name": "Tom Cole",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OK-05": {
+      "bioguideId": "B000740",
+      "name": "Stephanie Bice",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OR-01": {
+      "bioguideId": "B001278",
+      "name": "Suzanne Bonamici",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "OR-02": {
+      "bioguideId": "B000668",
+      "name": "Cliff Bentz",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "OR-03": {
+      "bioguideId": "D000635",
+      "name": "Maxine Dexter",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "OR-04": {
+      "bioguideId": "H001094",
+      "name": "Val Hoyle",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "OR-05": {
+      "bioguideId": "B001326",
+      "name": "Janelle Bynum",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "OR-06": {
+      "bioguideId": "S001226",
+      "name": "Andrea Salinas",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "PA-01": {
+      "bioguideId": "H001105",
+      "name": "Bob Harvie",
+      "party": "D",
+      "priorCongress": null
+    },
+    "PA-02": {
+      "bioguideId": "B001296",
+      "name": "Brendan Boyle",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "PA-03": {
+      "bioguideId": "R000625",
+      "name": "Christopher Rabb",
+      "party": "D",
+      "priorCongress": null
+    },
+    "PA-04": {
+      "bioguideId": "D000631",
+      "name": "Madeleine Dean",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "PA-05": {
+      "bioguideId": "S001205",
+      "name": "Mary Gay Scanlon",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "PA-06": {
+      "bioguideId": "H001085",
+      "name": "Chrissy Houlahan",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "PA-07": {
+      "bioguideId": "B001335",
+      "name": "Robert Brooks",
+      "party": "D",
+      "priorCongress": null
+    },
+    "PA-08": {
+      "bioguideId": "C001144",
+      "name": "Paige Cognetti",
+      "party": "D",
+      "priorCongress": null
+    },
+    "PA-09": {
+      "bioguideId": "M001204",
+      "name": "Daniel Meuser",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "PA-10": {
+      "bioguideId": "S001237",
+      "name": "Janelle Stelson",
+      "party": "D",
+      "priorCongress": null
+    },
+    "PA-11": {
+      "bioguideId": "S001199",
+      "name": "Lloyd Smucker",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "PA-12": {
+      "bioguideId": "L000602",
+      "name": "Summer Lee",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "PA-13": {
+      "bioguideId": "J000302",
+      "name": "John Joyce",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "PA-14": {
+      "bioguideId": "R000610",
+      "name": "Guy Reschenthaler",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "PA-15": {
+      "bioguideId": "T000467",
+      "name": "Glenn Thompson",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "PA-16": {
+      "bioguideId": "K000376",
+      "name": "Mike Kelly",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "PA-17": {
+      "bioguideId": "D000530",
+      "name": "Christopher Deluzio",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "PR-AL": {
+      "bioguideId": "H001103",
+      "name": "Pablo José Hernández",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "RI-01": {
+      "bioguideId": "A000380",
+      "name": "Gabe Amo",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "RI-02": {
+      "bioguideId": "M001223",
+      "name": "Seth Magaziner",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "SC-01": {
+      "bioguideId": "L000614",
+      "name": "Nancy Lacore",
+      "party": "D",
+      "priorCongress": null
+    },
+    "SC-02": {
+      "bioguideId": "W000795",
+      "name": "Joe Wilson",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "SC-03": {
+      "bioguideId": "B001325",
+      "name": "Sheri Biggs",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "SC-04": {
+      "bioguideId": "T000480",
+      "name": "William Timmons",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "SC-05": {
+      "bioguideId": "C001143",
+      "name": "Wes Climer",
+      "party": "R",
+      "priorCongress": null
+    },
+    "SC-06": {
+      "bioguideId": "C000537",
+      "name": "James Clyburn",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "SC-07": {
+      "bioguideId": "F000478",
+      "name": "Russell Fry",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "SD-AL": {
+      "bioguideId": "J000316",
+      "name": "Marty Jackley",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TN-01": {
+      "bioguideId": "H001086",
+      "name": "Diana Harshbarger",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TN-02": {
+      "bioguideId": "B001309",
+      "name": "Tim Burchett",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TN-03": {
+      "bioguideId": "F000459",
+      "name": "Charles J. \"Chuck\" Fleischmann",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TN-04": {
+      "bioguideId": "B001333",
+      "name": "Victoria Broderick",
+      "party": "D",
+      "priorCongress": null
+    },
+    "TN-05": {
+      "bioguideId": "H001106",
+      "name": "Charlie Hatcher",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TN-06": {
+      "bioguideId": "G000610",
+      "name": "Johnny Garrett",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TN-07": {
+      "bioguideId": "V000139",
+      "name": "Matt Van Epps",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TN-08": {
+      "bioguideId": "K000392",
+      "name": "David Kustoff",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TN-09": {
+      "bioguideId": "T000495",
+      "name": "Brent Taylor",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TX-01": {
+      "bioguideId": "M001224",
+      "name": "Nathaniel Moran",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-02": {
+      "bioguideId": "T000494",
+      "name": "Steve Toth",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TX-03": {
+      "bioguideId": "S001224",
+      "name": "Keith Self",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-04": {
+      "bioguideId": "F000246",
+      "name": "Pat Fallon",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-05": {
+      "bioguideId": "G000589",
+      "name": "Lance Gooden",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-06": {
+      "bioguideId": "E000071",
+      "name": "Jake Ellzey",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-07": {
+      "bioguideId": "F000468",
+      "name": "Lizzie Fletcher",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "TX-08": {
+      "bioguideId": "S001241",
+      "name": "Jessica Steinmann",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TX-09": {
+      "bioguideId": "G000618",
+      "name": "Leticia Gutierrez",
+      "party": "D",
+      "priorCongress": null
+    },
+    "TX-10": {
+      "bioguideId": "G000613",
+      "name": "Chris Gober",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TX-11": {
+      "bioguideId": "P000048",
+      "name": "August Pfluger",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-12": {
+      "bioguideId": "G000601",
+      "name": "Craig Goldman",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-13": {
+      "bioguideId": "J000304",
+      "name": "Ronny Jackson",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-14": {
+      "bioguideId": "W000814",
+      "name": "Randy Weber",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-15": {
+      "bioguideId": "P000627",
+      "name": "Bobby Pulido",
+      "party": "D",
+      "priorCongress": null
+    },
+    "TX-16": {
+      "bioguideId": "E000299",
+      "name": "Veronica Escobar",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "TX-17": {
+      "bioguideId": "S000250",
+      "name": "Pete Sessions",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-18": {
+      "bioguideId": "M001245",
+      "name": "Christian Menefee",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "TX-19": {
+      "bioguideId": "S001240",
+      "name": "Tom Sell",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TX-20": {
+      "bioguideId": "C001091",
+      "name": "Joaquin Castro",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "TX-21": {
+      "bioguideId": "T000492",
+      "name": "Mark Teixeira",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TX-22": {
+      "bioguideId": "N000195",
+      "name": "Trever Nehls",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TX-23": {
+      "bioguideId": "P000625",
+      "name": "Katy Padilla Stout",
+      "party": "D",
+      "priorCongress": null
+    },
+    "TX-24": {
+      "bioguideId": "V000134",
+      "name": "Beth Van Duyne",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-25": {
+      "bioguideId": "W000816",
+      "name": "Roger Williams",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-26": {
+      "bioguideId": "G000603",
+      "name": "Brandon Gill",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-27": {
+      "bioguideId": "C001115",
+      "name": "Michael Cloud",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-28": {
+      "bioguideId": "C001063",
+      "name": "Henry Cuellar",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "TX-29": {
+      "bioguideId": "G000587",
+      "name": "Sylvia Garcia",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "TX-30": {
+      "bioguideId": "H001109",
+      "name": "Frederick Douglas Haynes",
+      "party": "D",
+      "priorCongress": null
+    },
+    "TX-31": {
+      "bioguideId": "C001051",
+      "name": "John Carter",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-32": {
+      "bioguideId": "Y000068",
+      "name": "Jace Yarbrough",
+      "party": "R",
+      "priorCongress": null
+    },
+    "TX-33": {
+      "bioguideId": "A000376",
+      "name": "Colin Allred",
+      "party": "D",
+      "priorCongress": 118
+    },
+    "TX-34": {
+      "bioguideId": "G000581",
+      "name": "Vicente Gonzalez",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "TX-35": {
+      "bioguideId": "G000619",
+      "name": "Johnny Garcia",
+      "party": "D",
+      "priorCongress": null
+    },
+    "TX-36": {
+      "bioguideId": "B001291",
+      "name": "Brian Babin",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "TX-37": {
+      "bioguideId": "C001131",
+      "name": "Greg Casar",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "TX-38": {
+      "bioguideId": "B001329",
+      "name": "Jon Bonck",
+      "party": "R",
+      "priorCongress": null
+    },
+    "UT-01": {
+      "bioguideId": "M001209",
+      "name": "Ben McAdams",
+      "party": "D",
+      "priorCongress": 116
+    },
+    "UT-02": {
+      "bioguideId": "M001213",
+      "name": "Blake Moore",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "UT-03": {
+      "bioguideId": "M001228",
+      "name": "Celeste Maloy",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "UT-04": {
+      "bioguideId": "K000403",
+      "name": "Mike Kennedy",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "VA-01": {
+      "bioguideId": "T000496",
+      "name": "Shannon Taylor",
+      "party": "D",
+      "priorCongress": null
+    },
+    "VA-02": {
+      "bioguideId": "L000591",
+      "name": "Elaine Luria",
+      "party": "D",
+      "priorCongress": 117
+    },
+    "VA-03": {
+      "bioguideId": "S000185",
+      "name": "Robert C. \"Bobby\" Scott",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "VA-04": {
+      "bioguideId": "M001227",
+      "name": "Jennifer McClellan",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "VA-05": {
+      "bioguideId": "M001239",
+      "name": "John McGuire",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "VA-06": {
+      "bioguideId": "C001118",
+      "name": "Ben Cline",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "VA-07": {
+      "bioguideId": "V000138",
+      "name": "Eugene Simon Vindman",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "VA-08": {
+      "bioguideId": "B001292",
+      "name": "Donald Beyer",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "VA-09": {
+      "bioguideId": "G000568",
+      "name": "H. Morgan Griffith",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "VA-10": {
+      "bioguideId": "S001230",
+      "name": "Suhas Subramanyam",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "VA-11": {
+      "bioguideId": "W000831",
+      "name": "James Walkinshaw",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "VI-AL": {
+      "bioguideId": "S001236",
+      "name": "Janelle Sarauw",
+      "party": "D",
+      "priorCongress": null
+    },
+    "VT-AL": {
+      "bioguideId": "B001318",
+      "name": "Becca Balint",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WA-01": {
+      "bioguideId": "D000617",
+      "name": "Suzan DelBene",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WA-02": {
+      "bioguideId": "L000560",
+      "name": "Rick Larsen",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WA-03": {
+      "bioguideId": "G000600",
+      "name": "Marie Gluesenkamp Perez",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WA-04": {
+      "bioguideId": "M001251",
+      "name": "Amanda McKinney",
+      "party": "R",
+      "priorCongress": null
+    },
+    "WA-05": {
+      "bioguideId": "B001322",
+      "name": "Michael Baumgartner",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "WA-06": {
+      "bioguideId": "R000621",
+      "name": "Emily Randall",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WA-07": {
+      "bioguideId": "J000298",
+      "name": "Pramila Jayapal",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WA-08": {
+      "bioguideId": "S001216",
+      "name": "Kim Schrier",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WA-09": {
+      "bioguideId": "S000510",
+      "name": "Adam Smith",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WA-10": {
+      "bioguideId": "S001159",
+      "name": "Marilyn Strickland",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WI-01": {
+      "bioguideId": "B001330",
+      "name": "Mitchell Berman",
+      "party": "D",
+      "priorCongress": null
+    },
+    "WI-02": {
+      "bioguideId": "P000607",
+      "name": "Mark Pocan",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WI-03": {
+      "bioguideId": "C001141",
+      "name": "Rebecca Cooke",
+      "party": "D",
+      "priorCongress": null
+    },
+    "WI-04": {
+      "bioguideId": "M001160",
+      "name": "Gwen Moore",
+      "party": "D",
+      "priorCongress": 119
+    },
+    "WI-05": {
+      "bioguideId": "F000471",
+      "name": "Scott Fitzgerald",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "WI-06": {
+      "bioguideId": "G000576",
+      "name": "Glenn Grothman",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "WI-07": {
+      "bioguideId": "A000384",
+      "name": "Michael Alfonso",
+      "party": "R",
+      "priorCongress": null
+    },
+    "WI-08": {
+      "bioguideId": "W000829",
+      "name": "Tony Wied",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "WV-01": {
+      "bioguideId": "M001205",
+      "name": "Carol Miller",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "WV-02": {
+      "bioguideId": "M001235",
+      "name": "Riley Moore",
+      "party": "R",
+      "priorCongress": 119
+    },
+    "WY-AL": {
+      "bioguideId": "G000616",
+      "name": "Chuck Gray",
+      "party": "R",
+      "priorCongress": null
+    }
+  }
+}

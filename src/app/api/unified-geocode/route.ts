@@ -21,6 +21,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
 import { CensusGeocoderException } from '@/services/geocoding/census-geocoder.types';
 import type { BallotDistrict2026 } from '@/lib/data-sources/cd120-districts';
+import type { IncomingHouseMember } from '@/lib/data-sources/members-elect';
 import {
   resolveByAddress,
   stateMembersByBucket,
@@ -125,6 +126,8 @@ interface UnifiedGeocodeResponse {
    * Omitted when the corpus is unavailable or no coordinates were resolved.
    */
   ballotDistrict2026?: BallotDistrict2026;
+  /** Who takes the address's House seat on January 3, 2027. Omitted from then on. */
+  incomingHouse?: IncomingHouseMember;
   /** Senators plus the House member or delegate. */
   federalRepresentatives?: FederalMember[];
   stateLegislators?: {
@@ -202,6 +205,7 @@ export async function POST(request: NextRequest) {
           : undefined,
       },
       ...(resolved.ballotDistrict2026 ? { ballotDistrict2026: resolved.ballotDistrict2026 } : {}),
+      ...(resolved.incomingHouse ? { incomingHouse: resolved.incomingHouse } : {}),
       federalRepresentatives: resolved.federal ?? [],
       stateLegislators: {
         senator: senator ? legacyLegislator(senator, 'upper') : undefined,
