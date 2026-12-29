@@ -68,7 +68,7 @@ export function issueFingerprint(issue: DigestIssue): string {
       v =>
         `${v.voteId}|${v.result}|${v.yeas}-${v.nays}|` +
         [...v.delegationPositions]
-          .map(p => `${p.bioguideId}:${p.position}`)
+          .map(p => `${p.bioguideId}:${p.votedFor ?? p.position}`)
           .sort((a, b) => a.localeCompare(b))
           .join(',')
     )

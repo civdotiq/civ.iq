@@ -11,6 +11,7 @@
  * `majorityRequirement` and `bill.displayTitle`.
  */
 
+import type { VotePosition } from '@/lib/votes/vote-by-name';
 import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import type { SenateAmendmentRef, SenateNominationRef } from '@/lib/senate-vote-fields';
@@ -32,7 +33,9 @@ export interface MemberApiVote {
   question: string;
   result: string;
   date: string;
-  position: 'Yea' | 'Nay' | 'Present' | 'Not Voting';
+  position: VotePosition;
+  /** The candidate named, when the position is "By name" (electing the Speaker). */
+  votedFor?: string;
   chamber: 'House' | 'Senate';
   rollNumber: number;
   description: string;

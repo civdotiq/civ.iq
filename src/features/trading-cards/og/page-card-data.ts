@@ -154,6 +154,8 @@ export interface VoteCardInput {
   result: string;
   yeas: number;
   nays: number;
+  /** Set when members voted by name (electing the Speaker). */
+  candidates?: Array<{ name: string; votes: number }>;
   bill?: { number?: string; title?: string; type?: string } | null;
   amendment?: { number: string; purpose?: string } | null;
 }
@@ -167,8 +169,14 @@ export function voteCard(vote: VoteCardInput): PageCard {
     title: clip(question || `Roll call ${vote.rollNumber}`, 70),
     subtitle: measure && measure !== question ? clip(measure, 130) : undefined,
     facts: [
-      { value: vote.yeas.toLocaleString('en-US'), label: 'Yea' },
-      { value: vote.nays.toLocaleString('en-US'), label: 'Nay' },
+      ...(vote.candidates
+        ? vote.candidates
+            .slice(0, 2)
+            .map(c => ({ value: c.votes.toLocaleString('en-US'), label: c.name }))
+        : [
+            { value: vote.yeas.toLocaleString('en-US'), label: 'Yea' },
+            { value: vote.nays.toLocaleString('en-US'), label: 'Nay' },
+          ]),
       { value: vote.result, label: 'Result' },
     ],
     sources: [vote.chamber === 'Senate' ? 'Senate.gov' : 'House Clerk'],

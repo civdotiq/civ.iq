@@ -3,10 +3,11 @@
  * Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE files.
  */
 
+import type { VotePosition } from '@/lib/votes/vote-by-name';
 import type { EnhancedRepresentative } from '@/types/representative';
 import type { SenateAmendmentRef, SenateNominationRef } from '@/lib/senate-vote-fields';
 
-export type VotePosition = 'Yea' | 'Nay' | 'Present' | 'Not Voting';
+export type { VotePosition };
 
 export type VoteCategory =
   'Budget' | 'Healthcare' | 'Defense' | 'Judiciary' | 'Foreign Affairs' | 'Other';
@@ -37,6 +38,8 @@ export interface ApiVote {
   result: string;
   date: string;
   position: VotePosition;
+  /** The candidate named, when the position is "By name" (electing the Speaker). */
+  votedFor?: string;
   chamber: 'House' | 'Senate';
   rollNumber: number;
   description: string;

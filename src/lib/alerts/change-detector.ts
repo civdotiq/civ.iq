@@ -50,6 +50,8 @@ export interface VoteChangeData {
     voteId: string;
     date: string;
     position: string;
+    /** The candidate named, when the position is "By name". */
+    votedFor?: string;
     billTitle: string;
     billId: string;
     question: string;
@@ -143,6 +145,7 @@ async function detectVoteChanges(
     voteId: string;
     date: string;
     position: string;
+    votedFor?: string;
     question: string;
     bill?: { congress: number; type: string; number: string; title: string };
   }> = [];
@@ -203,6 +206,7 @@ async function detectVoteChanges(
       voteId: vote.voteId,
       date: vote.date,
       position: vote.position,
+      ...(vote.votedFor ? { votedFor: vote.votedFor } : {}),
       billTitle: vote.bill?.title ?? vote.question,
       billId: vote.bill ? `${vote.bill.type}${vote.bill.number}` : vote.voteId,
       question: vote.question,

@@ -9,6 +9,7 @@
  * alert templates. Facts and links only — the issue page carries detail.
  */
 
+import { candidateTotalsText } from '@/lib/votes/vote-by-name';
 import { formatWeekRange, parseWeekId } from './week';
 import { issueHighlights } from './curate';
 import type { DigestIssue } from './types';
@@ -111,7 +112,7 @@ export function digestIssueEmail(issue: DigestIssue, unsubscribeUrl: string): Em
     textLines.push('');
     htmlParts.push('<h3 style="font-size:15px">Votes</h3><ul style="padding-left:18px">');
     for (const vote of topVotes) {
-      const line = `${vote.chamber}: ${vote.question} — ${vote.result} (${vote.yeas}-${vote.nays})`;
+      const line = `${vote.chamber}: ${vote.question} — ${vote.result} (${vote.candidates ? candidateTotalsText(vote.candidates) : `${vote.yeas}-${vote.nays}`})`;
       textLines.push(`- ${line}`);
       htmlParts.push(
         `<li style="margin-bottom:8px;line-height:1.5"><a href="${siteUrl}/vote/${encodeURIComponent(vote.voteId)}" style="color:#111">${line}</a></li>`

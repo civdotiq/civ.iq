@@ -89,6 +89,8 @@ export interface VoteRecordEvent {
   yeas: number;
   nays: number;
   notVoting: number;
+  /** Set when members voted by name; `yeas` and `nays` are then 0. */
+  candidates?: Array<{ name: string; votes: number }>;
 }
 
 export interface ExecutiveOrderEvent {

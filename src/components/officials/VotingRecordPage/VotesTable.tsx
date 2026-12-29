@@ -5,6 +5,7 @@
 
 'use client';
 
+import { votePositionLabel } from '@/lib/votes/vote-by-name';
 import { CqChip, CqLabel } from '@/components/cq';
 import { voteMeasureLabel } from '@/lib/bill-label';
 import { billLabel, categoryOf, formatVoteDate, shortResult } from './data';
@@ -28,6 +29,7 @@ const POSITION_VARIANT: Record<
   Nay: { variant: 'ink', filled: false },
   Present: { variant: 'warn', filled: false },
   'Not Voting': { variant: 'i', filled: false },
+  'By name': { variant: 'ink', filled: false },
 };
 
 export function VotesTable({ votes, loading, totalLoaded, emptyNote }: VotesTableProps) {
@@ -158,7 +160,8 @@ function Row({ vote }: { vote: ApiVote }) {
         )}
       </span>
       <CqChip variant={positionMeta.variant} size="sm" filled={positionMeta.filled}>
-        {vote.position}
+        {/* "For Johnson (LA)" is wider than the column, so it may wrap. */}
+        <span style={{ whiteSpace: 'normal' }}>{votePositionLabel(vote)}</span>
       </CqChip>
       <span
         style={{

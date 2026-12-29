@@ -25,6 +25,8 @@ export interface VoteTallySummary {
   seats: number;
   /** Official threshold when the source states one ("3/5", "1/2", "2/3"). */
   requiredMajority?: string;
+  /** Set when members voted by name (electing the Speaker); `parties` is then empty. */
+  candidates?: UnifiedVoteDetail['candidates'];
   parties: PartyTally[];
 }
 
@@ -49,7 +51,9 @@ export function summarizeVoteTally(detail: UnifiedVoteDetail): VoteTallySummary 
     notVoting: detail.absent,
     seats: detail.members.length,
     requiredMajority: detail.requiredMajority,
+    ...(detail.candidates ? { candidates: detail.candidates } : {}),
     parties: PARTY_ORDER.flatMap(party => {
+      if (detail.candidates) return [];
       const tally = byParty.get(party);
       return tally ? [tally] : [];
     }),

@@ -10,6 +10,7 @@
  * Server component. All data passed as typed props from the page.
  */
 
+import { votePositionLabel, type VotePosition } from '@/lib/votes/vote-by-name';
 import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import Link from 'next/link';
 
@@ -24,7 +25,8 @@ interface Vote {
   question: string;
   result: string;
   date: string;
-  position: 'Yea' | 'Nay' | 'Present' | 'Not Voting';
+  position: VotePosition;
+  votedFor?: string;
   amendment?: { number: string; purpose?: string };
   nomination?: { number: string; description: string };
 }
@@ -199,7 +201,7 @@ function RecentVotesPod({
                 <span
                   className={`type-sm shrink-0 ${POSITION_STYLES[vote.position] ?? 'text-gray-500'}`}
                 >
-                  {vote.position}
+                  {votePositionLabel(vote)}
                 </span>
               </div>
             </li>

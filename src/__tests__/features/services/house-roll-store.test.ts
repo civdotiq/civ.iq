@@ -46,7 +46,7 @@ beforeEach(() => {
       return json({
         houseRollCallVoteMemberVotes: {
           sessionNumber: 1,
-          voteQuestion: 'On Passage',
+          voteQuestion: roster[1] === '1' ? 'Election of the Speaker' : 'On Passage',
           result: 'Passed',
           results: rosters[Number(roster[1])],
         },
@@ -98,16 +98,24 @@ it('answers a restarted server from the shared cache', async () => {
   expect(rosterCalls).toHaveLength(0);
 });
 
-it('does not keep a vote cast by name, or count it as yes and no', async () => {
-  const votes = await votesOf('J000001');
-  expect(votes.find(v => v.rollCallNumber === 1)?.partyTotals).toBeUndefined();
-  expect(rollKeys()).toEqual(['house-roll:v2:119:1:2', 'house-roll:v2:119:1:3']);
+it('keeps the name each member voted for when electing the Speaker', async () => {
+  const speakerVote = async (id: string) =>
+    (await votesOf(id)).find(v => v.question === 'Election of the Speaker');
+  expect(await speakerVote('J000001')).toMatchObject({
+    position: 'By name',
+    votedFor: 'Johnson (LA)',
+  });
+  service.clearCache();
+  const saved = await speakerVote('D000001');
+  expect(saved).toMatchObject({ position: 'By name', votedFor: 'Jeffries' });
+  expect(saved?.partyTotals).toBeUndefined();
 });
 
 it('does not keep a vote whose bill title failed to load', async () => {
   billOk = false;
   await votesOf('J000001');
-  expect(rollKeys()).toEqual([]);
+  // Only the Speaker vote, which has no bill.
+  expect(rollKeys()).toEqual(['house-roll:v2:119:1:1']);
 });
 
 it('does not use the shared cache when told to bypass it', async () => {

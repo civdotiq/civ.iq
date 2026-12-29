@@ -5,6 +5,7 @@
 
 'use client';
 
+import { votePositionLabel } from '@/lib/votes/vote-by-name';
 import React, { useId, useState } from 'react';
 import Link from 'next/link';
 import { VoteLink } from '@/components/shared/links/EntityLinks';
@@ -38,20 +39,21 @@ function formatVoteDate(iso: string): string {
   return formatDateOnly(iso, { month: 'short', day: 'numeric' }) || iso;
 }
 
-/** Position by shape, never color: filled = yea, outlined = nay, dashed = didn't vote. */
-function PositionBadge({ position }: { position: string }) {
+/** Position by shape, never color: filled = yea, outlined = nay or a name, dashed = didn't vote. */
+function PositionBadge({ vote }: { vote: Pick<Vote, 'position' | 'votedFor'> }) {
+  const { position } = vote;
   const p = position.toLowerCase();
   const shape =
     p === 'yea' || p === 'yes' || p === 'aye'
       ? 'border-2 border-gray-900 bg-gray-900 text-white'
-      : p === 'nay' || p === 'no'
+      : p === 'nay' || p === 'no' || p === 'by name'
         ? 'border-2 border-gray-900 bg-white text-gray-900'
         : 'border border-dashed border-gray-400 bg-white text-gray-600';
   return (
     <span
       className={`inline-flex self-start min-w-[3.25rem] justify-center rounded-[2px] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap ${shape}`}
     >
-      {position}
+      {votePositionLabel(vote)}
     </span>
   );
 }
@@ -88,7 +90,7 @@ function RollCallRow({ vote, memberParty }: { vote: Vote; memberParty: string | 
 
   return (
     <li className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 py-4 border-t border-gray-200 first:border-t-0 sm:grid-cols-[auto_1fr_10rem]">
-      <PositionBadge position={vote.position} />
+      <PositionBadge vote={vote} />
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <KindTag vote={vote} />
@@ -130,7 +132,7 @@ function MeasureRow({ group, memberParty }: { group: VoteGroup; memberParty: str
         onClick={() => setOpen(o => !o)}
         className="grid w-full grid-cols-[auto_1fr_auto] gap-x-4 gap-y-2 py-4 text-left hover:bg-gray-50 sm:grid-cols-[auto_1fr_10rem_auto]"
       >
-        <PositionBadge position={group.deciding.position} />
+        <PositionBadge vote={group.deciding} />
         <span className="min-w-0">
           <span className="block text-[15px] font-medium text-gray-900 line-clamp-2">
             {group.billLabel && <span className="font-bold">{group.billLabel} · </span>}

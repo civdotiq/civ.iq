@@ -42,6 +42,9 @@ export interface HouseRollCallVoteDetail {
     nayTotal: number;
     presentTotal: number;
     notVotingTotal: number;
+    /** A vote by name (electing the Speaker) is totaled per candidate instead. */
+    candidate?: string;
+    total?: number;
   }>;
 }
 

@@ -8,6 +8,8 @@
  * Plain text + simple HTML for maximum deliverability.
  */
 
+import { votedPhrase, type VotePosition } from '@/lib/votes/vote-by-name';
+
 function getSiteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL || 'https://civdotiq.org';
 }
@@ -36,7 +38,8 @@ interface UnsubscribeFooterParams {
 export interface VoteAlertParams {
   representativeName: string;
   bioguideId: string;
-  vote: 'Yea' | 'Nay' | 'Not Voting' | 'Present';
+  vote: VotePosition;
+  votedFor?: string;
   billTitle: string;
   billId: string;
   date: string;
@@ -133,11 +136,12 @@ export function voteAlertEmail(
   const profileUrl = `${siteUrl}/representative/${bioguideId}`;
   const footerContent = footer(urls);
   const contextLine = context ? ` ${context}` : '';
+  const cast = { position: vote, votedFor: params.votedFor };
 
   return {
-    subject: `${representativeName} voted ${vote} on ${billTitle}`,
+    subject: `${representativeName} voted ${votedPhrase(cast, billTitle)}`,
     text: [
-      `${representativeName} voted ${vote} on ${billTitle} (${billId}) on ${date}.${contextLine}`,
+      `${representativeName} voted ${votedPhrase(cast, billTitle)} (${billId}) on ${date}.${contextLine}`,
       '',
       `View details: ${detailUrl}`,
       `Profile: ${profileUrl}`,
@@ -145,7 +149,7 @@ export function voteAlertEmail(
     ].join('\n'),
     html: [
       '<div style="font-family:-apple-system,system-ui,sans-serif;max-width:560px;margin:0 auto;color:#111">',
-      `<p style="font-size:14px;line-height:1.6"><strong>${representativeName}</strong> voted <strong>${vote}</strong> on <strong>${billTitle}</strong> (${billId}) on ${date}.${contextLine}</p>`,
+      `<p style="font-size:14px;line-height:1.6"><strong>${representativeName}</strong> voted <strong>${params.votedFor ? `for ${params.votedFor}` : vote}</strong> ${params.votedFor ? 'in the' : 'on'} <strong>${billTitle}</strong> (${billId}) on ${date}.${contextLine}</p>`,
       '<p style="margin:16px 0">',
       `<a href="${detailUrl}" style="color:#3ea2d4;font-size:14px;font-weight:500">View details</a>`,
       ` · <a href="${profileUrl}" style="color:#3ea2d4;font-size:14px">Full profile</a>`,

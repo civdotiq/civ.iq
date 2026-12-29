@@ -170,6 +170,13 @@ function parseHouseVote(
   const voteData = rollcall['vote-data'] ?? {};
 
   const totals = metadata['vote-totals']?.['totals-by-vote'] ?? {};
+  const byCandidate = [metadata['vote-totals']?.['totals-by-candidate'] ?? []]
+    .flat()
+    .map(t => ({ name: String(t.candidate ?? ''), votes: Number(t['candidate-total'] ?? 0) }));
+  const saidWord = (word: string) => byCandidate.find(c => c.name === word)?.votes;
+  const candidates = byCandidate.filter(
+    c => c.name && c.name !== 'Present' && c.name !== 'Not Voting'
+  );
   const positions: VotePosition[] = [];
 
   const voters = Array.isArray(voteData['recorded-vote'])
@@ -202,9 +209,11 @@ function parseHouseVote(
     totals: {
       yea: parseInt(totals['yea-total'] ?? '0'),
       nay: parseInt(totals['nay-total'] ?? '0'),
-      present: parseInt(totals['present-total'] ?? '0'),
-      notVoting: parseInt(totals['not-voting-total'] ?? '0'),
+      present: saidWord('Present') ?? parseInt(totals['present-total'] ?? '0'),
+      notVoting: saidWord('Not Voting') ?? parseInt(totals['not-voting-total'] ?? '0'),
     },
+    // Only when members vote by name (electing the Speaker); yea and nay are then 0.
+    ...(candidates.length > 0 ? { candidates } : {}),
     positions,
     url: `https://civdotiq.org/vote/${voteId}`,
   };

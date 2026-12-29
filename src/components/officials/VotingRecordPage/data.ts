@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE files.
  */
 
+import { isVoteByName } from '@/lib/votes/vote-by-name';
 import { formatBillNumber } from '@/lib/bill-label';
 import type { ApiVote, FilterState, VoteCategory, VotePosition } from './types';
 
@@ -15,7 +16,7 @@ const CATEGORY_ORDER: VoteCategory[] = [
   'Other',
 ];
 
-const POSITION_ORDER: VotePosition[] = ['Yea', 'Nay', 'Present', 'Not Voting'];
+const POSITION_ORDER: VotePosition[] = ['Yea', 'Nay', 'Present', 'Not Voting', 'By name'];
 
 export function categoryOf(vote: ApiVote): VoteCategory {
   return vote.category ?? 'Other';
@@ -39,6 +40,8 @@ export function applyFilters(votes: ApiVote[], filters: FilterState): ApiVote[] 
     if (filters.position !== 'All' && v.position !== filters.position) return false;
     if (filters.year !== 'All' && yearOf(v) !== filters.year) return false;
     if (filters.result !== 'All') {
+      // Electing a Speaker neither passes nor fails anything.
+      if (isVoteByName(v.question)) return false;
       const wantPassed = filters.result === 'Passed';
       if (passed(v) !== wantPassed) return false;
     }
@@ -73,7 +76,7 @@ export function positionCounts(
   return POSITION_ORDER.map(p => {
     const count = map.get(p) ?? 0;
     return { position: p, count, pct: (count / total) * 100 };
-  });
+  }).filter(row => row.position !== 'By name' || row.count > 0);
 }
 
 export function yearCounts(

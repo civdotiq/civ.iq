@@ -14,6 +14,7 @@
  * render as "data unavailable" — never faked, never silently dropped.
  */
 
+import { countCandidates } from '@/lib/votes/vote-by-name';
 import { cachedFetch } from '@/lib/cache';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { BillSummaryCache } from '@/features/legislation/services/ai/bill-summary-cache';
@@ -104,8 +105,11 @@ function toDigestVote(
       party: m.party,
       district: byBioguide.get(m.bioguideId)?.district,
       position: m.position,
+      ...(m.votedFor ? { votedFor: m.votedFor } : {}),
     }))
     .sort((a, b) => (a.district ?? '0').localeCompare(b.district ?? '0', 'en', { numeric: true }));
+
+  const candidates = countCandidates(vote.memberVotes);
 
   return {
     voteId: vote.voteId,
@@ -115,6 +119,7 @@ function toDigestVote(
     result: vote.result,
     yeas: vote.totals.yea,
     nays: vote.totals.nay,
+    ...(candidates.length > 0 ? { candidates } : {}),
     bill: vote.bill
       ? {
           billId: `${vote.bill.congress}-${vote.bill.type.toLowerCase()}-${vote.bill.number}`,

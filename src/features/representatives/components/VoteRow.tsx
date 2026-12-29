@@ -12,6 +12,7 @@
 
 'use client';
 
+import { votePositionLabel, type VotePosition } from '@/lib/votes/vote-by-name';
 import React, { useCallback, KeyboardEvent } from 'react';
 import type { SenateAmendmentRef, SenateNominationRef } from '@/lib/senate-vote-fields';
 
@@ -29,7 +30,8 @@ export interface Vote {
   question: string;
   result: string;
   date: string;
-  position: 'Yea' | 'Nay' | 'Present' | 'Not Voting';
+  position: VotePosition;
+  votedFor?: string;
   chamber: 'House' | 'Senate';
   rollNumber: number;
   description: string;
@@ -138,7 +140,7 @@ const VoteRowComponent: React.FC<VoteRowProps> = ({ vote, index, isClickable, on
       tabIndex={isClickable ? 0 : undefined}
       aria-label={
         isClickable
-          ? `Roll ${vote.rollNumber || 'N/A'}: ${displayQuestion}. Vote: ${vote.position}. Click to view details.`
+          ? `Roll ${vote.rollNumber || 'N/A'}: ${displayQuestion}. Vote: ${votePositionLabel(vote)}. Click to view details.`
           : undefined
       }
       className={`border-b border-gray-200 ${
@@ -220,7 +222,7 @@ const VoteRowComponent: React.FC<VoteRowProps> = ({ vote, index, isClickable, on
         <span
           className={`inline-block px-3 py-1 text-xs font-semibold ${getPositionStyles(vote.position)}`}
         >
-          {vote.position}
+          {votePositionLabel(vote)}
         </span>
       </td>
     </tr>

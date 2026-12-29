@@ -12,6 +12,7 @@
  */
 
 import { getRedisCache } from '@/lib/cache/redis-client';
+import type { VotePosition } from '@/lib/votes/vote-by-name';
 import type { StandardizedVote, VoteListItem } from './batch-voting-service';
 
 const HOUR = 60 * 60;
@@ -22,7 +23,7 @@ const LIST_TTL_SECONDS = 15 * 60;
 /** Newest votes kept in the shared list; a longer request reads the full list. */
 export const SHARED_LIST_SIZE = 60;
 
-type Position = StandardizedVote['memberVotes'][number]['position'];
+type Position = Exclude<VotePosition, 'By name'>;
 
 export interface VotePartyCount {
   yes: number;
@@ -43,6 +44,8 @@ export interface HouseRoll {
   amendedBillTitle?: string;
   /** Bioguide IDs by position. */
   positions: Record<Position, string[]>;
+  /** Votes cast by name (electing the Speaker): Bioguide IDs by candidate. */
+  byName?: Record<string, string[]>;
   /** Counted from the roster, keyed by party letter (D, R, I). */
   partyTotals: Record<string, VotePartyCount>;
 }
@@ -57,7 +60,12 @@ const COUNT_KEY: Record<Position, keyof VotePartyCount> = {
 export function toHouseRoll(vote: StandardizedVote, amendedBillTitle?: string): HouseRoll {
   const positions: HouseRoll['positions'] = { Yea: [], Nay: [], Present: [], 'Not Voting': [] };
   const partyTotals: HouseRoll['partyTotals'] = {};
+  const byName: Record<string, string[]> = {};
   for (const member of vote.memberVotes) {
+    if (member.position === 'By name') {
+      (byName[member.votedFor ?? ''] ??= []).push(member.bioguideId);
+      continue;
+    }
     positions[member.position].push(member.bioguideId);
     const party = (partyTotals[member.party] ??= { yes: 0, no: 0, not_voting: 0, present: 0 });
     party[COUNT_KEY[member.position]]++;
@@ -72,19 +80,26 @@ export function toHouseRoll(vote: StandardizedVote, amendedBillTitle?: string): 
     ...(vote.bill ? { bill: vote.bill } : {}),
     ...(amendedBillTitle ? { amendedBillTitle } : {}),
     positions,
+    ...(Object.keys(byName).length > 0 ? { byName } : {}),
     partyTotals,
   };
 }
 
-/** The member's position, or null when the roll call does not list them. */
-export function positionOf(roll: HouseRoll, bioguideId: string): Position | null {
+/** What the member did, or null when the roll call does not list them. */
+export function voteCastBy(
+  roll: HouseRoll,
+  bioguideId: string
+): { position: VotePosition; votedFor?: string } | null {
   for (const position of Object.keys(roll.positions) as Position[]) {
-    if (roll.positions[position].includes(bioguideId)) return position;
+    if (roll.positions[position].includes(bioguideId)) return { position };
+  }
+  for (const [votedFor, ids] of Object.entries(roll.byName ?? {})) {
+    if (ids.includes(bioguideId)) return { position: 'By name', votedFor };
   }
   return null;
 }
 
-/** True when nobody voted yes or no: a vote cast by name (the Speaker), or a bad read. */
+/** True when nobody voted yes or no: a vote cast by name, a quorum call, or a bad read. */
 export function hasNoYeaOrNay(roll: HouseRoll): boolean {
   return roll.positions.Yea.length === 0 && roll.positions.Nay.length === 0;
 }

@@ -10,6 +10,7 @@
  * Akamai-blocked from servers, so Senate data is read from Redis only).
  */
 
+import { candidateTotalsText } from '@/lib/votes/vote-by-name';
 import {
   getCurrentCongressNumber,
   getCurrentSessionNumber,
@@ -122,6 +123,12 @@ export async function detectVoteEvents(): Promise<CivicEvent[]> {
         notVoting += partyTotal.notVotingTotal || 0;
       }
 
+      const candidates = (vote.votePartyTotal ?? [])
+        .flatMap(t => (t.candidate && t.total ? [{ name: t.candidate, votes: t.total }] : []))
+        .sort((a, b) => b.votes - a.votes);
+      const tally =
+        candidates.length > 0 ? candidateTotalsText(candidates) : `${yeas} yea, ${nays} nay`;
+
       const legislation =
         vote.legislationType && vote.legislationNumber
           ? `${vote.legislationType} ${vote.legislationNumber}`
@@ -139,6 +146,7 @@ export async function detectVoteEvents(): Promise<CivicEvent[]> {
         yeas,
         nays,
         notVoting,
+        ...(candidates.length > 0 ? { candidates } : {}),
       };
 
       events.push({
@@ -146,7 +154,7 @@ export async function detectVoteEvents(): Promise<CivicEvent[]> {
         id: `vote-${voteId}`,
         timestamp: Math.floor(new Date(vote.startDate).getTime() / 1000),
         title: `House Vote #${roll}: ${question}`,
-        summary: `House Roll Call #${roll} — ${question}. Result: ${vote.result} (${yeas} yea, ${nays} nay).`,
+        summary: `House Roll Call #${roll} — ${question}. Result: ${vote.result} (${tally}).`,
         tags: ['vote', 'house'],
         source: {
           url: vote.legislationUrl || vote.sourceDataURL || detailUrl,

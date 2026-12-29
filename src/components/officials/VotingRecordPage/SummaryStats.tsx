@@ -18,6 +18,7 @@ const POSITION_COLOR: Record<VotePosition, string> = {
   Nay: 'var(--ink)',
   Present: 'var(--color-warning)',
   'Not Voting': 'var(--fg3)',
+  'By name': 'var(--fg2)',
 };
 
 export function SummaryStats({ votes }: SummaryStatsProps) {

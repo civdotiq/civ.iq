@@ -16,6 +16,7 @@
  * mirrored senate.gov vote menu + roll calls (Senate).
  */
 
+import { candidateTotalsText, votePositionLabel } from '@/lib/votes/vote-by-name';
 import {
   getCurrentCongressNumber,
   getCurrentSessionNumber,
@@ -91,7 +92,8 @@ const POSITION_COLUMNS: DatasetColumn[] = [
   {
     key: 'position',
     label: 'Position',
-    description: 'Vote position (Yea, Nay, Present, Not Voting)',
+    description:
+      'Vote position (Yea, Nay, Present, Not Voting, or "For" and a name when electing the Speaker)',
     type: 'string',
   },
   {
@@ -258,7 +260,7 @@ export async function generateRecentVotes(): Promise<DatasetResult> {
     chamber: vote.chamber,
     date: vote.date,
     question: vote.question,
-    description: vote.description,
+    description: vote.candidates ? candidateTotalsText(vote.candidates) : vote.description,
     result: vote.result,
     yeas: vote.yeas,
     nays: vote.nays,
@@ -298,7 +300,7 @@ export async function generateVotePositions(): Promise<DatasetResult> {
         memberName: member.fullName,
         state: member.state,
         party: member.party,
-        position: member.position,
+        position: votePositionLabel(member),
         question: vote.question,
       });
     }

@@ -5,10 +5,11 @@
 
 import type { UnifiedVoteDetail } from '@/lib/services/vote.service';
 import { isNominationNumber } from '@/lib/senate-vote-fields';
+import { candidateTotalsText } from './vote-by-name';
 
 type VoteOutcomeInput = Pick<
   UnifiedVoteDetail,
-  'question' | 'result' | 'chamber' | 'requiredMajority' | 'bill'
+  'question' | 'result' | 'chamber' | 'requiredMajority' | 'bill' | 'candidates'
 >;
 
 /**
@@ -51,6 +52,15 @@ export function explainVoteOutcome(vote: VoteOutcomeInput): string {
   const q = vote.question.toLowerCase();
   const r = vote.result.toLowerCase();
   const chamber = vote.chamber || 'Senate';
+
+  if (vote.candidates) {
+    const how = "Each member votes by saying a candidate's name, not yes or no.";
+    const elected = vote.candidates.some(c => c.name === vote.result);
+    return elected
+      ? `The House elected ${vote.result} as Speaker. ${how}`
+      : `${how} The official result of this vote is "${vote.result}".`;
+  }
+
   const otherChamber = chamber === 'House' ? 'Senate' : 'House of Representatives';
 
   if (q.includes('decision of the chair') || q.includes('point of order')) {
@@ -126,11 +136,14 @@ export function requiredMajorityLabel(
 
 type VoteDescriptionInput = Pick<
   UnifiedVoteDetail,
-  'chamber' | 'rollNumber' | 'question' | 'result' | 'yeas' | 'nays'
+  'chamber' | 'rollNumber' | 'question' | 'result' | 'yeas' | 'nays' | 'candidates'
 >;
 
 /** Meta description: "On roll call #1, the Senate voted 50 yea to 35 nay on the Nomination. Result: Confirmed. …" */
 export function voteMetaDescription(vote: VoteDescriptionInput): string {
+  if (vote.candidates) {
+    return `Roll call #${vote.rollNumber}, ${vote.question.trim()}: ${candidateTotalsText(vote.candidates)}. Result: ${vote.result.trim()}. See the name each ${vote.chamber} member voted for.`;
+  }
   const question = vote.question.trim().replace(/^On\b/, 'on');
   const onQuestion = question ? ` ${question}` : '';
   const result = vote.result.trim() ? ` Result: ${vote.result.trim()}.` : '';
