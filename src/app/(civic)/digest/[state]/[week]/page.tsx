@@ -6,6 +6,7 @@
  * state delegation's positions), bills that moved, and new FEC filings.
  */
 
+import { candidateTotalsText, NO_SPEAKER_ELECTED } from '@/lib/votes/vote-by-name';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -91,7 +92,8 @@ function currencyFmt(value: number | undefined): string | null {
 }
 
 /** Result chip: solid for passage, outline for failure. */
-function ResultChip({ result, yeas, nays }: { result: string; yeas: number; nays: number }) {
+function ResultChip({ vote }: { vote: DigestVote }) {
+  const { result, yeas, nays, candidates } = vote;
   const passed = /pass|agree|adopt/i.test(result) && !/fail|reject/i.test(result);
   return (
     <span
@@ -99,7 +101,9 @@ function ResultChip({ result, yeas, nays }: { result: string; yeas: number; nays
         passed ? 'bg-black text-white' : 'border-2 border-gray-400 text-gray-600'
       }`}
     >
-      {result} {yeas}–{nays}
+      {candidates
+        ? `${result === NO_SPEAKER_ELECTED ? `${result}: ` : ''}${candidateTotalsText(candidates)}`
+        : `${result} ${yeas}–${nays}`}
     </span>
   );
 }
@@ -122,7 +126,7 @@ function VoteCard({
         <span className="text-xs font-bold uppercase tracking-[0.08em] text-gray-500">
           {vote.chamber} · {vote.date.slice(0, 10)}
         </span>
-        <ResultChip result={vote.result} yeas={vote.yeas} nays={vote.nays} />
+        <ResultChip vote={vote} />
       </div>
       <VoteMarginBar yeas={vote.yeas} nays={vote.nays} />
       {vote.meaning ? (
@@ -198,7 +202,7 @@ function ProceduralRow({ vote, stateName }: { vote: DigestVote; stateName: strin
   const split = delegationSplit(vote);
   return (
     <div className="flex flex-wrap items-baseline gap-x-grid-2 gap-y-1 border-b border-gray-100 py-grid-1 last:border-b-0">
-      <ResultChip result={vote.result} yeas={vote.yeas} nays={vote.nays} />
+      <ResultChip vote={vote} />
       <span className="flex-1 text-sm text-gray-700">
         <VoteLink voteId={vote.voteId} label={vote.question} />
       </span>

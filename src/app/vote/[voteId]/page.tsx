@@ -105,11 +105,14 @@ export default async function VoteDetailPage({ params, searchParams }: VoteDetai
   const { voteId } = await params;
   const { from: fromBioguideId, name: fromRepName, v } = await searchParams;
 
-  if ((await getVoteLookup(voteId)).status === 'not_found') notFound();
+  const lookup = await getVoteLookup(voteId);
+  if (lookup.status === 'not_found') notFound();
 
   const isPreviewEnv =
     process.env.NEXT_PUBLIC_CIVIQ_V === 'new' && process.env.NODE_ENV !== 'production';
-  const useRedesign = v === 'new' || isPreviewEnv;
+  // The redesign is built around yea and nay; a vote by name uses the default page.
+  const byName = lookup.status === 'found' && Boolean(lookup.vote.candidates);
+  const useRedesign = (v === 'new' || isPreviewEnv) && !byName;
 
   if (useRedesign) {
     const data = await loadRollCallDetailData({

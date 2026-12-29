@@ -12,6 +12,7 @@
  * - Both: Return identical Vote objects with consistent field structure
  */
 
+import { isVoteByName } from '@/lib/votes/vote-by-name';
 import {
   getCurrentCongressNumber,
   getCurrentSessionNumber,
@@ -219,7 +220,10 @@ async function getHouseVotes(
         voteId: vote.voteId,
         bill: {
           number: String(vote.bill?.number || 'N/A'),
-          title: vote.bill?.title || vote.amendedBillTitle || 'Vote without associated bill',
+          title:
+            vote.bill?.title ||
+            vote.amendedBillTitle ||
+            (isVoteByName(question) ? question : 'Vote without associated bill'),
           congress: billCongress,
           type: vote.bill?.type || 'House Resolution',
           url: vote.bill?.url,
@@ -228,6 +232,7 @@ async function getHouseVotes(
         result,
         date: vote.date,
         position: vote.position as Vote['position'],
+        ...(vote.votedFor ? { votedFor: vote.votedFor } : {}),
         chamber: 'House' as const,
         rollNumber,
         description: question,

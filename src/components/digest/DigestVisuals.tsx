@@ -11,6 +11,7 @@
  * the organizing axis.
  */
 
+import { countCandidates } from '@/lib/votes/vote-by-name';
 import Link from 'next/link';
 import { getPartyTextClass } from '@/lib/party-colors';
 import type { DigestMemberPosition } from '@/lib/digest/types';
@@ -66,9 +67,13 @@ export function DelegationBreakdown({ members }: { members: DigestMemberPosition
   const groups = [
     { label: 'Yea', list: members.filter(m => m.position === 'Yea') },
     { label: 'Nay', list: members.filter(m => m.position === 'Nay') },
+    ...countCandidates(members).map(({ name }) => ({
+      label: name,
+      list: members.filter(m => m.votedFor === name),
+    })),
     {
       label: 'Not voting',
-      list: members.filter(m => m.position !== 'Yea' && m.position !== 'Nay'),
+      list: members.filter(m => m.position !== 'Yea' && m.position !== 'Nay' && !m.votedFor),
     },
   ].filter(g => g.list.length > 0);
 

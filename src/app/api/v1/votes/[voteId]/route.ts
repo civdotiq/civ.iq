@@ -22,6 +22,7 @@ import { v1Success, v1Error } from '@/lib/api/v1-response';
 import { lookupVote, sessionsToTry, type UnifiedVoteDetail } from '@/lib/services/vote.service';
 import { isServedCongress } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
+import { namedVoteResult } from '@/lib/votes/vote-by-name';
 import type { HouseXmlVoteData } from '@/types/xml-vote-data';
 
 export const dynamic = 'force-dynamic';
@@ -170,6 +171,13 @@ function parseHouseVote(
   const voteData = rollcall['vote-data'] ?? {};
 
   const totals = metadata['vote-totals']?.['totals-by-vote'] ?? {};
+  const byCandidate = [metadata['vote-totals']?.['totals-by-candidate'] ?? []]
+    .flat()
+    .map(t => ({ name: String(t.candidate ?? ''), votes: Number(t['candidate-total'] ?? 0) }));
+  const saidWord = (word: string) => byCandidate.find(c => c.name === word)?.votes;
+  const candidates = byCandidate.filter(
+    c => c.votes > 0 && c.name && c.name !== 'Present' && c.name !== 'Not Voting'
+  );
   const positions: VotePosition[] = [];
 
   const voters = Array.isArray(voteData['recorded-vote'])
@@ -196,15 +204,17 @@ function parseHouseVote(
     rollNumber: parseInt(rollNumber),
     question: metadata['vote-question'] ?? null,
     description: metadata['vote-desc'] ?? null,
-    result: metadata['vote-result'] ?? null,
+    result: metadata['vote-result'] ? namedVoteResult(metadata['vote-result'], candidates) : null,
     date: metadata['action-date'] ?? null,
     time: metadata['action-time']?.['#text'] ?? null,
     totals: {
       yea: parseInt(totals['yea-total'] ?? '0'),
       nay: parseInt(totals['nay-total'] ?? '0'),
-      present: parseInt(totals['present-total'] ?? '0'),
-      notVoting: parseInt(totals['not-voting-total'] ?? '0'),
+      present: saidWord('Present') ?? parseInt(totals['present-total'] ?? '0'),
+      notVoting: saidWord('Not Voting') ?? parseInt(totals['not-voting-total'] ?? '0'),
     },
+    // Only when members vote by name (electing the Speaker); yea and nay are then 0.
+    ...(candidates.length > 0 ? { candidates } : {}),
     positions,
     url: `https://civdotiq.org/vote/${voteId}`,
   };

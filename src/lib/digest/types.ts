@@ -12,6 +12,8 @@
  * no narrative, no scoring (infrastructure, not investigation).
  */
 
+import type { CandidateTotal } from '@/lib/votes/vote-by-name';
+
 export interface DigestMemberPosition {
   bioguideId: string;
   name: string;
@@ -19,6 +21,8 @@ export interface DigestMemberPosition {
   /** House district number, absent for senators */
   district?: string;
   position: string;
+  /** The candidate named, when the position is "By name" (electing the Speaker). */
+  votedFor?: string;
 }
 
 export interface DigestVote {
@@ -29,6 +33,8 @@ export interface DigestVote {
   result: string;
   yeas: number;
   nays: number;
+  /** Set when members voted by name; `yeas` and `nays` are then 0. */
+  candidates?: CandidateTotal[];
   bill?: {
     billId: string;
     title?: string;

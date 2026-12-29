@@ -14,6 +14,7 @@
  * the caching behavior of the API routes they replace.
  */
 
+import type { VotePosition } from '@/lib/votes/vote-by-name';
 import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { cachedFetch } from '@/lib/cache';
 import { fecApiService } from '@/lib/fec/fec-api-service';
@@ -137,7 +138,8 @@ export interface VotingRecordTemplateData {
       question: string;
       result: string;
       date: string;
-      position: 'Yea' | 'Nay' | 'Present' | 'Not Voting';
+      position: VotePosition;
+      votedFor?: string;
       amendment?: { number: string; purpose?: string };
       nomination?: { number: string; description: string };
     }>;
@@ -359,7 +361,8 @@ export async function fetchVotingRecordData(
           question: v.question,
           result: v.result,
           date: v.date,
-          position: v.position as 'Yea' | 'Nay' | 'Present' | 'Not Voting',
+          position: v.position as VotePosition,
+          ...(v.votedFor ? { votedFor: v.votedFor } : {}),
           ...(v.amendment ? { amendment: v.amendment } : {}),
           ...(v.nomination ? { nomination: v.nomination } : {}),
         })),

@@ -84,9 +84,8 @@ export async function GET(
       `civic-alignment-v2-${bioguideId}`,
       async () => {
         // 1. Get representative info
-        const { getEnhancedRepresentative } = await import(
-          '@/features/representatives/services/congress.service'
-        );
+        const { getEnhancedRepresentative } =
+          await import('@/features/representatives/services/congress.service');
         const representative = await getEnhancedRepresentative(bioguideId);
 
         if (!representative) {
@@ -105,13 +104,16 @@ export async function GET(
         ]);
 
         // 3. Transform votes into analyzer input format
-        const votes: CivicAlignmentInput['votes'] = votesRaw.map(v => ({
-          billNumber: v.bill?.number || '',
-          title: v.bill?.title || v.description || '',
-          vote: normalizePosition(v.position),
-          date: v.date || '',
-          subjects: v.category ? [v.category] : [],
-        }));
+        const votes: CivicAlignmentInput['votes'] = votesRaw
+          // Naming a Speaker is not a yes, a no or a missed vote.
+          .filter(v => v.position !== 'By name')
+          .map(v => ({
+            billNumber: v.bill?.number || '',
+            title: v.bill?.title || v.description || '',
+            vote: normalizePosition(v.position),
+            date: v.date || '',
+            subjects: v.category ? [v.category] : [],
+          }));
 
         // 4. Build analyzer input
         const input: CivicAlignmentInput = {
@@ -133,9 +135,8 @@ export async function GET(
         };
 
         // 5. Run analysis
-        const { CivicAlignmentAnalyzer } = await import(
-          '@/features/legislation/services/ai/civic-alignment-analyzer'
-        );
+        const { CivicAlignmentAnalyzer } =
+          await import('@/features/legislation/services/ai/civic-alignment-analyzer');
         const alignment = await CivicAlignmentAnalyzer.analyzeAlignment(input);
 
         // 6. Determine data sources and quality

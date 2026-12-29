@@ -49,7 +49,8 @@ export const READ_BATCH = 25;
  * Compact persisted form of one roll call — just what analysis needs.
  * (~30 bytes/member instead of the full StandardizedVote's ~80.)
  */
-export type PositionCode = 'Y' | 'N' | 'P' | 'X';
+/** C = voted for a candidate by name (electing the Speaker). */
+export type PositionCode = 'Y' | 'N' | 'P' | 'X' | 'C';
 
 export interface CompactRollCall {
   rollCallNumber: number;
@@ -62,21 +63,21 @@ export interface CompactRollCall {
   meta?: Pick<StandardizedVote, 'amendment' | 'nomination' | 'majorityRequirement'>;
 }
 
-const POSITION_TO_CODE: Record<string, 'Y' | 'N' | 'P' | 'X'> = {
+const POSITION_TO_CODE: Record<string, PositionCode> = {
   Yea: 'Y',
   Nay: 'N',
   Present: 'P',
   'Not Voting': 'X',
+  'By name': 'C',
 };
-const CODE_TO_POSITION: Record<
-  'Y' | 'N' | 'P' | 'X',
-  StandardizedVote['memberVotes'][number]['position']
-> = {
-  Y: 'Yea',
-  N: 'Nay',
-  P: 'Present',
-  X: 'Not Voting',
-};
+const CODE_TO_POSITION: Record<PositionCode, StandardizedVote['memberVotes'][number]['position']> =
+  {
+    Y: 'Yea',
+    N: 'Nay',
+    P: 'Present',
+    X: 'Not Voting',
+    C: 'By name',
+  };
 
 export function compactRoll(roll: StandardizedVote): CompactRollCall {
   const meta: NonNullable<CompactRollCall['meta']> = {
@@ -112,7 +113,7 @@ export function expandRoll(
     if (v.v === 'Y') totals.yea++;
     else if (v.v === 'N') totals.nay++;
     else if (v.v === 'P') totals.present++;
-    else totals.notVoting++;
+    else if (v.v === 'X') totals.notVoting++;
   }
   return {
     voteId: `${chamber.toLowerCase()}-${congress}-${c.session}-${c.rollCallNumber}`,

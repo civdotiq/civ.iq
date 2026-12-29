@@ -28,6 +28,16 @@ import {
   type SenateVoteMenu,
 } from '@/features/representatives/services/roll-call-corpus';
 
+import {
+  countCandidates,
+  isVoteByName,
+  namedVoteResult,
+  officialCandidates,
+  readHouseVoteCast,
+  type CandidateTotal,
+  type VotePosition,
+} from '@/lib/votes/vote-by-name';
+
 // Types for vote data
 export interface UnifiedVoteDetail {
   voteId: string;
@@ -49,6 +59,8 @@ export interface UnifiedVoteDetail {
   absent: number;
   totalVotes: number;
   requiredMajority?: string;
+  /** Set when members voted by saying a name (electing the Speaker). `yeas` and `nays` are 0. */
+  candidates?: CandidateTotal[];
   members: MemberVote[];
   bill?: {
     number: string;
@@ -84,7 +96,9 @@ export interface MemberVote {
   fullName: string;
   state: string;
   party: 'D' | 'R' | 'I';
-  position: 'Yea' | 'Nay' | 'Present' | 'Not Voting';
+  position: VotePosition;
+  /** The candidate named, when the position is "By name". */
+  votedFor?: string;
   district?: string;
 }
 
@@ -220,7 +234,7 @@ async function fetchBillData(congress: string, billType: string, billNumber: str
 }
 
 // Parse House vote XML
-async function parseHouseVoteXML(sourceDataURL: string): Promise<MemberVote[]> {
+async function parseHouseVoteXML(sourceDataURL: string, byName: boolean): Promise<MemberVote[]> {
   try {
     const response = await fetch(sourceDataURL);
     if (!response.ok) return [];
@@ -254,7 +268,7 @@ async function parseHouseVoteXML(sourceDataURL: string): Promise<MemberVote[]> {
         fullName,
         state,
         party,
-        position: normalizeVotePosition(votePosition),
+        ...readHouseVoteCast(votePosition, byName),
       });
     }
     return members;
@@ -315,6 +329,7 @@ async function parseHouseVote(
       }
     }
 
+    const byName = isVoteByName(vote.voteQuestion);
     const hasBillInfo = vote.legislationType && vote.legislationNumber;
     const [billData, members] = await Promise.all([
       hasBillInfo
@@ -322,7 +337,7 @@ async function parseHouseVote(
         : { title: null, summary: null },
       (async () => {
         if (!vote.sourceDataURL) return [];
-        const m = await parseHouseVoteXML(vote.sourceDataURL);
+        const m = await parseHouseVoteXML(vote.sourceDataURL, byName);
         const legislatorInfoMap = await getLegislatorInfoMap();
         return m.map(member => {
           const info = member.bioguideId ? legislatorInfoMap.get(member.bioguideId) : null;
@@ -341,6 +356,17 @@ async function parseHouseVote(
       })(),
     ]);
 
+    // Congress.gov totals such a vote per candidate, not per party. Members who
+    // said "present" or didn't vote are counted from the member list.
+    let candidates: CandidateTotal[] | undefined;
+    if (byName) {
+      const official = officialCandidates(vote.votePartyTotal);
+      candidates = official.length > 0 ? official : countCandidates(members);
+      present = members.filter(m => m.position === 'Present').length;
+      absent = members.filter(m => m.position === 'Not Voting').length;
+    }
+    const namedVotes = (candidates ?? []).reduce((sum, c) => sum + c.votes, 0);
+
     return {
       voteId,
       congress,
@@ -350,13 +376,14 @@ async function parseHouseVote(
       title: String(vote.voteQuestion || 'House Vote'),
       question: String(vote.voteQuestion || ''),
       description: String(vote.voteQuestion || ''),
-      result: String(vote.result || 'Unknown'),
+      result: namedVoteResult(String(vote.result || 'Unknown'), candidates),
       chamber: 'House',
       yeas,
       nays,
       present,
       absent,
-      totalVotes: yeas + nays + present + absent,
+      totalVotes: yeas + nays + present + absent + namedVotes,
+      ...(candidates?.length ? { candidates } : {}),
       members,
       bill: hasBillInfo
         ? {

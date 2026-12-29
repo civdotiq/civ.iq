@@ -27,7 +27,9 @@ import { VoteFooter } from '@/components/seo/VoteFooter';
 import { DataProvenance } from '@/shared/components/ui/DataProvenance';
 import { votePageSources } from '@/lib/provenance/page-sources';
 import { ShareButton } from '@/components/shared/social/ShareButton';
-import type { UnifiedVoteDetail } from '@/lib/services/vote.service';
+import type { MemberVote, UnifiedVoteDetail } from '@/lib/services/vote.service';
+import { candidateTotalsText, type CandidateTotal } from '@/lib/votes/vote-by-name';
+import { getPartyTextClass } from '@/lib/party-colors';
 import {
   isBioguideId,
   nominationUrlForVote,
@@ -55,6 +57,84 @@ interface LegacyVoteDetailPageProps {
   fromRepName?: string;
   /** Senate votes: "Vote held · Checked" (one past vote is never incomplete, so no notice). */
   senateVoteFreshness?: VoteFreshness | null;
+}
+
+const PARTY_LABELS = { D: 'Democrats', R: 'Republicans', I: 'Independents' } as const;
+
+/** Totals per candidate and party, for a vote cast by name (electing the Speaker). */
+function CandidateResults({
+  candidates,
+  voteDetail,
+}: {
+  candidates: CandidateTotal[];
+  voteDetail: UnifiedVoteDetail;
+}) {
+  const { members, present, absent, totalVotes } = voteDetail;
+  const rows: Array<{ label: string; votes: number; says: (m: MemberVote) => boolean }> = [
+    ...candidates.map(c => ({
+      label: c.name,
+      votes: c.votes,
+      says: (m: MemberVote) => m.votedFor === c.name,
+    })),
+    { label: 'Present', votes: present, says: m => m.position === 'Present' },
+    { label: 'Not voting', votes: absent, says: m => m.position === 'Not Voting' },
+  ];
+  const parties = (['D', 'R', 'I'] as const).filter(p => members.some(m => m.party === p));
+
+  return (
+    <div className="aicher-card mb-6 p-4 sm:p-6">
+      <h2 className="aicher-heading text-xl text-gray-900 mb-4">Votes by candidate</h2>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm tabular-nums">
+          <thead>
+            <tr className="border-b-2 border-gray-900 text-gray-600">
+              <th scope="col" className="py-2 pr-3 last:pr-0 font-medium">
+                Candidate
+              </th>
+              <th scope="col" className="py-2 pr-3 last:pr-0 text-right font-medium">
+                Votes
+              </th>
+              <th
+                scope="col"
+                className="hidden sm:table-cell py-2 pr-3 last:pr-0 text-right font-medium"
+              >
+                Share
+              </th>
+              {parties.map(p => (
+                <th
+                  key={p}
+                  scope="col"
+                  className={`py-2 pr-3 last:pr-0 text-right font-medium ${getPartyTextClass(p)}`}
+                >
+                  {PARTY_LABELS[p]}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(row => (
+              <tr key={row.label} className="border-b border-gray-200">
+                <th scope="row" className="py-2 pr-3 last:pr-0 font-semibold text-gray-900">
+                  {row.label}
+                </th>
+                <td className="py-2 pr-3 last:pr-0 text-right text-lg font-bold text-gray-900">
+                  {row.votes}
+                </td>
+                <td className="hidden sm:table-cell py-2 pr-3 last:pr-0 text-right text-gray-600">
+                  {totalVotes > 0 ? `${((row.votes / totalVotes) * 100).toFixed(1)}%` : '—'}
+                </td>
+                {parties.map(p => (
+                  <td key={p} className="py-2 pr-3 last:pr-0 text-right text-gray-700">
+                    {members.filter(m => m.party === p && row.says(m)).length}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
 export function LegacyVoteDetailPage({
@@ -109,7 +189,14 @@ export function LegacyVoteDetailPage({
     ? nominationUrlForVote(voteDetail.congress, voteDetail.bill.type, voteDetail.bill.number)
     : null;
 
-  const votesByPosition = {
+  const { candidates } = voteDetail;
+  const votesByPosition: Record<string, UnifiedVoteDetail['members']> = {
+    ...Object.fromEntries(
+      (candidates ?? []).map(c => [
+        `For ${c.name}`,
+        voteDetail.members.filter(member => member.votedFor === c.name),
+      ])
+    ),
     Yea: voteDetail.members.filter(member => member.position === 'Yea'),
     Nay: voteDetail.members.filter(member => member.position === 'Nay'),
     Present: voteDetail.members.filter(member => member.position === 'Present'),
@@ -147,7 +234,7 @@ export function LegacyVoteDetailPage({
     <div className="min-h-screen aicher-background density-detailed py-8">
       <LegislativeEventSchema
         name={`${voteDetail.chamber} Roll Call #${voteDetail.rollNumber}: ${voteDetail.title}`}
-        description={`${voteDetail.question} — Result: ${voteDetail.result}. Yeas: ${voteDetail.yeas}, Nays: ${voteDetail.nays}.`}
+        description={`${voteDetail.question} — Result: ${voteDetail.result}. ${candidates ? candidateTotalsText(candidates) : `Yeas: ${voteDetail.yeas}, Nays: ${voteDetail.nays}`}.`}
         startDate={voteDetail.date}
         url={`https://civdotiq.org/vote/${voteId}`}
         organizer={
@@ -213,7 +300,8 @@ export function LegacyVoteDetailPage({
               <div
                 className={`text-2xl font-bold ${
                   voteDetail.result.toLowerCase().includes('passed') ||
-                  voteDetail.result.toLowerCase().includes('agreed')
+                  voteDetail.result.toLowerCase().includes('agreed') ||
+                  candidates?.some(c => c.name === voteDetail.result)
                     ? 'text-civiq-blue'
                     : 'text-amber-600'
                 }`}
@@ -391,75 +479,87 @@ export function LegacyVoteDetailPage({
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <div className="aicher-card p-4 sm:p-6 text-center">
-            <div className="text-3xl font-bold text-civiq-green">{voteDetail.yeas}</div>
-            <div className="text-sm text-gray-500">Yea</div>
-            <div className="text-xs text-gray-400 mt-1">
-              {((voteDetail.yeas / voteDetail.totalVotes) * 100).toFixed(1)}%
+        {candidates ? (
+          <CandidateResults candidates={candidates} voteDetail={voteDetail} />
+        ) : (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+              <div className="aicher-card p-4 sm:p-6 text-center">
+                <div className="text-3xl font-bold text-civiq-green">{voteDetail.yeas}</div>
+                <div className="text-sm text-gray-500">Yea</div>
+                <div className="text-xs text-gray-400 mt-1">
+                  {((voteDetail.yeas / voteDetail.totalVotes) * 100).toFixed(1)}%
+                </div>
+              </div>
+              <div className="aicher-card p-4 sm:p-6 text-center">
+                <div className="text-3xl font-bold text-civiq-red">{voteDetail.nays}</div>
+                <div className="text-sm text-gray-500">Nay</div>
+                <div className="text-xs text-gray-400 mt-1">
+                  {((voteDetail.nays / voteDetail.totalVotes) * 100).toFixed(1)}%
+                </div>
+              </div>
+              <div className="aicher-card p-4 sm:p-6 text-center">
+                <div className="text-3xl font-bold text-gray-600">{voteDetail.present}</div>
+                <div className="text-sm text-gray-500">Present</div>
+                <div className="text-xs text-gray-400 mt-1">
+                  {((voteDetail.present / voteDetail.totalVotes) * 100).toFixed(1)}%
+                </div>
+              </div>
+              <div className="aicher-card p-4 sm:p-6 text-center">
+                <div className="text-3xl font-bold text-gray-600">{voteDetail.absent}</div>
+                <div className="text-sm text-gray-500">Not Voting</div>
+                <div className="text-xs text-gray-400 mt-1">
+                  {((voteDetail.absent / voteDetail.totalVotes) * 100).toFixed(1)}%
+                </div>
+              </div>
             </div>
-          </div>
-          <div className="aicher-card p-4 sm:p-6 text-center">
-            <div className="text-3xl font-bold text-civiq-red">{voteDetail.nays}</div>
-            <div className="text-sm text-gray-500">Nay</div>
-            <div className="text-xs text-gray-400 mt-1">
-              {((voteDetail.nays / voteDetail.totalVotes) * 100).toFixed(1)}%
-            </div>
-          </div>
-          <div className="aicher-card p-4 sm:p-6 text-center">
-            <div className="text-3xl font-bold text-gray-600">{voteDetail.present}</div>
-            <div className="text-sm text-gray-500">Present</div>
-            <div className="text-xs text-gray-400 mt-1">
-              {((voteDetail.present / voteDetail.totalVotes) * 100).toFixed(1)}%
-            </div>
-          </div>
-          <div className="aicher-card p-4 sm:p-6 text-center">
-            <div className="text-3xl font-bold text-gray-600">{voteDetail.absent}</div>
-            <div className="text-sm text-gray-500">Not Voting</div>
-            <div className="text-xs text-gray-400 mt-1">
-              {((voteDetail.absent / voteDetail.totalVotes) * 100).toFixed(1)}%
-            </div>
-          </div>
-        </div>
 
-        <div className="aicher-card mb-6 p-4 sm:p-6">
-          <h2 className="aicher-heading text-xl text-gray-900 mb-4">Vote by Party</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center">
-              <h3 className="font-semibold text-civiq-blue mb-2">
-                Democrats ({votesByParty.D.length})
-              </h3>
-              <div className="space-y-1 text-sm">
-                <div>Yea: {partyBreakdown.D.yea}</div>
-                <div>Nay: {partyBreakdown.D.nay}</div>
-                {partyBreakdown.D.present > 0 && <div>Present: {partyBreakdown.D.present}</div>}
-                {partyBreakdown.D.absent > 0 && <div>Not Voting: {partyBreakdown.D.absent}</div>}
+            <div className="aicher-card mb-6 p-4 sm:p-6">
+              <h2 className="aicher-heading text-xl text-gray-900 mb-4">Vote by Party</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="text-center">
+                  <h3 className="font-semibold text-civiq-blue mb-2">
+                    Democrats ({votesByParty.D.length})
+                  </h3>
+                  <div className="space-y-1 text-sm">
+                    <div>Yea: {partyBreakdown.D.yea}</div>
+                    <div>Nay: {partyBreakdown.D.nay}</div>
+                    {partyBreakdown.D.present > 0 && <div>Present: {partyBreakdown.D.present}</div>}
+                    {partyBreakdown.D.absent > 0 && (
+                      <div>Not Voting: {partyBreakdown.D.absent}</div>
+                    )}
+                  </div>
+                </div>
+                <div className="text-center">
+                  <h3 className="font-semibold text-civiq-red mb-2">
+                    Republicans ({votesByParty.R.length})
+                  </h3>
+                  <div className="space-y-1 text-sm">
+                    <div>Yea: {partyBreakdown.R.yea}</div>
+                    <div>Nay: {partyBreakdown.R.nay}</div>
+                    {partyBreakdown.R.present > 0 && <div>Present: {partyBreakdown.R.present}</div>}
+                    {partyBreakdown.R.absent > 0 && (
+                      <div>Not Voting: {partyBreakdown.R.absent}</div>
+                    )}
+                  </div>
+                </div>
+                <div className="text-center">
+                  <h3 className="font-semibold text-civiq-green mb-2">
+                    Independents ({votesByParty.I.length})
+                  </h3>
+                  <div className="space-y-1 text-sm">
+                    <div>Yea: {partyBreakdown.I.yea}</div>
+                    <div>Nay: {partyBreakdown.I.nay}</div>
+                    {partyBreakdown.I.present > 0 && <div>Present: {partyBreakdown.I.present}</div>}
+                    {partyBreakdown.I.absent > 0 && (
+                      <div>Not Voting: {partyBreakdown.I.absent}</div>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="text-center">
-              <h3 className="font-semibold text-civiq-red mb-2">
-                Republicans ({votesByParty.R.length})
-              </h3>
-              <div className="space-y-1 text-sm">
-                <div>Yea: {partyBreakdown.R.yea}</div>
-                <div>Nay: {partyBreakdown.R.nay}</div>
-                {partyBreakdown.R.present > 0 && <div>Present: {partyBreakdown.R.present}</div>}
-                {partyBreakdown.R.absent > 0 && <div>Not Voting: {partyBreakdown.R.absent}</div>}
-              </div>
-            </div>
-            <div className="text-center">
-              <h3 className="font-semibold text-civiq-green mb-2">
-                Independents ({votesByParty.I.length})
-              </h3>
-              <div className="space-y-1 text-sm">
-                <div>Yea: {partyBreakdown.I.yea}</div>
-                <div>Nay: {partyBreakdown.I.nay}</div>
-                {partyBreakdown.I.present > 0 && <div>Present: {partyBreakdown.I.present}</div>}
-                {partyBreakdown.I.absent > 0 && <div>Not Voting: {partyBreakdown.I.absent}</div>}
-              </div>
-            </div>
-          </div>
-        </div>
+          </>
+        )}
 
         {voteDetail.members.length === 0 && (
           <div className="bg-amber-50 border-l-4 border-amber-400 p-4 mb-6">
@@ -516,14 +616,14 @@ export function LegacyVoteDetailPage({
           {Object.entries(votesByPosition).map(([position, senators]) => {
             if (senators.length === 0) return null;
 
-            const positionColors = {
+            const positionColors: Record<string, string> = {
               Yea: 'bg-civiq-green/10 border-civiq-green',
               Nay: 'bg-civiq-red/10 border-civiq-red',
               Present: 'bg-gray-100 border-gray-300',
               'Not Voting': 'bg-white border-gray-200',
             };
 
-            const iconColors = {
+            const iconColors: Record<string, string> = {
               Yea: 'text-civiq-green',
               Nay: 'text-civiq-red',
               Present: 'text-gray-600',
@@ -533,7 +633,7 @@ export function LegacyVoteDetailPage({
             return (
               <div
                 key={position}
-                className={`aicher-card p-6 ${positionColors[position as keyof typeof positionColors]}`}
+                className={`aicher-card p-6 ${positionColors[position] ?? 'bg-white border-gray-300'}`}
               >
                 <h3 className="aicher-heading text-lg text-gray-900 mb-4 flex items-center gap-2">
                   {position === 'Yea' && (
@@ -646,7 +746,8 @@ export function LegacyVoteDetailPage({
 
             for (const member of voteDetail.members) {
               if (crossovers.length >= 5) break;
-              if (member.position === 'Present' || member.position === 'Not Voting') continue;
+              // Only yes and no have a party majority here; a vote by name does not.
+              if (member.position !== 'Yea' && member.position !== 'Nay') continue;
 
               const bioguideId = findBioguideId({
                 firstName: member.firstName,

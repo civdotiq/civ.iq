@@ -271,6 +271,52 @@ describe('lookupVote', () => {
     ]);
   });
 
+  it('reads a Speaker election as candidate totals and names, not missed votes', async () => {
+    const cast = (id: string, vote: string) =>
+      `<recorded-vote><legislator name-id="${id}" party="R" state="LA">X</legislator><vote>${vote}</vote></recorded-vote>`;
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          houseRollCallVote: {
+            result: 'Johnson (LA)',
+            voteQuestion: 'Election of the Speaker',
+            sourceDataURL: 'https://clerk.house.gov/evs/2025/roll002.xml',
+            votePartyTotal: [
+              { candidate: 'Jeffries', total: 1 },
+              { candidate: 'Johnson (LA)', total: 2 },
+            ],
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () =>
+          cast('A000001', 'Johnson (LA)') +
+          cast('A000002', 'Johnson (LA)') +
+          cast('A000003', 'Jeffries') +
+          cast('A000004', 'Present') +
+          cast('A000005', 'Not Voting'),
+      });
+
+    const lookup = await lookupVote('house-119-1-2');
+    const vote = lookup.status === 'found' ? lookup.vote : null;
+    expect(vote).toMatchObject({ yeas: 0, nays: 0, present: 1, absent: 1, totalVotes: 5 });
+    expect(vote?.candidates).toEqual([
+      { name: 'Johnson (LA)', votes: 2 },
+      { name: 'Jeffries', votes: 1 },
+    ]);
+    expect(vote?.members.map(m => m.votedFor ?? m.position)).toEqual([
+      'Johnson (LA)',
+      'Johnson (LA)',
+      'Jeffries',
+      'Present',
+      'Not Voting',
+    ]);
+  });
+
   it('is unavailable when the House request times out', async () => {
     fetchMock.mockRejectedValue(new DOMException('timed out', 'TimeoutError'));
     expect(await lookupVote('house-119-1-100')).toEqual({ status: 'unavailable' });

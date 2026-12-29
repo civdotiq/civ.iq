@@ -232,7 +232,7 @@ const LEAD_IN_TALLY_REVERSED = /(?:resulted|announced)-*\s*(\d+)\s+yeas,?\s+(\d+
 const CHAIR_TALLY = /the yeas are (\d+),? (?:and )?the nays are (\d+)/i;
 
 function emptyNames(): Record<PositionCode, string[]> {
-  return { Y: [], N: [], P: [], X: [] };
+  return { Y: [], N: [], P: [], X: [], C: [] };
 }
 
 /** Roll calls printed in Record text (one or more sections joined in order). */

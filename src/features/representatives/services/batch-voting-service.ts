@@ -10,6 +10,13 @@
 
 import { logger } from '@/lib/logging/logger-edge';
 import {
+  countCandidates,
+  isVoteByName,
+  namedVoteResult,
+  readHouseVoteCast,
+  type VotePosition,
+} from '@/lib/votes/vote-by-name';
+import {
   getCurrentCongressNumber,
   getCurrentSessionNumber,
 } from '@/lib/data/congressional-constants';
@@ -19,7 +26,7 @@ import { getSenateCorpusRollCalls } from './roll-call-corpus';
 import {
   hasNoYeaOrNay,
   hasPlaceholderTitle,
-  positionOf,
+  voteCastBy,
   readHouseRolls,
   readRecentHouseList,
   saveHouseRolls,
@@ -428,7 +435,9 @@ export interface StandardizedVote {
     name: string;
     party: string;
     state: string;
-    position: 'Yea' | 'Nay' | 'Present' | 'Not Voting';
+    position: VotePosition;
+    /** The candidate named, when the position is "By name". */
+    votedFor?: string;
   }>;
   sourceUrl: string;
   processedAt: string;
@@ -443,6 +452,8 @@ export interface MemberVoteRecord extends Pick<
   date: string;
   question: string;
   position: string;
+  /** House only: the candidate named, when the position is "By name". */
+  votedFor?: string;
   result: string;
   bill?: StandardizedVote['bill'];
   rollCallNumber?: number;
@@ -1089,7 +1100,7 @@ export class BatchVotingService {
         const roll = toHouseRoll(vote, amendedBillTitle);
         // Keep only whole answers: whatever failed to load is retried next time.
         const whole = !hasPlaceholderTitle(roll.bill) && (!onAmendment || amendedBillTitle);
-        if (whole && !hasNoYeaOrNay(roll)) complete.push(roll);
+        if (whole && (roll.byName || !hasNoYeaOrNay(roll))) complete.push(roll);
         return roll;
       })
     );
@@ -1127,14 +1138,14 @@ export class BatchVotingService {
   private memberVotesFromRolls(bioguideId: string, rolls: HouseRoll[]): MemberVoteRecord[] {
     return rolls
       .flatMap(roll => {
-        const position = positionOf(roll, bioguideId);
-        if (!position) return [];
+        const cast = voteCastBy(roll, bioguideId);
+        if (!cast) return [];
         return [
           {
             voteId: roll.voteId,
             date: roll.date,
             question: roll.question,
-            position,
+            ...cast,
             result: roll.result,
             bill: roll.bill,
             rollCallNumber: roll.rollCallNumber,
@@ -1298,6 +1309,7 @@ export class BatchVotingService {
 
     const results = Array.isArray(envelope.results) ? envelope.results : [];
     const memberVotes: StandardizedVote['memberVotes'] = [];
+    const byName = isVoteByName(envelope.voteQuestion || voteInfo.question);
 
     for (const raw of results) {
       const bioguideId = String(raw.bioguideID ?? '').trim();
@@ -1312,7 +1324,7 @@ export class BatchVotingService {
         name,
         party: String(raw.voteParty ?? 'Unknown'),
         state: String(raw.voteState ?? 'Unknown'),
-        position: this.normalizePosition(String(raw.voteCast ?? '')),
+        ...readHouseVoteCast(String(raw.voteCast ?? ''), byName),
       });
     }
 
@@ -1345,7 +1357,7 @@ export class BatchVotingService {
       rollCallNumber: voteInfo.rollCallNumber,
       date: voteInfo.date,
       question: envelope.voteQuestion?.trim() || voteInfo.question || 'Unknown Question',
-      result: envelope.result || voteInfo.result,
+      result: namedVoteResult(envelope.result || voteInfo.result, countCandidates(memberVotes)),
       totals,
       memberVotes,
       sourceUrl: envelope.sourceDataURL || voteInfo.sourceDataURL,
@@ -1780,6 +1792,7 @@ export class BatchVotingService {
           date: vote.date,
           question: vote.question,
           position: memberVote.position,
+          ...(memberVote.votedFor ? { votedFor: memberVote.votedFor } : {}),
           result: vote.result,
           bill: vote.bill,
           rollCallNumber: vote.rollCallNumber,

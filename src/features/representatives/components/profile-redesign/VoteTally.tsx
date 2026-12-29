@@ -5,6 +5,7 @@
 
 'use client';
 
+import { candidateTotalsText } from '@/lib/votes/vote-by-name';
 import React from 'react';
 import useSWR from 'swr';
 import { getPartyTextClass } from '@/lib/party-colors';
@@ -38,6 +39,11 @@ export function useVoteTally(voteId: string | undefined) {
  * when the source states a threshold. Neutral grays: position is never color.
  */
 export function TallyBar({ tally }: { tally: VoteTallySummary }) {
+  if (tally.candidates) {
+    return (
+      <p className="text-xs tabular-nums text-gray-600">{candidateTotalsText(tally.candidates)}</p>
+    );
+  }
   const scale = Math.max(tally.seats, tally.yeas + tally.nays + tally.present + tally.notVoting, 1);
   // A simple-majority mark sits mid-bar on nearly every roll call and says
   // nothing; only supermajorities (cloture 3/5, suspension 2/3) earn the tick.

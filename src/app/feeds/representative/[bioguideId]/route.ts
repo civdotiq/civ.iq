@@ -14,6 +14,7 @@
  * @example GET /feeds/representative/K000367
  */
 
+import { votedPhrase } from '@/lib/votes/vote-by-name';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   generateAtomFeed,
@@ -43,6 +44,7 @@ interface Vote {
   result: string;
   date: string;
   position: string;
+  votedFor?: string;
   chamber: string;
   amendment?: { number: string; purpose?: string };
   nomination?: { number: string; description: string };
@@ -154,11 +156,11 @@ export async function GET(_request: NextRequest, { params }: RouteParams): Promi
   // Build entries from votes
   const voteEntries: AtomEntry[] = votes.map(vote => ({
     id: `${baseUrl}/vote/${vote.voteId}`,
-    title: `Voted ${vote.position} on ${voteMeasureLabel(vote)}`,
+    title: `Voted ${votedPhrase(vote, voteMeasureLabel(vote))}`,
     link: `${baseUrl}/representative/${bioguideId}?tab=votes`,
     updated: new Date(vote.date),
     published: new Date(vote.date),
-    summary: `${rep.name} voted ${vote.position} on ${vote.question}. Result: ${vote.result}`,
+    summary: `${rep.name} voted ${votedPhrase(vote, vote.question)}. Result: ${vote.result}`,
     categories: [
       { term: 'vote', label: 'Vote' },
       { term: vote.chamber.toLowerCase(), label: vote.chamber },

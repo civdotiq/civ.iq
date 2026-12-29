@@ -215,7 +215,7 @@ export function computeChamberBaselines(
       `Computed from ${rollCalls.length} ${chamber} roll calls of the ` +
       `${congress}th Congress` +
       `${fullCoverage ? ' (both sessions, to date)' : ' (recent sample, not the full Congress)'}. ` +
-      `"Cast" counts Yea, Nay, and Present; "missed" counts Not Voting. Each member's ` +
+      `"Cast" counts Yea, Nay, Present, and votes for Speaker; "missed" counts Not Voting. Each member's ` +
       `denominator is the roll calls held while they served. Party alignment follows the ` +
       `party-line analyzer: a member aligns when matching their party's majority among ` +
       `Yea/Nay votes with a quorum of at least 5; members with fewer than ` +
@@ -297,7 +297,9 @@ async function assembleHouseCorpus(
     cached.forEach((c, j) => {
       const item = batch[j];
       if (!item) return;
-      if (c) rolls.push(expandRoll(c, congress, 'House'));
+      // A roll where every member is "not voting" is a vote by name saved before
+      // names were read (the 2025 Speaker election): fetch it again.
+      if (c?.votes.some(v => v.v !== 'X')) rolls.push(expandRoll(c, congress, 'House'));
       else misses.push(item);
     });
   }

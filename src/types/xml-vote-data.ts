@@ -23,6 +23,11 @@ export interface HouseXmlRecordedVote {
   vote?: string;
 }
 
+interface HouseXmlCandidateTotal {
+  candidate?: string;
+  'candidate-total'?: string | number;
+}
+
 export interface HouseXmlVoteData {
   'rollcall-vote'?: {
     'vote-metadata'?: {
@@ -47,6 +52,8 @@ export interface HouseXmlVoteData {
           'present-total'?: string;
           'not-voting-total'?: string;
         };
+        /** Instead of totals-by-vote when members vote by name (electing the Speaker). */
+        'totals-by-candidate'?: HouseXmlCandidateTotal | HouseXmlCandidateTotal[];
       };
     };
     'vote-data'?: {

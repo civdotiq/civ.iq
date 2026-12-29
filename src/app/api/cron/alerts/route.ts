@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE files.
  */
 
+import type { VotePosition } from '@/lib/votes/vote-by-name';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getWatchedEntities,
@@ -197,7 +198,8 @@ function buildEmails(
         {
           representativeName: repName,
           bioguideId: change.entity.id,
-          vote: vote.position as 'Yea' | 'Nay' | 'Not Voting' | 'Present',
+          vote: vote.position as VotePosition,
+          votedFor: vote.votedFor,
           billTitle: vote.billTitle,
           billId: vote.billId,
           date: vote.date,

@@ -56,6 +56,37 @@ describe('detectVoteEvents', () => {
   });
 });
 
+describe('a House vote cast by name', () => {
+  test('posts the candidate totals, not 0 yea and 0 nay', async () => {
+    const savedKey = process.env.CONGRESS_API_KEY;
+    const savedFetch = global.fetch;
+    process.env.CONGRESS_API_KEY = 'test';
+    const vote = {
+      startDate: new Date().toISOString(),
+      result: 'Johnson (LA)',
+      voteQuestion: 'Election of the Speaker',
+      votePartyTotal: [
+        { candidate: 'Jeffries', total: 215 },
+        { candidate: 'Johnson (LA)', total: 218 },
+      ],
+    };
+    global.fetch = (async (url: string) => ({
+      ok: true,
+      json: async () =>
+        url.includes('limit=1') ? { pagination: { count: 1 } } : { houseRollCallVote: vote },
+    })) as unknown as typeof fetch;
+    try {
+      const [event] = await detectVoteEvents();
+      expect(event?.summary).toContain('Result: Johnson (LA) (Johnson (LA) 218, Jeffries 215).');
+      expect(event?.summary).not.toContain('yea');
+    } finally {
+      global.fetch = savedFetch;
+      if (savedKey) process.env.CONGRESS_API_KEY = savedKey;
+      else delete process.env.CONGRESS_API_KEY;
+    }
+  });
+});
+
 describe('detectSenateVoteEvents', () => {
   const recentDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
   const session = new Date(recentDate).getUTCFullYear() % 2 === 0 ? '2' : '1';

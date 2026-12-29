@@ -29,6 +29,7 @@ export const POSITION_WORD: Record<PositionCode, string> = {
   N: 'Nay',
   P: 'Present',
   X: 'Not Voting',
+  C: 'By name', // House only
 };
 
 const CODES: PositionCode[] = ['Y', 'N', 'P', 'X'];
