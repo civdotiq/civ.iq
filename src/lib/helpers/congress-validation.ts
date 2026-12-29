@@ -71,6 +71,18 @@ export function isCurrentCongressTerm(term: CongressLegislatorTerm): boolean {
 }
 
 /**
+ * The term a member is serving now: their latest one that starts before the
+ * next Congress. Not the first of this Congress: someone who moves from the
+ * House to the Senate partway through has a term in each, and holds the later.
+ */
+export function latestCurrentTerm<T extends CongressLegislatorTerm>(
+  terms: readonly T[]
+): T | undefined {
+  const { end } = getCongressDateRange(getCurrentCongressNumber());
+  return terms.filter(term => new Date(term.start) < end).at(-1) ?? terms.at(-1);
+}
+
+/**
  * Get debugging information about why a member was filtered
  */
 export function getMemberFilterDebugInfo(

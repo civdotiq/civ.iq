@@ -2038,7 +2038,8 @@ export function getCachedDistrictDetails(districtId: string): Promise<DistrictDe
     // v4: ACS 2024 5-year (119th Congress boundaries).
     // v5: member names as they go by ("Eleanor Holmes Norton").
     // v7: names checked against members' official sites (src/data/member-names.ts).
-    `district-details-v7-${districtId}`,
+    // v8: the member's latest term (a House member who moved to the Senate has left the seat).
+    `district-details-v8-${districtId}`,
     () => getDistrictDetails(districtId),
     // Seconds. Was 15552000000 (a ms value) → clamped to 90 days; the payload
     // also carries the representative, so keep it to a week.

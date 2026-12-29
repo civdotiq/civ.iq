@@ -123,7 +123,7 @@ export class RepresentativesCoreService {
    * Get single representative by bioguide ID - DIRECT lookup, no HTTP
    */
   static async getRepresentativeById(bioguideId: string): Promise<EnhancedRepresentative | null> {
-    const cacheKey = `core:representative:${bioguideId}`;
+    const cacheKey = `core:representative:v2:${bioguideId}`;
     const startTime = Date.now();
 
     try {
