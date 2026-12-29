@@ -22,6 +22,7 @@ import { rosterPartyLabel } from '@/lib/state-hub/hub-copy';
 import { RedistrictingNote } from '@/components/RedistrictingNote';
 import type { UnifiedGeocodeResult } from '@/types/unified-geocode';
 import type { StateSeat } from '@/services/lookup/resolve-representatives.service';
+import { IncomingHouseMemberNote } from './IncomingHouseMemberNote';
 import { ContactLinks } from './ContactLinks';
 import { partyAdjective } from '@/lib/party-label';
 
@@ -125,6 +126,12 @@ function FederalConstituency({ state, rep }: { state: string; rep: FederalRep })
   );
 }
 
+/** "6" → "LA-06": the id the district pages use. */
+function currentDistrictId(state: string, district: string): string | undefined {
+  const n = Number.parseInt(district, 10);
+  return n > 0 && n < 98 ? `${state}-${String(n).padStart(2, '0')}` : undefined;
+}
+
 export function AddressLookupResults({
   result,
   fromLocation = false,
@@ -134,6 +141,7 @@ export function AddressLookupResults({
   const federal = result.federalRepresentatives ?? [];
   const seats = result.stateSeats ?? [];
   const headingId = useId();
+  const incoming = federal.length > 0 ? result.incomingHouse : undefined;
 
   return (
     <div className="mt-6 space-y-6 text-left">
@@ -150,7 +158,8 @@ export function AddressLookupResults({
         )}
       </p>
 
-      <RedistrictingNote ballotDistrict2026={result.ballotDistrict2026} />
+      {/* The January 3 note below already names both districts. */}
+      {!incoming && <RedistrictingNote ballotDistrict2026={result.ballotDistrict2026} />}
 
       <section aria-labelledby={`${headingId}-congress`}>
         <h3 id={`${headingId}-congress`} className="text-lg font-semibold text-gray-900">
@@ -180,6 +189,22 @@ export function AddressLookupResults({
               </li>
             ))}
           </ul>
+        )}
+        {incoming && (
+          <IncomingHouseMemberNote
+            incoming={incoming}
+            current={federal.find(r => r.chamber === 'House')}
+            movesFrom={
+              result.ballotDistrict2026?.differsFromCurrent
+                ? currentDistrictId(state, result.districts?.federal.district ?? '')
+                : undefined
+            }
+            role={
+              state === 'DC' || isTerritory(state)
+                ? nonVotingTitle(state).toLowerCase()
+                : 'representative'
+            }
+          />
         )}
       </section>
 

@@ -164,4 +164,76 @@ describe('AddressLookupResults', () => {
     );
     expect(screen.queryByRole('link', { name: 'At-Large' })).not.toBeInTheDocument();
   });
+
+  describe('January 3 note', () => {
+    const incoming = {
+      districtId: 'MI-13',
+      bioguideId: 'M001244',
+      name: 'Donavan McKinney',
+      party: 'D',
+      servingNow: false,
+      servedBefore: false,
+      source: 'https://clerk.house.gov/list.xml',
+      published: '2026-12-17',
+    };
+    const noteText = () =>
+      screen.getByRole('heading', { name: 'From noon Eastern on January 3, 2027' }).parentElement
+        ?.textContent ?? '';
+
+    it('names who takes over, from whom, and that the list is unofficial', () => {
+      render(<AddressLookupResults result={{ ...detroit, incomingHouse: incoming }} />);
+      expect(noteText()).toContain(
+        'Donavan McKinney (Democratic, new to the House) becomes your representative, replacing Shri Thanedar.'
+      );
+      expect(noteText()).toContain('House Clerk’s unofficial list, December 17, 2026');
+      // No profile page exists for a new member yet, so the name is not a link.
+      expect(screen.queryByRole('link', { name: 'Donavan McKinney' })).toBeNull();
+    });
+
+    it('says when the member stays', () => {
+      render(
+        <AddressLookupResults
+          result={{
+            ...detroit,
+            incomingHouse: {
+              ...incoming,
+              bioguideId: 'T000488',
+              name: 'Shri Thanedar',
+              servingNow: true,
+            },
+          }}
+        />
+      );
+      expect(noteText()).toContain('Shri Thanedar stays your representative.');
+      expect(noteText()).not.toContain('replacing');
+    });
+
+    it('explains a district move once, in place of the redistricting notice', () => {
+      render(
+        <AddressLookupResults
+          result={{
+            ...detroit,
+            incomingHouse: { ...incoming, districtId: 'MI-12' },
+            ballotDistrict2026: {
+              cdSession: '120',
+              state: 'MI',
+              district: '12',
+              districtId: 'MI-12',
+              name: 'Congressional District 12',
+              differsFromCurrent: true,
+              note: 'This address was redistricted for 2026.',
+            },
+          }}
+        />
+      );
+      expect(noteText()).toContain('New district lines move this address from MI-13 to MI-12.');
+      expect(noteText()).toContain('becomes your representative instead of Shri Thanedar.');
+      expect(screen.queryByText('Redistricting notice')).toBeNull();
+    });
+
+    it('is absent when the API sends nothing', () => {
+      render(<AddressLookupResults result={detroit} />);
+      expect(screen.queryByText(/From noon Eastern/)).toBeNull();
+    });
+  });
 });

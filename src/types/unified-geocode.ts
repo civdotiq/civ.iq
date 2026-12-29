@@ -8,6 +8,7 @@
  * Shared type for the unified geocoding response that returns all districts and representatives
  */
 
+import type { IncomingHouseMember } from '@/lib/data-sources/members-elect';
 import type { StateMember, StateSeat } from '@/services/lookup/resolve-representatives.service';
 
 export interface UnifiedGeocodeResult {
@@ -47,6 +48,8 @@ export interface UnifiedGeocodeResult {
     differsFromCurrent: boolean;
     note?: string;
   };
+  /** Who takes the House seat on January 3, 2027; absent from then on, or when unknown. */
+  incomingHouse?: IncomingHouseMember;
   federalRepresentatives?: Array<{
     bioguideId: string;
     name: string;
