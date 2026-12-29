@@ -138,6 +138,17 @@ describe('/api/representative/[bioguideId]/votes', () => {
       expect(vote.bill.title).toBe('Defense Act');
     });
 
+    it('shows a short list but does not let the cache keep it', async () => {
+      const { cachedFetch } = await import('@/services/cache');
+      mockBatchVotingService.getHouseMemberVotes.mockImplementation(async (...args) => {
+        args[5]?.();
+        return mockHouseVotes;
+      });
+      const body = await (await get()).json();
+      expect(body.votes).toHaveLength(1);
+      await expect((cachedFetch as jest.Mock).mock.results[0]!.value).rejects.toThrow('Only 1');
+    });
+
     it('hands the cache a bare empty list, which it refuses to keep', async () => {
       const { cachedFetch } = await import('@/services/cache');
       mockBatchVotingService.getHouseMemberVotes.mockResolvedValue([]);
@@ -185,7 +196,8 @@ describe('/api/representative/[bioguideId]/votes', () => {
         119,
         expectedSession,
         20,
-        false
+        false,
+        expect.any(Function)
       );
     });
 
@@ -201,7 +213,8 @@ describe('/api/representative/[bioguideId]/votes', () => {
         119,
         expectedSession,
         50,
-        false
+        false,
+        expect.any(Function)
       );
     });
 
@@ -217,7 +230,8 @@ describe('/api/representative/[bioguideId]/votes', () => {
         119,
         expectedSession,
         10,
-        true
+        true,
+        expect.any(Function)
       );
     });
 

@@ -182,6 +182,8 @@ const httpClient = HttpClient.getInstance();
 
 /** Time allowed for the first and second try at a Congress.gov request. */
 const CONGRESS_TIMEOUTS_MS = [3000, 6000];
+/** Time allowed for a request the page can do without; it gets one try. */
+const OPTIONAL_TIMEOUT_MS = 2000;
 
 /**
  * GET a Congress.gov JSON document.
@@ -190,11 +192,13 @@ const CONGRESS_TIMEOUTS_MS = [3000, 6000];
  * hundred hang, however many run at once. Give up early and ask again rather
  * than wait out one long timeout and lose the vote. The shared circuit breaker
  * sees one failure only if both tries fail: random hangs must not open it and
- * block every other Congress.gov request.
+ * block every other Congress.gov request. An `optional` request gets one
+ * short try, never counts against it, and answers `ok: false` instead of throwing.
  */
 async function fetchCongressJson(
   url: string,
-  apiKey: string | undefined
+  apiKey: string | undefined,
+  { optional = false } = {}
 ): Promise<{ ok: boolean; status: number; data: unknown }> {
   const attempt = async (timeoutMs: number) => {
     const response = await fetch(url, {
@@ -213,8 +217,9 @@ async function fetchCongressJson(
 
   return circuitBreakers.congress.execute(async () => {
     try {
-      return await attempt(CONGRESS_TIMEOUTS_MS[0]!);
+      return await attempt(optional ? OPTIONAL_TIMEOUT_MS : CONGRESS_TIMEOUTS_MS[0]!);
     } catch (error) {
+      if (optional) return { ok: false, status: 0, data: null };
       logger.debug('Congress.gov request failed, asking once more', {
         url,
         error: (error as Error).message,
@@ -471,6 +476,11 @@ interface BillDetailResponse {
   bill?: { title?: string; shortTitle?: string; policyArea?: { name?: string } };
 }
 
+/** The fields read from a bill's subjects (`/bill/{cong}/{type}/{number}/subjects`). */
+interface BillSubjectsResponse {
+  subjects?: { legislativeSubjects?: Array<{ name?: string }>; policyArea?: { name?: string } };
+}
+
 /** The fields read from a roll call's own record (`/house-vote/{cong}/{sess}/{rollNum}`). */
 interface HouseVoteDetailResponse {
   houseRollCallVote?: { legislationType?: string; legislationNumber?: string };
@@ -583,6 +593,8 @@ export class BatchVotingService {
   // Congress.gov answers 20 at once as fast as one; the hourly quota counts
   // requests, not how many run together.
   private houseLimiter = new ConcurrencyLimiter(15);
+  /** Bills whose subjects failed to load: kept only briefly. */
+  private billsWithoutSubjects = new WeakSet<object>();
 
   // Read API key lazily so dotenv has time to load in scripts
   private get apiKey(): string | undefined {
@@ -629,7 +641,8 @@ export class BatchVotingService {
     congress = getCurrentCongressNumber(),
     session?: number,
     limit = 20,
-    bypassCache = false
+    bypassCache = false,
+    onIncomplete?: () => void
   ): Promise<MemberVoteRecord[]> {
     const startTime = Date.now();
     const fallbackSession = session ?? getCurrentSessionNumber();
@@ -655,6 +668,8 @@ export class BatchVotingService {
       // Step 2: Batch process all votes with caching and parallel fetching
       const rolls = await this.getHouseRolls(voteList, bypassCache, congress, fallbackSession);
       const votes = this.memberVotesFromRolls(bioguideId, rolls);
+      // Some roll calls failed to load: the caller should not keep this answer.
+      if (rolls.length < voteList.length) onIncomplete?.();
 
       logger.info('House member votes retrieved (optimized)', {
         bioguideId,
@@ -1072,13 +1087,19 @@ export class BatchVotingService {
         const amendedBillTitle =
           onAmendment && useStore ? await this.getAmendedBillTitle(vote) : undefined;
         const roll = toHouseRoll(vote, amendedBillTitle);
-        // Keep only whole answers: a title that failed to load is retried next time.
+        // Keep only whole answers: whatever failed to load is retried next time.
         const whole = !hasPlaceholderTitle(roll.bill) && (!onAmendment || amendedBillTitle);
         if (whole && !hasNoYeaOrNay(roll)) complete.push(roll);
         return roll;
       })
     );
-    if (useStore && complete.length > 0) await saveHouseRolls(congress, complete);
+    if (useStore && complete.length > 0) {
+      await saveHouseRolls(
+        congress,
+        complete,
+        roll => roll.bill !== undefined && this.billsWithoutSubjects.has(roll.bill)
+      );
+    }
 
     return [...stored.filter((roll): roll is HouseRoll => roll !== null), ...fresh];
   }
@@ -1637,12 +1658,7 @@ export class BatchVotingService {
       // that drive bill-sector classification downstream (MR15).
       const [response, subjectsResponse] = await Promise.all([
         fetchCongressJson(apiUrl, this.apiKey),
-        httpClient
-          .fetch(subjectsUrl, {
-            headers: { 'X-API-Key': this.apiKey },
-            signal: AbortSignal.timeout(2000),
-          })
-          .catch(() => null),
+        fetchCongressJson(subjectsUrl, this.apiKey, { optional: true }).catch(() => null),
       ]);
 
       if (!response.ok) {
@@ -1683,24 +1699,13 @@ export class BatchVotingService {
       // legislativeSubjects + policyArea (alt source) come from the subjects sub-resource.
       let subjects: string[] | undefined;
       let policyAreaFromSubjects: string | undefined;
-      if (subjectsResponse && subjectsResponse.ok) {
-        try {
-          const subjectsData = await subjectsResponse.json();
-          const list = subjectsData?.subjects?.legislativeSubjects;
-          if (Array.isArray(list) && list.length > 0) {
-            const names = list
-              .map((s: { name?: string }) => (typeof s?.name === 'string' ? s.name : null))
-              .filter((n): n is string => !!n);
-            if (names.length > 0) {
-              subjects = names;
-            }
-          }
-          if (typeof subjectsData?.subjects?.policyArea?.name === 'string') {
-            policyAreaFromSubjects = subjectsData.subjects.policyArea.name;
-          }
-        } catch {
-          // Subjects parse failure is non-fatal — bill still has title/policyArea.
-        }
+      if (subjectsResponse?.ok) {
+        const found = (subjectsResponse.data as BillSubjectsResponse).subjects;
+        const names = (found?.legislativeSubjects ?? [])
+          .map(subject => subject.name)
+          .filter((name): name is string => Boolean(name));
+        if (names.length > 0) subjects = names;
+        policyAreaFromSubjects = found?.policyArea?.name;
       }
 
       const bill: StandardizedVote['bill'] = {
@@ -1717,8 +1722,9 @@ export class BatchVotingService {
         ...(subjects ? { subjects } : {}),
       };
 
-      // Cache the bill details for 24 hours
-      this.cache.set(cacheKey, bill, 24 * 60 * 60 * 1000);
+      // Keep it for 24 hours, unless its subjects failed to load
+      if (subjectsResponse?.ok) this.cache.set(cacheKey, bill, 24 * 60 * 60 * 1000);
+      else this.billsWithoutSubjects.add(bill);
 
       return bill;
     } catch (error) {

@@ -153,6 +153,13 @@ async function getSenateVotes(
   }
 }
 
+/** Some roll calls failed to load: show what there is, but don't keep it. */
+class IncompleteVotesError extends Error {
+  constructor(readonly votes: Vote[]) {
+    super(`Only ${votes.length} votes loaded`);
+  }
+}
+
 /** Chamber and party counts in the response's shape. */
 function voteCounts(
   partyTotals: MemberVoteRecord['partyTotals']
@@ -185,7 +192,8 @@ async function getHouseVotes(
   bioguideId: string,
   congress: number,
   limit: number = 20,
-  bypassCache = false
+  bypassCache = false,
+  onIncomplete?: () => void
 ): Promise<Vote[]> {
   try {
     const { batchVotingService } =
@@ -196,7 +204,8 @@ async function getHouseVotes(
       congress,
       undefined, // newest votes across both sessions
       limit,
-      bypassCache
+      bypassCache,
+      onIncomplete
     );
 
     return memberVotes.map(vote => {
@@ -326,11 +335,20 @@ export async function GET(
         : `${congress}`;
     // v2: holds the bare list, so the cache's own guard refuses to keep an empty
     // one. A failed fetch used to be kept and shown as "no votes" for 15 minutes.
-    const cacheKey = `votes:v2:${bioguideId}:${chamber}:${currentSession}:${limit}`;
-    const fetchVotes = () =>
-      chamber === 'Senate'
-        ? getSenateVotes(bioguideId, congress, limit)
-        : getHouseVotes(bioguideId, congress, limit, bypassCache);
+    // v3: v2 could hold a short list, which the CDN would then keep for an hour.
+    const cacheKey = `votes:v3:${bioguideId}:${chamber}:${currentSession}:${limit}`;
+    let incomplete = false;
+    const fetchVotes = async () => {
+      if (chamber === 'Senate') return getSenateVotes(bioguideId, congress, limit);
+      let missing = false;
+      const houseVotes = await getHouseVotes(bioguideId, congress, limit, bypassCache, () => {
+        missing = true;
+      });
+      // Thrown, so the cache keeps nothing; caught below, where it is shown.
+      if (missing) throw new IncompleteVotesError(houseVotes);
+      return houseVotes;
+    };
+    const votesSource = chamber === 'Senate' ? 'senate-xml-feed' : 'house-congress-api-enriched';
 
     try {
       votes = bypassCache
@@ -339,22 +357,22 @@ export async function GET(
             dataType: 'votes', // Use 15-minute cache for fresh voting data
             source: 'votes-enriched-processing',
           });
-      dataSource = chamber === 'Senate' ? 'senate-xml-feed' : 'house-congress-api-enriched';
+      dataSource = votesSource;
       cached = !bypassCache;
     } catch (error) {
-      logger.error(
-        'Background vote processing failed, falling back to empty response',
-        error as Error,
-        {
+      cached = false;
+      if (error instanceof IncompleteVotesError) {
+        votes = error.votes;
+        dataSource = votesSource;
+        incomplete = true;
+      } else {
+        logger.error('Vote processing failed, answering with no votes', error as Error, {
           bioguideId,
           chamber,
-        }
-      );
-
-      // Fallback to empty votes instead of crashing
-      votes = [];
-      dataSource = `${chamber.toLowerCase()}-fallback-error`;
-      cached = false;
+        });
+        votes = [];
+        dataSource = `${chamber.toLowerCase()}-fallback-error`;
+      }
     }
 
     const voteFreshness = await senateVoteFreshnessFields(chamber);
@@ -391,8 +409,8 @@ export async function GET(
       status: 200,
       headers: {
         'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
-        // An empty list may be a failed fetch: ask again on the next visit.
-        ...(votes.length === 0 ? { 'CDN-Cache-Control': 'no-store' } : {}),
+        // An empty or short list may be a failed fetch: ask again on the next visit.
+        ...(votes.length === 0 || incomplete ? { 'CDN-Cache-Control': 'no-store' } : {}),
       },
     });
   } catch (error) {

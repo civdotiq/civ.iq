@@ -101,7 +101,7 @@ it('answers a restarted server from the shared cache', async () => {
 it('does not keep a vote cast by name, or count it as yes and no', async () => {
   const votes = await votesOf('J000001');
   expect(votes.find(v => v.rollCallNumber === 1)?.partyTotals).toBeUndefined();
-  expect(rollKeys()).toEqual(['house-roll:v1:119:1:2', 'house-roll:v1:119:1:3']);
+  expect(rollKeys()).toEqual(['house-roll:v2:119:1:2', 'house-roll:v2:119:1:3']);
 });
 
 it('does not keep a vote whose bill title failed to load', async () => {
@@ -130,4 +130,45 @@ it('asks once more when Congress.gov hangs, instead of dropping the vote', async
   expect(hung).toBe(true);
   expect(circuitBreakers.congress.getStats().recentFailures).toBe(0);
   expect(votes.map(v => v.rollCallNumber)).toEqual([3, 2, 1]);
+});
+
+describe('when part of an answer fails to load', () => {
+  const failing = (match: RegExp) => {
+    const answer = (global.fetch as jest.Mock).getMockImplementation()!;
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      if (match.test(String(input))) throw new Error('timed out');
+      return answer(input);
+    }) as jest.Mock;
+  };
+  afterEach(() => circuitBreakers.congress.forceClose());
+
+  it('still loads the votes when subject tags hang, and keeps those bills only an hour', async () => {
+    failing(/\/subjects/);
+    const votes = await votesOf('J000001');
+    expect(votes).toHaveLength(3);
+    expect(votes[0]!.bill?.title).toBe('A Real Title');
+    const saved = mockCache.set.mock.calls as unknown as Array<[string, unknown, number]>;
+    expect(saved.find(([key]) => key === 'house-roll:v2:119:1:3')?.[2]).toBe(3600);
+    expect(saved.find(([key]) => key === 'house-roll:v2:119:1:2')?.[2]).toBe(7 * 86400);
+    expect(circuitBreakers.congress.getStats().recentFailures).toBe(0);
+  });
+
+  it('says so when a roll call is missing', async () => {
+    const onIncomplete = jest.fn();
+    await service.getHouseMemberVotes('J000001', 119, undefined, 50, false, onIncomplete);
+    expect(onIncomplete).not.toHaveBeenCalled();
+    store.clear();
+    service.clearCache();
+    failing(/\/3\/members/);
+    const votes = await service.getHouseMemberVotes(
+      'J000001',
+      119,
+      undefined,
+      50,
+      false,
+      onIncomplete
+    );
+    expect(votes).toHaveLength(2);
+    expect(onIncomplete).toHaveBeenCalledTimes(1);
+  });
 });
