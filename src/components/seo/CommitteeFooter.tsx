@@ -4,6 +4,7 @@
  */
 
 import Link from 'next/link';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 export interface CommitteeFooterProps {
   committeeName: string;
@@ -172,7 +173,7 @@ export function CommitteeFooter({
                   href="/congress"
                   className="text-sm text-gray-700 hover:text-[#3ea2d4] hover:underline block py-0.5"
                 >
-                  119th Congress
+                  {currentCongressLabel()}
                 </Link>
               </li>
               <li>

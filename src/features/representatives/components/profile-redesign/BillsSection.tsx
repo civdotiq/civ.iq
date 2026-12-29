@@ -5,7 +5,7 @@
 
 'use client';
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { getCurrentCongressNumber, currentCongressLabel } from '@/lib/data/congressional-constants';
 import React from 'react';
 import { BillLink } from '@/components/shared/links/EntityLinks';
 import type { BillsResponse } from '../BillsTab';
@@ -103,12 +103,14 @@ export function BillsSection({ bills, summary, loading, onExplore }: BillsSectio
           {actionLabel}
         </button>
       }
-      source="Source: Congress.gov · 119th Congress"
+      source={`Source: Congress.gov · ${currentCongressLabel()}`}
     >
       {loading ? (
         <SectionSkeleton rows={3} />
       ) : visible.length === 0 ? (
-        <SectionEmptyState message="No sponsored bills found for this member in the 119th Congress." />
+        <SectionEmptyState
+          message={`No sponsored bills found for this member in the ${currentCongressLabel()}.`}
+        />
       ) : (
         <div>
           {visible.map(bill => (

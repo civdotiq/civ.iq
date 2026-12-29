@@ -5,23 +5,30 @@
  * Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE files.
  */
 
+import {
+  congressLabel,
+  congressOrdinal,
+  currentCongressYears,
+  getCurrentCongressNumber,
+} from '@/lib/data/congressional-constants';
 import { Calendar, Users, MapPin, ExternalLink } from 'lucide-react';
 
 /**
- * 119th Congress Session Information Component
- * Displays contextual information about the current congressional session
- * using data from Wikidata Q113893555 (119th United States Congress)
+ * Congress Session Information Component
+ * Displays contextual information about the current congressional
+ * session, worked out from the calendar.
  */
 export default function CongressSessionInfo() {
+  const congress = getCurrentCongressNumber();
+  const { start, end } = currentCongressYears();
   const congressInfo = {
-    session: '119th Congress',
-    period: '2025-2027',
-    startDate: 'January 3, 2025',
-    endDate: 'January 3, 2027',
+    session: congressLabel(congress),
+    period: `${start}–${end}`,
+    startDate: `January 3, ${start}`,
+    endDate: `January 3, ${end}`,
     type: 'Current Legislative Session',
-    wikidataId: 'Q113893555',
     totalDistricts: 435,
-    description: 'Current meeting of the U.S. legislature following the 2024 elections',
+    description: `Current meeting of the U.S. legislature following the ${start - 1} elections`,
   };
 
   return (
@@ -64,12 +71,12 @@ export default function CongressSessionInfo() {
               <div>
                 <span className="font-medium text-civiq-blue">Source</span>
                 <a
-                  href={`https://www.wikidata.org/wiki/${congressInfo.wikidataId}`}
+                  href={`https://en.wikipedia.org/wiki/${congressOrdinal(congress)}_United_States_Congress`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-civiq-blue hover:text-civiq-blue hover:underline"
                 >
-                  Wikidata
+                  Wikipedia
                 </a>
               </div>
             </div>

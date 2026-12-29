@@ -21,6 +21,8 @@ import { houseSeatLabel } from '@/lib/data/us-states';
 import { formatDateOnly } from '@/lib/utils/date-only';
 import { SenateVoteFreshnessClient } from '@/components/votes/SenateVoteFreshnessClient';
 import { buildDistrictUrl, buildStatePageUrl } from '@/lib/helpers/url-builders';
+import { newCongressEmptyNote } from '@/lib/data/congressional-constants';
+import { isFormerMember } from '@/features/representatives/utils/former-member';
 
 const VOTES_LIMIT = 50;
 
@@ -192,7 +194,12 @@ export function VotingRecordPage({ representative: r }: VotingRecordPageProps) {
               may be temporarily unreachable.
             </div>
           ) : (
-            <VotesTable votes={filteredVotes} loading={isLoading} totalLoaded={totalLoaded} />
+            <VotesTable
+              votes={filteredVotes}
+              loading={isLoading}
+              totalLoaded={totalLoaded}
+              emptyNote={isFormerMember(r.status) ? null : newCongressEmptyNote('roll-call votes')}
+            />
           )}
         </section>
       </div>

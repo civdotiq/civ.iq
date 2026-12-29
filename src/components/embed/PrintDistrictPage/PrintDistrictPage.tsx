@@ -13,6 +13,7 @@
 import type { EnhancedRepresentative } from '@/types/representative';
 import { CqLogoMark } from '@/components/cq';
 import { PrintButton } from '@/app/(civic)/districts/[districtId]/print/PrintButton';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 import '../embed-print.css';
 
 interface PrintDistrictData {
@@ -200,7 +201,8 @@ export function PrintDistrictPage({
           {upper}
         </h1>
         <div style={{ fontSize: 12, color: 'var(--fg2)' }}>
-          {district.geography.majorCities[0] ?? district.name}, {stateName} · 119th Congress
+          {district.geography.majorCities[0] ?? district.name}, {stateName} ·{' '}
+          {currentCongressLabel()}
         </div>
       </div>
 

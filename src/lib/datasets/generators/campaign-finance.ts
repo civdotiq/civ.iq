@@ -19,6 +19,7 @@ import { cache } from '@/lib/cache';
 import { reserveFecCall } from '@/lib/fec/fec-rate-limiter';
 import type { DatasetResult, DatasetColumn } from '@/types/dataset';
 import { getRecentElectionCycles } from '@/lib/fec/election-cycle';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 export const CAMPAIGN_FINANCE_CACHE_KEY = 'dataset:campaign-finance';
 const CACHE_TTL = 172800; // 48 hours
@@ -224,10 +225,9 @@ export async function generateCampaignFinance(): Promise<DatasetResult | null> {
 function buildResult(data: CampaignFinanceRow[]): DatasetResult {
   return {
     metadata: {
-      name: 'Campaign Finance (119th Congress)',
+      name: `Campaign Finance (${currentCongressLabel()})`,
       slug: 'campaign-finance',
-      description:
-        'Campaign finance totals for all members of the 119th Congress including receipts, disbursements, individual and PAC contributions.',
+      description: `Campaign finance totals for all members of the ${currentCongressLabel()} including receipts, disbursements, individual and PAC contributions.`,
       source: 'Federal Election Commission',
       sourceUrl: 'https://api.open.fec.gov',
       generated: new Date().toISOString(),

@@ -18,6 +18,7 @@ import {
 } from '@/lib/data/congressional-constants';
 import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
+import { memberRecordCongress } from '@/features/representatives/utils/former-member';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
 import { cachedFetch, govCache as _govCache } from '@/services/cache';
 import {
@@ -84,6 +85,7 @@ function generateCongressUrl(
 async function getMemberInfo(bioguideId: string): Promise<{
   chamber: 'House' | 'Senate';
   name: string;
+  congress: number;
 } | null> {
   try {
     // Method 1: Use enhanced representative service
@@ -97,6 +99,7 @@ async function getMemberInfo(bioguideId: string): Promise<{
       return {
         chamber: enhancedRep.chamber as 'House' | 'Senate',
         name: enhancedRep.name,
+        congress: memberRecordCongress(enhancedRep),
       };
     }
 
@@ -113,6 +116,7 @@ async function getMemberInfo(bioguideId: string): Promise<{
     return {
       chamber,
       name: 'Unknown Representative',
+      congress: getCurrentCongressNumber(),
     };
   } catch (error) {
     logger.error('Error determining member info', error as Error, { bioguideId });
@@ -121,6 +125,7 @@ async function getMemberInfo(bioguideId: string): Promise<{
     return {
       chamber: 'House',
       name: 'Unknown Representative',
+      congress: getCurrentCongressNumber(),
     };
   }
 }
@@ -129,9 +134,13 @@ async function getMemberInfo(bioguideId: string): Promise<{
  * Optimized Senate votes fetching using batch voting service
  * Provides caching, parallel processing, and <2 second response times
  */
-async function getSenateVotes(bioguideId: string, limit: number = 10): Promise<Vote[]> {
+async function getSenateVotes(
+  bioguideId: string,
+  congress: number,
+  limit: number = 10
+): Promise<Vote[]> {
   try {
-    const votes = await getSenateApiVotes(bioguideId, limit);
+    const votes = await getSenateApiVotes(bioguideId, limit, congress);
     logger.info('Optimized Senate votes retrieved successfully', {
       bioguideId,
       votesCount: votes.length,
@@ -273,6 +282,7 @@ async function fetchRollCallVoteDetails(
  */
 async function getHouseVotes(
   bioguideId: string,
+  congress: number,
   limit: number = 20,
   bypassCache = false
 ): Promise<Vote[]> {
@@ -287,7 +297,6 @@ async function getHouseVotes(
     const { batchVotingService } =
       await import('@/features/representatives/services/batch-voting-service');
 
-    const congress = getCurrentCongressNumber();
     const memberVotes = await batchVotingService.getHouseMemberVotes(
       bioguideId,
       congress,
@@ -595,7 +604,7 @@ export async function GET(
       );
     }
 
-    const { chamber, name } = memberInfo;
+    const { chamber, name, congress } = memberInfo;
     const { searchParams } = request.nextUrl;
     // NaN would poison the votes cache key below — fall back to the default instead
     const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '10', 10) || 10, 1), 50);
@@ -608,7 +617,10 @@ export async function GET(
 
     // Background processing with aggressive caching for heavy votes endpoint
     // Include Congress and session in cache key so changes in January invalidate stale data
-    const currentSession = `${getCurrentCongressNumber()}-${getCurrentSessionNumber()}`;
+    const currentSession =
+      congress === getCurrentCongressNumber()
+        ? `${congress}-${getCurrentSessionNumber()}`
+        : `${congress}`;
     const cacheKey = `votes:${bioguideId}:${chamber}:${currentSession}:${limit}`;
 
     try {
@@ -616,10 +628,10 @@ export async function GET(
       let votesResult;
       if (bypassCache) {
         if (chamber === 'Senate') {
-          const senateVotes = await getSenateVotes(bioguideId, limit);
+          const senateVotes = await getSenateVotes(bioguideId, congress, limit);
           votesResult = { votes: senateVotes, source: 'senate-xml-feed' };
         } else {
-          const houseVotes = await getHouseVotes(bioguideId, limit, bypassCache);
+          const houseVotes = await getHouseVotes(bioguideId, congress, limit, bypassCache);
           votesResult = { votes: houseVotes, source: 'house-congress-api-enriched' };
         }
       } else {
@@ -632,7 +644,7 @@ export async function GET(
                 bioguideId,
                 name,
               });
-              const senateVotes = await getSenateVotes(bioguideId, limit);
+              const senateVotes = await getSenateVotes(bioguideId, congress, limit);
               return { votes: senateVotes, source: 'senate-xml-feed' };
             } else {
               // Phase 3: For House members, use N+1 enrichment for full context
@@ -643,7 +655,7 @@ export async function GET(
                   name,
                 }
               );
-              const houseVotes = await getHouseVotes(bioguideId, limit, bypassCache);
+              const houseVotes = await getHouseVotes(bioguideId, congress, limit, bypassCache);
               return { votes: houseVotes, source: 'house-congress-api-enriched' };
             }
           },

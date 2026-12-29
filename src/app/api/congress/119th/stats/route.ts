@@ -5,58 +5,20 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
-import fs from 'fs/promises';
-import path from 'path';
+import { getAllEnhancedRepresentatives } from '@/features/representatives/services/congress.service';
+import { congressStatistics, type CongressStatistics } from '@/lib/data/congress-statistics';
 
 export const dynamic = 'force-dynamic';
 
-// Force recompilation - updated to serve pre-built JSON data
+/**
+ * Counts of the sitting Congress, taken from the current member roster. The
+ * address keeps its original "119th" so existing callers don't break.
+ */
 
 // Response interface for Congress statistics
 interface CongressStatsResponse {
   success: boolean;
-  statistics?: {
-    total: {
-      members: number;
-      house: number;
-      senate: number;
-    };
-    byParty: {
-      democrat: {
-        total: number;
-        house: number;
-        senate: number;
-      };
-      republican: {
-        total: number;
-        house: number;
-        senate: number;
-      };
-      independent: {
-        total: number;
-        house: number;
-        senate: number;
-      };
-    };
-    byState: {
-      totalStates: number;
-      representationCounts: Record<string, number>;
-    };
-    demographics: {
-      averageAge?: number;
-      genderDistribution?: {
-        male: number;
-        female: number;
-        unknown: number;
-      };
-    };
-    session: {
-      congress: string;
-      period: string;
-      startDate: string;
-      endDate: string;
-    };
-  };
+  statistics?: CongressStatistics;
   error?: {
     code: string;
     message: string;
@@ -67,77 +29,38 @@ interface CongressStatsResponse {
     dataSource: string;
     cacheable: boolean;
     processingTime?: number;
-    originalBuildTime?: string;
-    generatedBy?: string;
   };
 }
 
 export async function GET(request: NextRequest) {
   const startTime = Date.now();
 
-  logger.info('Congress statistics API request started (serving pre-built data)');
-
   try {
     // Check for optional chamber filter
     const { searchParams } = request.nextUrl;
     const chamber = searchParams.get('chamber'); // 'house', 'senate', or null for all
 
-    logger.info('Request parameters', { chamber });
-
-    // Read pre-built statistics directly from the filesystem
-    // (avoids self-referential HTTP fetch which fails on Vercel/cold starts)
-    const statsFilePath = path.join(process.cwd(), 'public', 'data', 'congress-stats.json');
-
-    let statsData;
-    try {
-      logger.debug('Reading congress stats from file', { path: statsFilePath });
-      const fileContents = await fs.readFile(statsFilePath, 'utf-8');
-      statsData = JSON.parse(fileContents);
-    } catch (fileError) {
-      logger.error('Failed to read congress statistics file', {
-        path: statsFilePath,
-        error: fileError,
-      });
-
+    const roster = await getAllEnhancedRepresentatives();
+    if (roster.length === 0) {
       return NextResponse.json(
         {
           success: false,
           error: {
-            code: 'STATS_FILE_NOT_FOUND',
-            message: 'Congress statistics file not found. Please run npm run seed-data.',
+            code: 'ROSTER_UNAVAILABLE',
+            message: 'The member roster could not be read. Try again shortly.',
           },
           metadata: {
             timestamp: new Date().toISOString(),
-            dataSource: 'pre-built-file',
+            dataSource: 'congress-legislators',
             cacheable: false,
             processingTime: Date.now() - startTime,
           },
         } as CongressStatsResponse,
-        { status: 404 }
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
       );
     }
 
-    if (!statsData.success || !statsData.statistics) {
-      logger.warn('Invalid statistics data in file');
-      return NextResponse.json(
-        {
-          success: false,
-          error: {
-            code: 'INVALID_STATS_DATA',
-            message: 'Invalid statistics data format',
-          },
-          metadata: {
-            timestamp: new Date().toISOString(),
-            dataSource: 'pre-built-file',
-            cacheable: false,
-            processingTime: Date.now() - startTime,
-          },
-        } as CongressStatsResponse,
-        { status: 500 }
-      );
-    }
-
-    let responseStats = statsData.statistics;
+    let responseStats = congressStatistics(roster);
 
     // Apply chamber filter if specified
     if (chamber && chamber !== 'all') {
@@ -171,7 +94,6 @@ export async function GET(request: NextRequest) {
     logger.info('Statistics served successfully', {
       totalMembers: responseStats.total.members,
       chamber: chamber || 'all',
-      source: 'pre-built-file',
     });
 
     const response: CongressStatsResponse = {
@@ -179,15 +101,13 @@ export async function GET(request: NextRequest) {
       statistics: responseStats,
       metadata: {
         timestamp: new Date().toISOString(),
-        dataSource: 'pre-built-file',
+        dataSource: 'congress-legislators',
         cacheable: true,
         processingTime: Date.now() - startTime,
-        originalBuildTime: statsData.metadata?.timestamp,
-        generatedBy: statsData.metadata?.generatedBy || 'unknown',
       },
     };
 
-    // Set cache headers for 1 hour (data is pre-built and stable)
+    // The roster is itself cached; an hour keeps the page fast
     return NextResponse.json(response, {
       status: 200,
       headers: {
@@ -207,7 +127,7 @@ export async function GET(request: NextRequest) {
         },
         metadata: {
           timestamp: new Date().toISOString(),
-          dataSource: 'pre-built-file',
+          dataSource: 'congress-legislators',
           cacheable: false,
           processingTime: Date.now() - startTime,
         },

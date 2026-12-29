@@ -13,6 +13,8 @@ import {
   fillPattern,
   getCategoryLabel,
 } from '@/lib/questions/question-registry';
+import { memberRecordCongress } from '@/features/representatives/utils/former-member';
+import { congressLabel } from '@/lib/data/congressional-constants';
 import { resolvePolicyAreaSlug } from '@/lib/services/policy-area-search.service';
 import { fetchTopicBillsData } from '@/lib/questions/template-data-fetchers';
 import { fetchStockTradesData } from '@/lib/questions/stock-trades';
@@ -78,7 +80,12 @@ export async function generateMetadata({
     } else {
       const rep = await getCachedRepresentative(entityId.toUpperCase());
       if (!rep) return { title: 'Representative not found' };
-      const entity = { name: commonName(rep), party: rep.party, state: rep.state };
+      const entity = {
+        name: commonName(rep),
+        party: rep.party,
+        state: rep.state,
+        congress: congressLabel(memberRecordCongress(rep)),
+      };
       title = fillPattern(getTitlePattern(template), entity);
       description = fillPattern(template.descriptionPattern, entity);
       robots = await representativeRobots(slug, entityId.toUpperCase(), rep.chamber);

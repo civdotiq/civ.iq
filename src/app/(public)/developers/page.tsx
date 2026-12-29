@@ -11,6 +11,10 @@ import Link from 'next/link';
 import { BreadcrumbSchema, WebAPISchema, SoftwareSourceCodeSchema } from '@/components/seo/JsonLd';
 import { DATASET_REGISTRY } from '@/lib/datasets';
 import { SITE_OG_IMAGES } from '@/lib/social/site-og-image';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
+
+// The Congress named on this page changes on January 3 without a deploy.
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://civdotiq.org/developers' },
@@ -238,6 +242,7 @@ export default function DevelopersPage() {
               {`npm install @civiq/sdk
 
 import { CivIQ } from '@civiq/sdk';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 const civiq = new CivIQ();
 const reps = await civiq.representatives.list({ state: 'MI', chamber: 'house' });`}
             </pre>
@@ -914,8 +919,8 @@ npx @civiq/sdk --help`}
               <h3 className="font-bold mb-grid-2">What&apos;s covered</h3>
               <ul className="text-sm text-gray-600 space-y-1">
                 <li>
-                  <span className="font-medium">Congress:</span> 119th (current) only. Bills and
-                  votes from earlier Congresses are not served
+                  <span className="font-medium">Congress:</span> {currentCongressLabel()} (current).
+                  Bills and votes from before the 119th Congress are not served
                 </li>
                 <li>
                   <span className="font-medium">State legislatures:</span> All 50 states via

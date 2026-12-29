@@ -4,6 +4,7 @@
  */
 
 import { CqChip } from '@/components/cq';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 interface TopicHeroProps {
   displayName: string;
@@ -19,7 +20,7 @@ export function TopicHero({ displayName, industrySectorLabel, policyArea }: Topi
           Topic · Federal
         </CqChip>
         <CqChip variant="info" filled={false} size="sm">
-          119th Congress
+          {currentCongressLabel()}
         </CqChip>
         {industrySectorLabel && (
           <CqChip variant="ink" filled={false} size="sm">

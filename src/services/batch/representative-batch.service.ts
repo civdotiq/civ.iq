@@ -83,7 +83,7 @@ function endpointCacheKey(
         ? `batch-endpoint:${bioguideId}:bills:summary`
         : `batch-endpoint:${bioguideId}:bills:${options.bills?.limit || 25}:${options.bills?.page || 1}`;
     case 'votes':
-      return `batch-endpoint:${bioguideId}:votes:${options.votes?.limit || 10}`;
+      return `batch-endpoint:${bioguideId}:votes:${getCurrentCongressNumber()}:${options.votes?.limit || 10}`;
     case 'finance':
       // The finance handler ignores per-request options — one result per member.
       return `batch-endpoint:${bioguideId}:finance`;
@@ -271,7 +271,7 @@ export async function executeBatchRequest(request: BatchRequest): Promise<BatchR
           } else {
             const memberVotes = await batchVotingService.getHouseMemberVotes(
               bioguideId,
-              119, // 119th Congress
+              getCurrentCongressNumber(),
               undefined, // newest votes across both sessions
               limit
             );

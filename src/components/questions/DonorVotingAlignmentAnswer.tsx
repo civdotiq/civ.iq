@@ -16,6 +16,7 @@
 import Link from 'next/link';
 import { displaySector } from '@/lib/mesh/sector-display';
 import type { VoteFinanceInsight, InsightResponse } from '@/lib/intelligence/types';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 interface DonorVotingAlignmentAnswerProps {
   voteFinance: InsightResponse<VoteFinanceInsight> | null;
@@ -238,7 +239,7 @@ function SourcesPod() {
         <a href="https://www.congress.gov" className="text-[#3ea2d4] hover:underline">
           Congress.gov
         </a>{' '}
-        (119th Congress).{' '}
+        ({currentCongressLabel()}).{' '}
         <Link href="/methodology" className="text-[#3ea2d4] hover:underline">
           Full methodology
         </Link>

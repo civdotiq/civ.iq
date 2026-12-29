@@ -14,31 +14,41 @@ import {
   BreadcrumbSchema,
   ItemListSchema,
 } from '@/components/seo/JsonLd';
+import {
+  congressOrdinal,
+  currentCongressLabel,
+  currentCongressYears,
+  getCurrentCongressNumber,
+} from '@/lib/data/congressional-constants';
 import { CongressStatsBox } from './CongressStatsBox';
 import { SITE_OG_IMAGES } from '@/lib/social/site-og-image';
 
-export const metadata: Metadata = {
-  alternates: { canonical: 'https://civdotiq.org/congress' },
-  title: 'United States Congress | Senators, Representatives & Committees',
-  description:
-    'Complete guide to the 119th United States Congress. Find all 100 Senators, 435 Representatives, and congressional committees. Track legislation, votes, and more.',
-  keywords: [
-    'US Congress',
-    'Senate',
-    'House of Representatives',
-    'Senators',
-    'Representatives',
-    'Congressional committees',
-    '119th Congress',
-  ],
-  openGraph: {
-    images: SITE_OG_IMAGES,
-    title: 'United States Congress',
-    description:
-      'Complete guide to the 119th United States Congress. Find all Senators, Representatives, and committees.',
-    type: 'website',
-  },
-};
+// The Congress's name and dates change on January 3 without a deploy.
+export const revalidate = 3600;
+
+export function generateMetadata(): Metadata {
+  const congress = `${congressOrdinal(getCurrentCongressNumber())} United States Congress`;
+  return {
+    alternates: { canonical: 'https://civdotiq.org/congress' },
+    title: 'United States Congress | Senators, Representatives & Committees',
+    description: `Complete guide to the ${congress}. Find all 100 Senators, 435 Representatives, and congressional committees. Track legislation, votes, and more.`,
+    keywords: [
+      'US Congress',
+      'Senate',
+      'House of Representatives',
+      'Senators',
+      'Representatives',
+      'Congressional committees',
+      currentCongressLabel(),
+    ],
+    openGraph: {
+      images: SITE_OG_IMAGES,
+      title: 'United States Congress',
+      description: `Complete guide to the ${congress}. Find all Senators, Representatives, and committees.`,
+      type: 'website',
+    },
+  };
+}
 
 // All 50 states for linking
 const STATES = [
@@ -105,7 +115,7 @@ const tocItems = [
 ];
 
 // FAQ items for rich snippets
-const faqItems = [
+const faqItems = (congress: string, years: { start: number; end: number }) => [
   {
     question: 'How many members are in Congress?',
     answer:
@@ -118,8 +128,7 @@ const faqItems = [
   },
   {
     question: 'What is the current Congress?',
-    answer:
-      'The current Congress is the 119th Congress, which began on January 3, 2025 and will end on January 3, 2027.',
+    answer: `The current Congress is the ${congress}, which began on January 3, ${years.start} and will end on January 3, ${years.end}.`,
   },
   {
     question: 'How do I find my representatives?',
@@ -129,13 +138,15 @@ const faqItems = [
 ];
 
 export default function CongressHubPage() {
+  const congress = currentCongressLabel();
+  const years = currentCongressYears();
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Structured Data */}
       <GovernmentOrganizationSchema
         name="United States Congress"
         url="https://civdotiq.org/congress"
-        description="The legislative branch of the United States federal government, composed of the Senate and House of Representatives. The 119th Congress has 535 voting members (100 Senators and 435 Representatives) and 6 non-voting delegates."
+        description={`The legislative branch of the United States federal government, composed of the Senate and House of Representatives. The ${congress} has 535 voting members (100 Senators and 435 Representatives) and 6 non-voting delegates.`}
         parentOrganization="United States Federal Government"
         subOrganization={[
           { name: 'United States Senate', url: 'https://civdotiq.org/congress#senate' },
@@ -154,7 +165,7 @@ export default function CongressHubPage() {
       <ItemListSchema
         name="State Congressional Delegations"
         url="https://civdotiq.org/congress"
-        description="All 50 state delegations in the 119th United States Congress"
+        description={`All 50 state delegations in the ${congress}`}
         items={STATES.map(s => ({
           name: `${s.name} Congressional Delegation`,
           url: `https://civdotiq.org/delegation/${s.code.toUpperCase()}`,
@@ -198,12 +209,12 @@ export default function CongressHubPage() {
             . Congress meets in the United States Capitol in Washington, D.C.
           </p>
           <p className="text-gray-700 mb-4">
-            The current <strong>119th Congress</strong> began on January 3, 2025. Congress has 535
-            voting members: 100 senators and 435 representatives, plus 6 non-voting delegates from
-            U.S. territories.
+            The current <strong>{congress}</strong> began on January 3, {years.start}. Congress has
+            535 voting members: 100 senators and 435 representatives, plus 6 non-voting delegates
+            from U.S. territories.
           </p>
 
-          {/* Live Stats Box — fetches from /api/congress/119th/stats */}
+          {/* Live Stats Box — counted from the current roster */}
           <CongressStatsBox />
         </section>
 
@@ -313,7 +324,7 @@ export default function CongressHubPage() {
 
         {/* FAQ Section with Schema */}
         <section id="faq">
-          <FAQSection faqs={faqItems} />
+          <FAQSection faqs={faqItems(congress, years)} />
         </section>
 
         {/* Contextual Footer - Ulm Style */}

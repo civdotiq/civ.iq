@@ -329,9 +329,9 @@ export async function fetchCampaignContributionsData(
 
 export async function fetchVotingRecordData(
   bioguideId: string,
-  chamber: 'House' | 'Senate'
+  chamber: 'House' | 'Senate',
+  congress: number = getCurrentCongressNumber()
 ): Promise<VotingRecordTemplateData> {
-  const congress = getCurrentCongressNumber();
   const [rawVotes, billsResponse] = await Promise.all([
     cachedFetch(
       `question:votes:${congress}:${bioguideId}`,
@@ -341,7 +341,7 @@ export async function fetchVotingRecordData(
           : batchVotingService.getSenateMemberVotes(bioguideId, congress, undefined, 20),
       VOTES_TTL
     ).catch(() => []),
-    getComprehensiveBillsByMember({ bioguideId }).catch(() => null),
+    getComprehensiveBillsByMember({ bioguideId, congress }).catch(() => null),
   ]);
 
   const votes = rawVotes.length
@@ -409,8 +409,11 @@ export async function fetchVotingRecordData(
   return { votes, bills };
 }
 
-export async function fetchBillsSponsoredData(bioguideId: string): Promise<BillsSponsoredData> {
-  const response = await getComprehensiveBillsByMember({ bioguideId }).catch(() => null);
+export async function fetchBillsSponsoredData(
+  bioguideId: string,
+  congress: number = getCurrentCongressNumber()
+): Promise<BillsSponsoredData> {
+  const response = await getComprehensiveBillsByMember({ bioguideId, congress }).catch(() => null);
 
   if (!response) {
     return { bills: [], sponsoredCount: 0, cosponsoredCount: 0 };

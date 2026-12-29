@@ -47,6 +47,7 @@ import {
   FORMER_MEMBER_RECORD_QUESTIONS,
   formerMemberFacts,
   isFormerMember,
+  memberRecordCongress,
 } from '@/features/representatives/utils/former-member';
 import { QuestionLayout } from '@/components/questions/QuestionLayout';
 import { RelatedQuestions } from '@/components/questions/RelatedQuestions';
@@ -94,6 +95,7 @@ import {
   votingRecordDates,
   type QuestionDates,
 } from '@/lib/questions/question-dates';
+import { currentCongressLabel, newCongressEmptyNote } from '@/lib/data/congressional-constants';
 
 export const revalidate = 3600;
 
@@ -171,7 +173,7 @@ function buildFaqAnswer(
     case 'bills-sponsored': {
       const count = data.billsSponsored?.sponsoredCount;
       if (count) {
-        return `${repName} has sponsored ${count} bill${count !== 1 ? 's' : ''} in the 119th Congress.`;
+        return `${repName} has sponsored ${count} bill${count !== 1 ? 's' : ''} in the ${currentCongressLabel()}.`;
       }
       return `Sponsored legislation for ${repName} is sourced from Congress.gov.`;
     }
@@ -186,10 +188,10 @@ function buildFaqAnswer(
           year: 'numeric',
           timeZone: 'UTC',
         });
-        return `${repName} has reported ${trades.length.toLocaleString()} stock trade${trades.length !== 1 ? 's' : ''} in the 119th Congress, most recently on ${latest}, according to STOCK Act periodic transaction reports.`;
+        return `${repName} has reported ${trades.length.toLocaleString()} stock trade${trades.length !== 1 ? 's' : ''} in the ${currentCongressLabel()}, most recently on ${latest}, according to STOCK Act periodic transaction reports.`;
       }
       if (data.stockTrades && !data.stockTrades.unavailable) {
-        return `CIV.IQ found no stock trades reported by ${repName} in the 119th Congress.`;
+        return `CIV.IQ found no stock trades reported by ${repName} in the ${currentCongressLabel()}.`;
       }
       return `Stock trade data for ${repName} is sourced from STOCK Act periodic transaction reports.`;
     }
@@ -205,7 +207,7 @@ function buildFaqAnswer(
     case 'committee-members': {
       const memberCount = data.committeeMembers?.committee?.members?.length ?? 0;
       if (memberCount > 0) {
-        return `The ${repName} has ${memberCount} members in the 119th Congress.`;
+        return `The ${repName} has ${memberCount} members in the ${currentCongressLabel()}.`;
       }
       return `Membership data for the ${repName} is sourced from Congress.gov.`;
     }
@@ -317,7 +319,7 @@ function computeConfidence(
       if (sponsored + cosponsored > 0) {
         return {
           score: 0.91,
-          basis: `Resolved ${sponsored} sponsored and ${cosponsored} cosponsored bills in the 119th Congress.`,
+          basis: `Resolved ${sponsored} sponsored and ${cosponsored} cosponsored bills in the ${currentCongressLabel()}.`,
         };
       }
       return {
@@ -336,13 +338,13 @@ function computeConfidence(
         const filings = new Set(trades.map(t => t.filingId)).size;
         return {
           score: 0.91,
-          basis: `Resolved ${trades.length.toLocaleString()} trades from ${filings.toLocaleString()} periodic transaction reports in the 119th Congress.`,
+          basis: `Resolved ${trades.length.toLocaleString()} trades from ${filings.toLocaleString()} periodic transaction reports in the ${currentCongressLabel()}.`,
         };
       }
       if (data.stockTrades && !data.stockTrades.unavailable) {
         return {
           score: 0.74,
-          basis: 'No periodic transaction reports found for trades in the 119th Congress.',
+          basis: `No periodic transaction reports found for trades in the ${currentCongressLabel()}.`,
         };
       }
       return { score: 0.4, basis: 'The financial disclosure source could not be reached.' };
@@ -699,6 +701,7 @@ export default async function QuestionPage({ params }: PageProps) {
   const question = fillPattern(template.questionPattern, entity);
   const relatedQuestions = computeRelatedQuestions(slug, entityId, name);
   const id = entityId.toUpperCase();
+  const congress = memberRecordCongress(rep);
 
   // Fetch template-specific data via direct service calls (no self-fetch).
   // donor-voting-alignment is intentionally NOT awaited here — its analyzer
@@ -724,13 +727,13 @@ export default async function QuestionPage({ params }: PageProps) {
       break;
     case 'voting-record':
       [voting, senateVoteFreshness, dates] = await Promise.all([
-        fetchVotingRecordData(id, rep.chamber),
+        fetchVotingRecordData(id, rep.chamber, congress),
         rep.chamber === 'Senate' ? getSenateVoteFreshness() : Promise.resolve(null),
         votingRecordDates(rep.chamber),
       ]);
       break;
     case 'bills-sponsored':
-      billsSponsored = await fetchBillsSponsoredData(id);
+      billsSponsored = await fetchBillsSponsoredData(id, congress);
       dates = billsSponsoredDates(billsSponsored);
       saveQuestionDates('bills-sponsored', id, dates);
       break;
@@ -767,6 +770,7 @@ export default async function QuestionPage({ params }: PageProps) {
           surname,
           votes: (voting?.votes?.votes ?? []).slice(0, RECENT_VOTES_SHOWN),
           hasLegislationSummary: Boolean(voting?.bills),
+          congress,
         })
       : slug === 'bills-sponsored'
         ? questionLede({
@@ -774,6 +778,7 @@ export default async function QuestionPage({ params }: PageProps) {
             name,
             surname,
             sponsoredCount: billsSponsored?.sponsoredCount ?? 0,
+            congress,
             asOf: billsSponsored?.fetchedAt,
             latest: latestSponsored
               ? {
@@ -833,6 +838,7 @@ export default async function QuestionPage({ params }: PageProps) {
           bills={voting.bills}
           fullRecord={{ href: `/representative/${id}/votes`, name }}
           senateVoteFreshness={senateVoteFreshness}
+          emptyNote={isFormerMember(rep.status) ? null : newCongressEmptyNote('roll-call votes')}
         />
       )}
       {slug === 'bills-sponsored' && billsSponsored && (

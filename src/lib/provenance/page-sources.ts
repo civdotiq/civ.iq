@@ -19,6 +19,7 @@ import { ACS_5YR_VINTAGE } from '@/lib/census-vintage';
 import { formatDateOnly } from '@/lib/utils/date-only';
 import { officialVoteRecordUrl } from '@/lib/votes/vote-links';
 import { registrySource } from './source-registry';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 const DATE = { month: 'short', day: 'numeric', year: 'numeric' } as const;
 const fmt = (value: string) => formatDateOnly(value, DATE);
@@ -278,7 +279,10 @@ export function districtPageSources(district: DistrictDetails): DataSource[] {
     );
   }
   sources.push(
-    registrySource('tigerweb', { covers: 'District map', asOf: '119th Congress boundaries' }),
+    registrySource('tigerweb', {
+      covers: 'District map',
+      asOf: `${currentCongressLabel()} boundaries`,
+    }),
     registrySource('gazetteer', {
       covers: 'Land area and neighboring districts',
       asOf: '2024 Gazetteer, 119th Congress districts',

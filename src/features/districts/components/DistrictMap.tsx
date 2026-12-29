@@ -6,6 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { loadMaplibre } from './maplibre-loader';
 import type { GeoJSON } from 'geojson';
 import logger from '@/lib/logging/simple-logger';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 interface DistrictMapProps {
   state: string;
@@ -519,8 +520,8 @@ export default function DistrictMap({ state, district }: DistrictMapProps) {
         <div className="mt-2 text-xs text-center">
           {isLiveCensusTiger ? (
             <span className="text-civiq-green font-medium">
-              Live from Census TIGER API • 119th Congress ({coordinateCount.toLocaleString()}{' '}
-              coordinate points)
+              Live from Census TIGER API • {currentCongressLabel()} (
+              {coordinateCount.toLocaleString()} coordinate points)
             </span>
           ) : isStateBoundary ? (
             <span className="text-civiq-blue font-medium">

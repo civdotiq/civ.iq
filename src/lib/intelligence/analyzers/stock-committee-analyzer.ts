@@ -51,6 +51,7 @@ import {
   SourceCollector,
   peerComparisonUnavailable,
 } from './shared';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 /** Redis cache TTL: 7 days */
 const CACHE_TTL = 7 * 24 * 60 * 60;
@@ -134,11 +135,11 @@ async function computeAndCache(
   const sc = new SourceCollector();
   sc.add(
     data.chamber === 'Senate' ? 'Congress Trading Monitor' : 'House Clerk disclosures',
-    '119th Congress',
+    currentCongressLabel(),
     data.totalTrades
   );
   sc.add('SEC EDGAR SIC codes', 'Current');
-  sc.add('Congress.gov committees', '119th Congress');
+  sc.add('Congress.gov committees', currentCongressLabel());
 
   const insight: StockCommitteeInsight = {
     bioguideId,

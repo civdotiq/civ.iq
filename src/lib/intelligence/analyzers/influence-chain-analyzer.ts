@@ -61,6 +61,7 @@ import {
   similarityRatio,
   validateTokenOverlap,
 } from '@civiq/entity-resolution';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 /** Redis cache TTL: 7 days */
 const CACHE_TTL = 7 * 24 * 60 * 60;
@@ -337,7 +338,7 @@ async function computeAndCache(
     '119th Congress'
   );
   sc.add('FEC itemized contributions aggregated by employer', `${getCurrentElectionCycle()} cycle`);
-  sc.add('Congress.gov roll calls', '119th Congress', votes.length);
+  sc.add('Congress.gov roll calls', currentCongressLabel(), votes.length);
 
   const insight: InfluenceChainInsight = {
     bioguideId,

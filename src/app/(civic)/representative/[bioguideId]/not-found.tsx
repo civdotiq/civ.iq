@@ -5,6 +5,7 @@
 
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 // robots: null drops the layout's "index, follow"; Next.js adds noindex to a 404.
 export const metadata: Metadata = {
@@ -85,7 +86,7 @@ export default function RepresentativeNotFound() {
               </li>
               <li className="flex items-start">
                 <span className="text-civiq-red mr-2">•</span>
-                The representative is not currently serving in the 119th Congress
+                The representative is not currently serving in the {currentCongressLabel()}
               </li>
               <li className="flex items-start">
                 <span className="text-civiq-red mr-2">•</span>

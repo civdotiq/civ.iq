@@ -12,7 +12,7 @@
  * Pattern: CivicAlignmentAnalyzer (cache check → parallel fetch → pre-compute → AI → fallback)
  */
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { getCurrentCongressNumber, currentCongressLabel } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { generateAIText } from '@/lib/ai/provider';
@@ -205,7 +205,7 @@ async function computeAndCache(
   const confidence = computeConfidence(fundingData, votingData, oversightData);
 
   const sc = new SourceCollector();
-  sc.add('Congress.gov', '119th Congress');
+  sc.add('Congress.gov', currentCongressLabel());
   sc.add('FEC individual filings', `${getCurrentElectionCycle()} cycle`);
   if (icInsight) sc.add('Senate LDA filings', '119th Congress');
 

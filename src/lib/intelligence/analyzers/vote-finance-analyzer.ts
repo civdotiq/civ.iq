@@ -46,6 +46,7 @@ import {
 } from './shared';
 import { fetchMemberBillVotes, type RawBillVote } from './member-bill-votes';
 import type { VoteFinanceInsight, IndustryCorrelation, PeerComparison } from '../types';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 /**
  * Outcome shape that carries a human-readable `unavailableReason` when the
@@ -214,7 +215,7 @@ async function computeAndCache(bioguideId: string, cacheKey: string): Promise<Vo
 
   const sc = new SourceCollector();
   sc.add('FEC individual filings', `${getCurrentElectionCycle()} cycle`);
-  sc.add('Congress.gov roll calls', '119th Congress', data.votes.length);
+  sc.add('Congress.gov roll calls', currentCongressLabel(), data.votes.length);
 
   const insight: VoteFinanceInsight = {
     bioguideId,
@@ -333,7 +334,7 @@ async function fetchData(bioguideId: string, timer?: PhaseTimer): Promise<FetchR
 
   if (!rawVotes.length || !contributions.length) {
     const unavailableReason = !rawVotes.length
-      ? 'No voting record available for the 119th Congress'
+      ? `No voting record available for the ${currentCongressLabel()}`
       : 'No FEC contribution data for this cycle';
     logger.info('[VoteFinance] Insufficient vote or finance data', {
       bioguideId,

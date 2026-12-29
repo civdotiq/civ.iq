@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { fmtInt, fmtPct } from '@/features/record-card/format';
 import { formatMoney, type ProfileSummary } from './types';
 import { SenateVoteFreshnessClient } from '@/components/votes/SenateVoteFreshnessClient';
+import { currentCongressLabel, newCongressEmptyNote } from '@/lib/data/congressional-constants';
 
 interface GlanceBandProps {
   summary: ProfileSummary | null;
@@ -107,8 +108,10 @@ export function GlanceBand({
           value={votes && votes > 0 ? fmtInt(votes) : '—'}
           caption={
             votes && votes > 0
-              ? (votesCaption(summary) ?? 'Votes cast, 119th Congress')
-              : unavailable
+              ? (votesCaption(summary) ?? `Votes cast, ${currentCongressLabel()}`)
+              : !failed && newCongressEmptyNote('votes')
+                ? `None yet in the ${currentCongressLabel()}`
+                : unavailable
           }
           loading={loading}
         />
@@ -117,7 +120,7 @@ export function GlanceBand({
           value={typeof sponsored === 'number' ? String(sponsored) : '—'}
           caption={
             typeof sponsored === 'number'
-              ? `${cosponsored && cosponsored > 0 ? `${cosponsored}${cosponsoredPlus} cosponsored · ` : ''}119th Congress`
+              ? `${cosponsored && cosponsored > 0 ? `${cosponsored}${cosponsoredPlus} cosponsored · ` : ''}${currentCongressLabel()}`
               : summary?.legislationUnavailable
                 ? 'Could not load — retry shortly'
                 : unavailable

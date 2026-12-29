@@ -20,13 +20,15 @@ import { generateElectionResults2024 } from './generators/election-results-2024'
 import { generateSenateStockTrades } from './generators/senate-stock-trades';
 import { generateLobbyingFilings } from './generators/lobbying-filings';
 import { generateFederalRegisterRules } from './generators/federal-register-rules';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 export const DATASET_REGISTRY: DatasetGenerator[] = [
   {
     slug: 'congress-members',
     name: 'Congress Members',
-    description:
-      'All current members of the 119th Congress with party, state, district, and contact info.',
+    get description() {
+      return `All current members of the ${currentCongressLabel()} with party, state, district, and contact info.`;
+    },
     source: 'congress-legislators',
     sourceUrl: 'https://github.com/unitedstates/congress-legislators',
     approximateRows: '~540',
@@ -78,7 +80,9 @@ export const DATASET_REGISTRY: DatasetGenerator[] = [
   {
     slug: 'recent-bills',
     name: 'Recent Bills',
-    description: 'The 250 most recently updated bills in the 119th Congress.',
+    get description() {
+      return `The 250 most recently updated bills in the ${currentCongressLabel()}.`;
+    },
     source: 'Congress.gov API',
     sourceUrl: 'https://api.congress.gov',
     approximateRows: '250',

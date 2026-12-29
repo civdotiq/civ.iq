@@ -16,6 +16,7 @@ import { GovernmentOrganizationSchema, BreadcrumbSchema } from '@/components/seo
 import { SITE_OG_IMAGES } from '@/lib/social/site-og-image';
 import { partyAdjective } from '@/lib/party-label';
 import { buildDistrictUrl } from '@/lib/helpers/url-builders';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 // ISR: Revalidate daily
 export const revalidate = 3600; // hourly: a new Congress changes these names
@@ -196,7 +197,7 @@ export default async function StateDelegationPage({ params }: PageProps) {
       {/* Structured Data for SEO */}
       <GovernmentOrganizationSchema
         name={`${stateName} Congressional Delegation`}
-        description={`All ${stateReps.length} members of the ${stateName} federal congressional delegation: ${senators.length} Senators and ${houseMembers.length} Representatives in the 119th Congress.`}
+        description={`All ${stateReps.length} members of the ${stateName} federal congressional delegation: ${senators.length} Senators and ${houseMembers.length} Representatives in the ${currentCongressLabel()}.`}
         url={`https://civdotiq.org/delegation/${normalizedCode.toUpperCase()}`}
         parentOrganization="United States Congress"
         member={delegationData.map(m => ({

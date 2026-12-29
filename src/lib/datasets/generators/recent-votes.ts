@@ -19,6 +19,7 @@
 import {
   getCurrentCongressNumber,
   getCurrentSessionNumber,
+  currentCongressLabel,
 } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import { getVoteDetailsService, UnifiedVoteDetail } from '@/lib/services/vote.service';
@@ -269,7 +270,7 @@ export async function generateRecentVotes(): Promise<DatasetResult> {
 
   return {
     metadata: {
-      name: 'Recent Votes (119th Congress)',
+      name: `Recent Votes (${currentCongressLabel()})`,
       slug: 'recent-votes',
       description: 'The 10 most recent roll-call vote summaries from each chamber of Congress.',
       source: 'Congress.gov API + Senate.gov XML',
@@ -305,7 +306,7 @@ export async function generateVotePositions(): Promise<DatasetResult> {
 
   return {
     metadata: {
-      name: 'Recent Vote Positions (119th Congress)',
+      name: `Recent Vote Positions (${currentCongressLabel()})`,
       slug: 'vote-positions',
       description:
         'Individual member voting positions for the 10 most recent roll-call votes in each chamber. One row per member per vote.',

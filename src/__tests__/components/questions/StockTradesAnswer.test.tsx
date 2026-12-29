@@ -24,7 +24,7 @@ jest.mock('@/lib/data-sources/senate-disclosure-service', () => ({
 jest.mock('@/lib/cache', () => ({ cachedFetch: jest.fn() }));
 
 import { StockTradesAnswer } from '@/components/questions/StockTradesAnswer';
-import { currentCongressTrades, STOCK_TRADES_SINCE } from '@/lib/questions/stock-trades';
+import { currentCongressTrades, stockTradesSince } from '@/lib/questions/stock-trades';
 import type { StockTrade } from '@/types/stock-trades';
 
 function makeTrade(overrides: Partial<StockTrade> = {}): StockTrade {
@@ -53,7 +53,8 @@ function makeTrade(overrides: Partial<StockTrade> = {}): StockTrade {
 
 describe('currentCongressTrades', () => {
   it('starts at the first day of the 119th Congress', () => {
-    expect(STOCK_TRADES_SINCE).toBe('2025-01-03');
+    expect(stockTradesSince(new Date('2026-12-29T12:00:00Z'))).toBe('2025-01-03');
+    expect(stockTradesSince(new Date('2027-01-03T17:00:00Z'))).toBe('2027-01-03');
   });
 
   it('keeps trades on or after 2025-01-03 and drops earlier ones', () => {

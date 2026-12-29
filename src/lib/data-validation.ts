@@ -72,7 +72,7 @@ const DATA_SOURCES: Record<string, DataSource> = {
     lastUpdated: '2024-01-01',
     updateFrequency: 'real-time',
     coverage: ['members', 'bills', 'votes', 'committees'],
-    limitations: ['119th Congress focus', 'Some member details incomplete'],
+    limitations: ['Current Congress only', 'Some member details incomplete'],
   },
   'fec-api': {
     name: 'Federal Election Commission API',

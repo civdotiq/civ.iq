@@ -20,7 +20,7 @@
  * Pattern: finance-jurisdiction-analyzer.ts
  */
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { getCurrentCongressNumber, currentCongressLabel } from '@/lib/data/congressional-constants';
 import { getGeneralElectionDay } from '@/lib/data/election-dates';
 import logger from '@/lib/logging/simple-logger';
 import { getRedisCache } from '@/lib/cache/redis-client';
@@ -548,7 +548,7 @@ async function generateNarrative(
 
   const userPrompt = `LEGISLATOR: ${data.name} (${data.party}-${data.state}), ${data.chamber}
 
-QUARTERLY PARTY ALIGNMENT (119th Congress):
+QUARTERLY PARTY ALIGNMENT (${currentCongressLabel()}):
 ${quarterLines}
 
 OVERALL TREND: ${overallTrend}
@@ -580,7 +580,7 @@ function buildStatisticalSummary(
 
   let summary =
     `${data.name} voted with their party ${avg}% of the time across ${quarters.length} quarters ` +
-    `of the 119th Congress. The overall trend is ${overallTrend}.`;
+    `of the ${currentCongressLabel()}. The overall trend is ${overallTrend}.`;
 
   if (shifts.length > 0) {
     const biggest = [...shifts].sort((a, b) => b.magnitude - a.magnitude)[0]!;

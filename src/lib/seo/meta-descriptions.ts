@@ -3,6 +3,8 @@
  * Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE files.
  */
 
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
+
 /** Google truncates meta descriptions past about 155 characters. */
 export const META_DESCRIPTION_MAX = 155;
 
@@ -80,8 +82,8 @@ export function memberProfileMetaDescription(opts: {
   const n = opts.committeeCount ?? 0;
   const committees = n > 0 ? ` Serves on ${n} committee${n === 1 ? '' : 's'}.` : '';
   return firstThatFits([
-    `${who}: voting record, campaign finance and bills in the 119th Congress.${committees}`,
-    `${who}: voting record, campaign finance and bills in the 119th Congress.`,
+    `${who}: voting record, campaign finance and bills in the ${currentCongressLabel()}.${committees}`,
+    `${who}: voting record, campaign finance and bills in the ${currentCongressLabel()}.`,
     `${who}: voting record, campaign finance and bills.`,
   ]);
 }

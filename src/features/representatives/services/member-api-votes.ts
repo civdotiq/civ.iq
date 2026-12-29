@@ -239,13 +239,14 @@ export async function toSenateApiVotes(
  */
 export async function getSenateApiVotes(
   bioguideId: string,
-  limit: number = 10
+  limit: number = 10,
+  congress: number = getCurrentCongressNumber()
 ): Promise<MemberApiVote[]> {
   const { batchVotingService } = await import('./batch-voting-service');
   // Newest votes across both sessions of the Congress (session undefined).
   const memberVotes = await batchVotingService.getSenateMemberVotes(
     bioguideId,
-    getCurrentCongressNumber(),
+    congress,
     undefined,
     limit
   );

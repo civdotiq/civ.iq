@@ -12,6 +12,7 @@ import { FileText, Calendar, ExternalLink, Search, Loader2 } from 'lucide-react'
 import { FloorActivity } from '@/features/legislation/components/FloorActivity';
 import { WitnessSearch } from '@/features/legislation/components/WitnessSearch';
 import { BillLifecycleChart } from '@/features/legislation/components/BillLifecycleChart';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 // Breadcrumb Navigation Component
 function BreadcrumbNav() {
@@ -165,8 +166,8 @@ function LegislationContent({ policyAreas }: { policyAreas: string[] }) {
           <h1 className="text-2xl sm:text-4xl font-bold text-center mb-4">Recent Legislation</h1>
 
           <p className="text-xl text-gray-600 text-center max-w-3xl mx-auto mb-8">
-            Browse the latest bills introduced in the 119th Congress. Click any bill to see
-            sponsors, cosponsors, and voting records.
+            Browse the latest bills introduced in the {currentCongressLabel()}. Click any bill to
+            see sponsors, cosponsors, and voting records.
           </p>
 
           {/* Floor Activity and Witnesses */}
@@ -355,7 +356,7 @@ function LegislationContent({ policyAreas }: { policyAreas: string[] }) {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500">
-                        <span>119th Congress</span>
+                        <span>{currentCongressLabel()}</span>
                         {bill.updateDate && (
                           <>
                             <span>•</span>

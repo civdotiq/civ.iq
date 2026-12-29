@@ -18,7 +18,11 @@
  *   noindexed page that points to the Biographical Directory.
  */
 
-import { getCongressDateRange, getServedCongressRange } from '@/lib/data/congressional-constants';
+import {
+  getCongressDateRange,
+  getCurrentCongressNumber,
+  getServedCongressRange,
+} from '@/lib/data/congressional-constants';
 import { analyzeTenure, type ServiceRun, type TenureTerm } from './tenure';
 
 type MemberStatus =
@@ -98,6 +102,19 @@ export function formerMemberFacts(
   }
 
   return { hasRecordOnSite, recordCongress, leftOffice, service };
+}
+
+/**
+ * The Congress whose votes and bills a member's pages show: the sitting one,
+ * or for a member who has left, the last served Congress they sat in.
+ */
+export function memberRecordCongress(
+  member: FormerMemberInput & { status?: MemberStatus },
+  now: Date = new Date()
+): number {
+  const sitting = getCurrentCongressNumber(now);
+  if (!isFormerMember(member.status)) return sitting;
+  return formerMemberFacts(member, now).recordCongress ?? sitting;
 }
 
 /** "U.S. House of Representatives" or "U.S. Senate". */

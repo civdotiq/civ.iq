@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SearchForm from '@/components/SearchForm';
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { getCurrentCongressNumber, currentCongressLabel } from '@/lib/data/congressional-constants';
 import styles from './page.module.css';
 
 // The homepage is the only page whose canonical is the bare origin; the root
@@ -197,7 +197,7 @@ function buildFeatureCards(counts: HomeCounts): FeatureCard[] {
       href: '/legislation',
       iconClass: styles.cardIconBlue,
       title: 'Bill Tracking',
-      desc: 'Follow legislation from the 119th Congress in real-time',
+      desc: `Follow legislation from the ${currentCongressLabel()} in real-time`,
       stat: counts.bills,
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5">

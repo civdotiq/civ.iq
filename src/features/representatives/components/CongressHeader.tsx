@@ -16,6 +16,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { HemicycleChart } from '@/components/visualizations/HemicycleChart';
+import { congressOrdinal, getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 
 interface CongressStatistics {
   total: {
@@ -109,7 +110,7 @@ export default function CongressHeader({
       case 'senate':
         return 'U.S. Senate';
       default:
-        return '119th United States Congress';
+        return `${congressOrdinal(getCurrentCongressNumber())} United States Congress`;
     }
   };
 

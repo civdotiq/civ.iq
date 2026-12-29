@@ -14,6 +14,8 @@ interface VotesTableProps {
   votes: ApiVote[];
   loading: boolean;
   totalLoaded: number;
+  /** Said instead of "Data unavailable" when nothing loaded for a known reason. */
+  emptyNote?: string | null;
 }
 
 const COLUMNS = '60px 96px minmax(0, 1fr) 84px 130px 120px 100px';
@@ -28,13 +30,17 @@ const POSITION_VARIANT: Record<
   'Not Voting': { variant: 'i', filled: false },
 };
 
-export function VotesTable({ votes, loading, totalLoaded }: VotesTableProps) {
+export function VotesTable({ votes, loading, totalLoaded, emptyNote }: VotesTableProps) {
   if (loading && votes.length === 0) {
     return <SkeletonRows />;
   }
 
   if (!loading && totalLoaded === 0) {
-    return <EmptyState message="Data unavailable — no roll-call votes returned for this member." />;
+    return (
+      <EmptyState
+        message={emptyNote ?? 'Data unavailable — no roll-call votes returned for this member.'}
+      />
+    );
   }
 
   if (votes.length === 0) {

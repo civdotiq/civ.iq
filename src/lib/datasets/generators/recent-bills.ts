@@ -10,7 +10,7 @@
  * Source: Congress.gov API v3.
  */
 
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { getCurrentCongressNumber, currentCongressLabel } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
 import type { DatasetResult, DatasetColumn } from '@/types/dataset';
 
@@ -115,10 +115,9 @@ export async function generateRecentBills(): Promise<DatasetResult> {
 
   return {
     metadata: {
-      name: 'Recent Bills (119th Congress)',
+      name: `Recent Bills (${currentCongressLabel()})`,
       slug: 'recent-bills',
-      description:
-        'The 250 most recently updated bills in the 119th Congress with status and latest actions.',
+      description: `The 250 most recently updated bills in the ${currentCongressLabel()} with status and latest actions.`,
       source: 'Congress.gov API',
       sourceUrl: 'https://api.congress.gov',
       generated: new Date().toISOString(),
@@ -133,9 +132,9 @@ export async function generateRecentBills(): Promise<DatasetResult> {
 function emptyResult(): DatasetResult {
   return {
     metadata: {
-      name: 'Recent Bills (119th Congress)',
+      name: `Recent Bills (${currentCongressLabel()})`,
       slug: 'recent-bills',
-      description: 'The 250 most recently updated bills in the 119th Congress.',
+      description: `The 250 most recently updated bills in the ${currentCongressLabel()}.`,
       source: 'Congress.gov API',
       sourceUrl: 'https://api.congress.gov',
       generated: new Date().toISOString(),

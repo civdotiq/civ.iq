@@ -27,6 +27,7 @@ import {
 import { trackInsightRun } from '@/lib/analytics/insight-tracker';
 import type { InsightBase } from '@/lib/intelligence/types';
 import type { GraphNeighborhood, GraphEdge } from '@/types/graph';
+import { currentCongressLabel } from '@/lib/data/congressional-constants';
 
 // ── Types ───────────────────────────────────────────────────────────
 
@@ -132,7 +133,8 @@ export async function analyzeTemporalProximity(
 
   const sc = new SourceCollector();
   if (donationEdges.length > 0) sc.add('FEC contributions', 'Recent', donationEdges.length);
-  if (voteEdges.length > 0) sc.add('Congress.gov roll calls', '119th Congress', voteEdges.length);
+  if (voteEdges.length > 0)
+    sc.add('Congress.gov roll calls', currentCongressLabel(), voteEdges.length);
   if (lobbyingEdges.length > 0)
     sc.add('Senate LDA filings', '119th Congress', lobbyingEdges.length);
 
