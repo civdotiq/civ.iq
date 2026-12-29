@@ -311,6 +311,38 @@ describe('getAllEnhancedRepresentatives', () => {
     expect(delegate?.role).toBe('Delegate');
   });
 
+  it('uses the later term when a House member moves to the Senate mid-Congress', async () => {
+    const baker = CURRENT_LEGISLATORS[1]!;
+    const moved = `${congressStart.getUTCFullYear() + 1}-11-30`;
+    mockGitHubFetch({
+      current: [
+        {
+          ...baker,
+          terms: [
+            { ...baker.terms[0]!, end: moved },
+            {
+              type: 'sen',
+              start: moved,
+              end: TERM_END,
+              state: 'TX',
+              party: 'Republican',
+              class: 2,
+            },
+          ],
+        },
+      ],
+    });
+
+    const [rep] = await getAllEnhancedRepresentatives();
+    expect(rep?.chamber).toBe('Senate');
+    expect(rep?.title).toBe('U.S. Senator');
+    expect(rep?.district).toBeUndefined();
+    expect(rep?.terms?.map(t => t.chamber)).toEqual(['Senate', 'House']);
+    const single = await getEnhancedRepresentative('B000002');
+    expect(single?.chamber).toBe('Senate');
+    expect(single?.terms?.[0]?.chamber).toBe('Senate');
+  });
+
   it('excludes members whose terms all ended before the sitting Congress', async () => {
     mockGitHubFetch({ current: [...CURRENT_LEGISLATORS, ...HISTORICAL_LEGISLATORS] });
 

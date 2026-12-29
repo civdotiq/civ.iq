@@ -20,7 +20,7 @@ import { cache, cachedFetch } from '@/lib/cache';
 import logger from '@/lib/logging/simple-logger';
 import yaml from 'js-yaml';
 import type { EnhancedRepresentative, RepresentativeRole } from '@/types/representative';
-import { filterCurrentCongress, isCurrentCongressTerm } from '@/lib/helpers/congress-validation';
+import { filterCurrentCongress, latestCurrentTerm } from '@/lib/helpers/congress-validation';
 import { getMemberStatus } from '@/lib/data/congressional-vacancies';
 import {
   getNextHouseElection,
@@ -969,9 +969,7 @@ export async function getEnhancedRepresentative(
         .filter(c => c.name) || [];
 
     // Get current term for 119th Congress (post-2023 redistricting)
-    const currentTerm =
-      legislator.terms.find(term => isCurrentCongressTerm(term)) ||
-      legislator.terms[legislator.terms.length - 1];
+    const currentTerm = latestCurrentTerm(legislator.terms);
 
     // Ensure we have a current term before proceeding
     if (!currentTerm) {
@@ -1013,7 +1011,8 @@ export async function getEnhancedRepresentative(
           lastTerm: legislator.terms[legislator.terms.length - 1],
         });
 
-        const processedTerms = legislator.terms
+        const processedTerms = [...legislator.terms]
+          .reverse() // newest first, also for two terms in one Congress
           .map(term => {
             // Extract congress number from years (approximate)
             const startYear = parseInt(term.start?.split('-')[0] || '0');
@@ -1261,9 +1260,7 @@ async function buildEnhancedRepresentatives(): Promise<EnhancedRepresentative[]>
       .map(legislator => {
         const bioguideId = legislator.id.bioguide;
         const social = socialMedia.find(s => s.bioguide === bioguideId);
-        const currentTerm =
-          legislator.terms.find(term => isCurrentCongressTerm(term)) ||
-          legislator.terms[legislator.terms.length - 1];
+        const currentTerm = latestCurrentTerm(legislator.terms);
 
         // Skip legislators without a current term
         if (!currentTerm) {
@@ -1333,7 +1330,8 @@ async function buildEnhancedRepresentatives(): Promise<EnhancedRepresentative[]>
           imageUrl: `/api/representative-photo/${legislator.id.bioguide}`, // Add photo URL
           yearsInOffice: calculateYearsInOffice(),
           nextElection: calculateNextElection(),
-          terms: legislator.terms
+          terms: [...legislator.terms]
+            .reverse() // newest first, also for two terms in one Congress
             .map(term => {
               // Extract congress number from years (approximate)
               const startYear = parseInt(term.start?.split('-')[0] || '0');
