@@ -104,5 +104,5 @@ export interface ZipShare {
 export interface ZipsResponse {
   districtId: string;
   zips: ZipShare[];
-  metadata: { timestamp: string; total: number };
+  metadata: { timestamp: string; total: number; note?: string };
 }

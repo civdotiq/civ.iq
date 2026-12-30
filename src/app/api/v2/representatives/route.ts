@@ -10,6 +10,9 @@ import {
   getAllCongressionalDistrictsForZip,
   isZipMultiDistrict,
 } from '@/lib/data/zip-district-mapping';
+import { zipDistrictsOutdated } from '@/lib/data/zip-redrawn-districts';
+import { zipAccuracyNoteFor } from '@/lib/backbone/zip-accuracy';
+import { rosterCacheControl } from '@/lib/cache/roster-ttl';
 import logger from '@/lib/logging/simple-logger';
 import type { EnhancedRepresentative, RepresentativeSummary } from '@/types/representative';
 
@@ -330,8 +333,14 @@ export async function GET(request: NextRequest) {
         formattedData = paginatedReps.map(rep => toSimpleFormat(rep));
     }
 
+    const redrawnState = query.zip
+      ? getAllCongressionalDistrictsForZip(query.zip).find(d => zipDistrictsOutdated(d.state))
+          ?.state
+      : undefined;
+
     const response = {
       success: true,
+      ...(redrawnState ? { accuracyNote: zipAccuracyNoteFor(redrawnState) } : {}),
       data: {
         representatives: formattedData,
         pagination: {
@@ -369,7 +378,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(response, {
       headers: {
-        'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800',
+        'Cache-Control': rosterCacheControl(86400, 172800),
       },
     });
   } catch (error) {

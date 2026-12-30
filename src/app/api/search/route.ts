@@ -12,6 +12,7 @@ import {
 import logger from '@/lib/logging/simple-logger';
 import { foldForSearch } from '@/lib/utils/fold-for-search';
 import { cache } from '@/lib/cache';
+import { rosterCacheControl, rosterTtl } from '@/lib/cache/roster-ttl';
 import { getServerBaseUrl } from '@/lib/server-url';
 import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { getMemberSponsoredCounts } from '@/lib/data-sources/member-sponsored-counts/load';
@@ -26,6 +27,7 @@ import {
   parseAddressComponents,
 } from '@/lib/census-geocoder';
 import { getZipAccuracyNote, type InputMode } from '@/lib/backbone/zip-accuracy';
+import { getAllCongressionalDistrictsForZip } from '@/lib/data/zip-district-mapping';
 import type { DataQuality } from '@/types/backbone-response';
 
 interface SearchFilters {
@@ -171,6 +173,9 @@ async function getBillsIntroducedLookup(): Promise<BillsIntroducedLookup> {
   };
 }
 
+/** A house number and street name, so more than a ZIP. */
+const STREET = /\d+\s+[A-Za-z]/;
+
 // Perform address-based search using geocoding
 async function performAddressSearch(filters: SearchFilters): Promise<SearchOutcome> {
   if (!filters.query) {
@@ -211,6 +216,8 @@ async function performAddressSearch(filters: SearchFilters): Promise<SearchOutco
     // Try to extract ZIP code first for faster lookup
     const addressComponents = parseAddressComponents(filters.query);
 
+    let zipOnly: SearchOutcome | null = null;
+
     // If we have a ZIP code, try direct ZIP lookup first
     if (addressComponents.zip) {
       try {
@@ -223,7 +230,11 @@ async function performAddressSearch(filters: SearchFilters): Promise<SearchOutco
           const zipData = await zipResponse.json();
           const zipReps = zipData.data?.representatives;
           if (!zipData.error && zipReps?.length > 0) {
-            return outcome(zipReps.map(toResult));
+            // With new lines the ZIP gives senators only; a street finds the House member.
+            zipOnly = outcome(zipReps.map(toResult));
+            if (zipData.data.primaryDistrict?.district !== '' || !STREET.test(filters.query)) {
+              return zipOnly;
+            }
           }
         }
       } catch (error) {
@@ -239,7 +250,7 @@ async function performAddressSearch(filters: SearchFilters): Promise<SearchOutco
     if ('error' in geocodeResult) {
       // Privacy: the query here is an address, so it is never logged.
       logger.warn('Address geocoding failed', { error: geocodeResult.error });
-      return none();
+      return zipOnly ?? none();
     }
 
     // Extract district information from geocode results
@@ -248,7 +259,7 @@ async function performAddressSearch(filters: SearchFilters): Promise<SearchOutco
       .filter((district): district is NonNullable<typeof district> => district !== null);
 
     if (districts.length === 0) {
-      return none();
+      return zipOnly ?? none();
     }
 
     // Get representatives for the found districts
@@ -642,7 +653,7 @@ export async function GET(request: NextRequest) {
       searchResults = await performSearch(filters);
       // Only cache non-empty results.
       if (searchResults.results && searchResults.results.length > 0) {
-        await cache.set(cacheKey, searchResults, 300); // 5 minutes
+        await cache.set(cacheKey, searchResults, rosterTtl(300)); // at most 5 minutes
       } else {
         // Privacy: the query may be a home address, so log only that one was given.
         logger.warn('Search returned zero results; skipping cache write', {
@@ -659,10 +670,14 @@ export async function GET(request: NextRequest) {
       if (!filters.query) return 'address';
       const components = parseAddressComponents(filters.query);
       const hasZip = !!components.zip;
-      const hasStreet = /\d+\s+[A-Za-z]/.test(filters.query);
+      const hasStreet = STREET.test(filters.query);
       return hasZip && !hasStreet ? 'zip' : 'address';
     })();
-    const accuracyNote = getZipAccuracyNote(inputMode);
+    const zip = filters.query ? parseAddressComponents(filters.query).zip : undefined;
+    const accuracyNote = getZipAccuracyNote(
+      inputMode,
+      zip ? getAllCongressionalDistrictsForZip(zip)[0]?.state : undefined
+    );
 
     // BackboneResponse envelope. ZIP-resolved queries are never 'complete'
     // (approximate join); an authoritative query with zero hits is 'empty'.
@@ -695,7 +710,7 @@ export async function GET(request: NextRequest) {
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+          'Cache-Control': rosterCacheControl(300, 600),
         },
       }
     );

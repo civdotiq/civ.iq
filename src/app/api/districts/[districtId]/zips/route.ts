@@ -10,9 +10,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
 import { ZIP_TO_DISTRICT_MAP_119TH } from '@/lib/data/zip-district-mapping-119th';
+import { zipDistrictsOutdated } from '@/lib/data/zip-redrawn-districts';
+import { rosterCacheControl } from '@/lib/cache/roster-ttl';
 
-// ISR: revalidate daily — boundaries don't change inside a Congress.
-export const revalidate = 86400;
+// Hourly: ten states' districts change at noon on January 3, 2027.
+export const revalidate = 3600;
 
 interface ZipShare {
   zip: string;
@@ -67,7 +69,8 @@ export async function GET(
     const districtRaw = parsed[2].toUpperCase();
     const district = districtRaw === 'AL' ? 'AL' : districtRaw.padStart(2, '0');
 
-    const zips = buildZipsForDistrict(state, district);
+    const outdated = zipDistrictsOutdated(state);
+    const zips = outdated ? [] : buildZipsForDistrict(state, district);
     logger.info('District ZIPs lookup', { districtId, count: zips.length });
 
     return NextResponse.json(
@@ -77,12 +80,17 @@ export async function GET(
         metadata: {
           timestamp: new Date().toISOString(),
           total: zips.length,
+          ...(outdated
+            ? {
+                note: 'Data unavailable: this district has new lines as of January 3, 2027, and this ZIP list describes the old ones.',
+              }
+            : {}),
           source: 'OpenSourceActivismTech/us-zipcodes-congress · 119th Congress',
         },
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800',
+          'Cache-Control': rosterCacheControl(86400, 172800),
         },
       }
     );

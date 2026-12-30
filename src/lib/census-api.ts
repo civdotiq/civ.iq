@@ -5,6 +5,7 @@
 
 // Remove React cache import - not available in current Next.js version
 import { ZIP_TO_DISTRICT_MAP } from './data/zip-district-mapping';
+import { zipDistrictsOutdated } from './data/zip-redrawn-districts';
 import { findCongressionalDistrictLayer } from '@/lib/census-geocoder';
 import { currentOfficeholderVintage } from '@/lib/census-vintage';
 import { US_STATES } from '@/lib/data/us-states';
@@ -289,6 +290,15 @@ export const getCongressionalDistrictFromZip = async (
   const mapping = ZIP_TO_DISTRICT_MAP[zipCode];
   if (mapping) {
     const stateName = US_STATES[mapping.state as keyof typeof US_STATES] || mapping.state;
+    if (mapping.district === '') {
+      // New lines: the ZIP gives the state only
+      return {
+        state: mapping.state,
+        stateCode: mapping.state,
+        district: '',
+        districtName: stateName,
+      };
+    }
     const districtNumber =
       mapping.district === '00' ? 'At-Large' : parseInt(mapping.district, 10).toString();
 
@@ -308,7 +318,7 @@ export const getCongressionalDistrictFromZip = async (
 
   // Fall back to legacy hardcoded mapping
   const legacyMapping = ZIP_TO_DISTRICT[zipCode];
-  if (legacyMapping) {
+  if (legacyMapping && !zipDistrictsOutdated(legacyMapping.state)) {
     const stateName =
       US_STATES[legacyMapping.state as keyof typeof US_STATES] || legacyMapping.state;
     const districtNumber =
