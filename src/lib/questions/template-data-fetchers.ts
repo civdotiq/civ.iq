@@ -25,6 +25,7 @@ import { analyzeVoteFinance } from '@/lib/intelligence/analyzers/vote-finance-an
 import { analyzeLobbyingPipeline } from '@/lib/intelligence/analyzers/lobbying-pipeline-analyzer';
 import { getComprehensiveBillsByMember } from '@/services/congress/optimized-congress.service';
 import { batchVotingService } from '@/features/representatives/services/batch-voting-service';
+import { trackVoteLoad } from '@/features/representatives/services/vote-load';
 import { searchPolicyArea } from '@/lib/services/policy-area-search.service';
 import { getCommitteeDataService } from '@/lib/services/committee.service';
 import { fetchCommitteeActivity } from '@/lib/services/committee-activity.service';
@@ -143,8 +144,11 @@ export interface VotingRecordTemplateData {
       amendment?: { number: string; purpose?: string };
       nomination?: { number: string; description: string };
     }>;
+    /** How many votes this list holds (the newest 20 at most), not a career or session total. */
     totalResults: number;
   } | null;
+  /** Some or all votes failed to load: the list may be short, or empty by mistake. */
+  votesIncomplete: boolean;
   bills: {
     sponsored?: Array<{
       id?: string;
@@ -334,15 +338,27 @@ export async function fetchVotingRecordData(
   chamber: 'House' | 'Senate',
   congress: number = getCurrentCongressNumber()
 ): Promise<VotingRecordTemplateData> {
+  const load = trackVoteLoad();
   const [rawVotes, billsResponse] = await Promise.all([
     cachedFetch(
       `question:votes:${congress}:${bioguideId}`,
       () =>
         chamber === 'House'
-          ? batchVotingService.getHouseMemberVotes(bioguideId, congress, undefined, 20)
+          ? batchVotingService.getHouseMemberVotes(
+              bioguideId,
+              congress,
+              undefined,
+              20,
+              false,
+              load.onIncomplete
+            )
           : batchVotingService.getSenateMemberVotes(bioguideId, congress, undefined, 20),
-      VOTES_TTL
-    ).catch(() => []),
+      VOTES_TTL,
+      () => load.isComplete()
+    ).catch(() => {
+      load.onIncomplete(0, 20);
+      return [];
+    }),
     getComprehensiveBillsByMember({ bioguideId, congress }).catch(() => null),
   ]);
 
@@ -409,7 +425,7 @@ export async function fetchVotingRecordData(
     };
   }
 
-  return { votes, bills };
+  return { votes, bills, votesIncomplete: !load.isComplete() };
 }
 
 export async function fetchBillsSponsoredData(

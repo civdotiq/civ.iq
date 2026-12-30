@@ -160,7 +160,14 @@ describe('analyzeVoteFinance', () => {
     await analyzeVoteFinance('P000197');
 
     expect(mockGetHouseMemberVotes).toHaveBeenCalledTimes(1);
-    expect(mockGetHouseMemberVotes).toHaveBeenCalledWith('P000197', 119, undefined, 120);
+    expect(mockGetHouseMemberVotes).toHaveBeenCalledWith(
+      'P000197',
+      119,
+      undefined,
+      120,
+      false,
+      expect.any(Function)
+    );
   });
 
   it('classifies votes by sector', async () => {

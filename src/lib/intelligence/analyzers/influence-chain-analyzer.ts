@@ -291,6 +291,8 @@ async function computeAndCache(
 
   // 5. Fetch and classify votes
   const votes = await fetchAndClassifyVotes(bioguideId, rep.chamber);
+  // Not a finding of zero chains, so nothing is recorded or saved.
+  if (!votes) return null;
 
   // 6. (Text similarity — null for now)
 
@@ -806,9 +808,10 @@ function selectChainCandidates(
 async function fetchAndClassifyVotes(
   bioguideId: string,
   chamber: 'House' | 'Senate'
-): Promise<ClassifiedVote[]> {
+): Promise<ClassifiedVote[] | null> {
   try {
     const rawVotes = await fetchVotes(bioguideId, chamber);
+    if (!rawVotes) return null;
     if (rawVotes.length === 0) return [];
 
     const classified: ClassifiedVote[] = [];
@@ -839,11 +842,11 @@ async function fetchAndClassifyVotes(
       bioguideId,
       error: (error as Error).message,
     });
-    return [];
+    return null;
   }
 }
 
-function fetchVotes(bioguideId: string, chamber: 'House' | 'Senate'): Promise<RawVote[]> {
+function fetchVotes(bioguideId: string, chamber: 'House' | 'Senate'): Promise<RawVote[] | null> {
   return fetchMemberBillVotes(bioguideId, chamber, MAX_VOTES, '[InfluenceChain]');
 }
 

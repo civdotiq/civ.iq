@@ -23,6 +23,7 @@ import {
   getEnhancedRepresentative,
 } from '@/features/representatives/services/congress.service';
 import { batchVotingService } from '@/features/representatives/services/batch-voting-service';
+import { trackVoteLoad } from '@/features/representatives/services/vote-load';
 import {
   getBillsSummary,
   getComprehensiveBillsByMember,
@@ -333,6 +334,7 @@ async function fetchVotingData(
   bioguideId: string,
   chamber: 'House' | 'Senate'
 ): Promise<BriefVoting> {
+  const load = trackVoteLoad();
   const empty: BriefVoting = {
     totalVotes: 0,
     partyAlignmentPct: null,
@@ -349,7 +351,9 @@ async function fetchVotingData(
             bioguideId,
             getCurrentCongressNumber(),
             undefined,
-            200
+            200,
+            false,
+            load.onIncomplete
           )
         : batchVotingService.getSenateMemberVotes(
             bioguideId,
@@ -359,6 +363,9 @@ async function fetchVotingData(
           ),
       getBillsSummary(bioguideId).catch(() => null),
     ]);
+
+    // The brief states a vote count and a missed share, and is kept for a day.
+    if (!load.isUsableSample()) throw new Error('Votes could not be loaded');
 
     // Compute missed vote percentage from "Not Voting" positions
     let missedVotePct: number | null = null;
@@ -400,6 +407,8 @@ async function fetchVotingData(
       bioguideId,
       error: (error as Error).message,
     });
+    // No brief is better than one that says the member cast no votes.
+    if (!load.isUsableSample()) throw error;
     return empty;
   }
 }

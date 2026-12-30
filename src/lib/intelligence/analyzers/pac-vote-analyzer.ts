@@ -24,6 +24,10 @@ import { categorizePACByName, IndustrySector } from '@/lib/fec/industry-taxonomy
 import { resolveCommitteeRecipients } from '@/lib/fec/recipient-resolver';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
 import { batchVotingService } from '@/features/representatives/services/batch-voting-service';
+import {
+  trackVoteLoad,
+  type OnIncompleteVotes,
+} from '@/features/representatives/services/vote-load';
 import { getPolicyAreasForSector } from '@/lib/connections/policy-area-map';
 import {
   getCurrentElectionCycle,
@@ -143,6 +147,7 @@ async function computeAndCache(
     records: recipientVotes,
     billIdsByRecipient,
     freshestVoteDate,
+    votesLoaded,
   } = await fetchAndClassifyRecipientVotes(recipients, classification.sector);
 
   // Drop recipients below MIN_RELEVANT_VOTES
@@ -241,6 +246,10 @@ async function computeAndCache(
     source,
   };
 
+  // With a recipient's votes missing, the numbers are good enough to show once
+  // but not to keep for a week.
+  if (!votesLoaded) return insight;
+
   await cacheInsight(cacheKey, insight);
   await cacheAggregateYeaRate(committeeId, classification.sector, stats.aggregateYeaRate);
 
@@ -332,7 +341,9 @@ async function fetchAndClassifyRecipientVotes(
   records: PACRecipientVoteRecord[];
   billIdsByRecipient: Map<string, Set<string>>;
   freshestVoteDate: string | undefined;
+  votesLoaded: boolean;
 }> {
+  const load = trackVoteLoad();
   // Phase 1: fetch raw votes for every recipient in parallel. Each recipient
   // resolves independently, so a slow lookup no longer blocks the others.
   const fetched = await mapWithConcurrency(
@@ -340,12 +351,13 @@ async function fetchAndClassifyRecipientVotes(
     RECIPIENT_FETCH_CONCURRENCY,
     async recipient => {
       try {
-        return { recipient, rawVotes: await fetchRecipientRawVotes(recipient) };
+        return { recipient, rawVotes: await fetchRecipientRawVotes(recipient, load.onIncomplete) };
       } catch (error) {
         logger.warn('[PACVotes] Failed to fetch recipient votes', {
           bioguideId: recipient.bioguideId,
           error: (error as Error).message,
         });
+        load.onIncomplete(0, MAX_VOTES);
         return { recipient, rawVotes: [] as RecipientVotes };
       }
     }
@@ -376,7 +388,7 @@ async function fetchAndClassifyRecipientVotes(
     }
   }
 
-  return { records, billIdsByRecipient, freshestVoteDate };
+  return { records, billIdsByRecipient, freshestVoteDate, votesLoaded: load.isUsableSample() };
 }
 
 /**
@@ -384,13 +396,15 @@ async function fetchAndClassifyRecipientVotes(
  * Congress in one call (session undefined). Separate session-1 and session-2
  * fetches used to return the same votes twice.
  */
-async function fetchRecipientRawVotes(recipient: LinkedRecipient) {
+async function fetchRecipientRawVotes(recipient: LinkedRecipient, onIncomplete: OnIncompleteVotes) {
   return recipient.chamber === 'House'
     ? batchVotingService.getHouseMemberVotes(
         recipient.bioguideId,
         getCurrentCongressNumber(),
         undefined,
-        MAX_VOTES
+        MAX_VOTES,
+        false,
+        onIncomplete
       )
     : batchVotingService.getSenateMemberVotes(
         recipient.bioguideId,

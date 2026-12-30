@@ -16,7 +16,6 @@
  */
 
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
-import { unstable_cache } from 'next/cache';
 import { Suspense, type ReactNode } from 'react';
 import { getCachedRepresentative } from '@/lib/questions/get-representative';
 import { getCachedCommitteeLookup } from '@/lib/questions/get-committee';
@@ -95,6 +94,7 @@ import {
   votingRecordDates,
   type QuestionDates,
 } from '@/lib/questions/question-dates';
+import { markDegradedRender } from '@/lib/degraded-render';
 import { currentCongressLabel, newCongressEmptyNote } from '@/lib/data/congressional-constants';
 
 export const revalidate = 3600;
@@ -109,13 +109,6 @@ export const maxDuration = 150;
 export async function generateStaticParams(): Promise<Array<{ slug: string; entityId: string }>> {
   return [];
 }
-
-// A render that couldn't reach the FEC must not be served for the full hour.
-// Next keeps the lowest revalidate seen during a render, so calling this
-// unstable_cache entry (revalidate 300) shortens just that render's ISR life.
-const markFecDegradedRender = unstable_cache(async () => true, ['ask-fec-degraded-render'], {
-  revalidate: 300,
-});
 
 interface PageProps {
   params: Promise<{ slug: string; entityId: string }>;
@@ -720,7 +713,7 @@ export default async function QuestionPage({ params }: PageProps) {
     case 'campaign-contributions':
       campaign = await fetchCampaignContributionsData(id, rep.state);
       if (campaign.financeUnavailable || campaign.industriesUnavailable) {
-        await markFecDegradedRender();
+        await markDegradedRender();
       }
       dates = campaignContributionsDates(campaign);
       saveQuestionDates('campaign-contributions', id, dates);
@@ -731,6 +724,7 @@ export default async function QuestionPage({ params }: PageProps) {
         rep.chamber === 'Senate' ? getSenateVoteFreshness() : Promise.resolve(null),
         votingRecordDates(rep.chamber),
       ]);
+      if (voting.votesIncomplete) await markDegradedRender();
       break;
     case 'bills-sponsored':
       billsSponsored = await fetchBillsSponsoredData(id, congress);
@@ -838,7 +832,13 @@ export default async function QuestionPage({ params }: PageProps) {
           bills={voting.bills}
           fullRecord={{ href: `/representative/${id}/votes`, name }}
           senateVoteFreshness={senateVoteFreshness}
-          emptyNote={isFormerMember(rep.status) ? null : newCongressEmptyNote('roll-call votes')}
+          emptyNote={
+            voting.votesIncomplete
+              ? 'Data unavailable: the votes could not be loaded from Congress.gov. Try again in a few minutes.'
+              : isFormerMember(rep.status)
+                ? null
+                : newCongressEmptyNote('roll-call votes')
+          }
         />
       )}
       {slug === 'bills-sponsored' && billsSponsored && (
