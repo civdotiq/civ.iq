@@ -17,6 +17,7 @@
 import type { RecordCardData } from './record-card-data';
 import type { SenateVoteFreshness } from '@/features/representatives/services/senate-vote-freshness';
 import { formatDateOnly } from '@/lib/utils/date-only';
+import { formatCycleYears, getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 
 const SHORT_DATE: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' };
 
@@ -130,10 +131,11 @@ export function renderRecordEmbed(
   }
 
   if (money) {
+    const cycleYears = `${formatCycleYears(money.cycle)} cycle`;
     const mixBase =
       money.smallDonorPct !== null && money.pacPct !== null
-        ? `${fmtPct(money.smallDonorPct)} small-donor · ${fmtPct(money.pacPct)} PAC`
-        : `${money.cycle - 1}–${String(money.cycle).slice(2)} cycle`;
+        ? `${fmtPct(money.smallDonorPct)} small-donor · ${fmtPct(money.pacPct)} PAC · ${cycleYears}`
+        : cycleYears;
     rows.push(
       `<div class="row"><div class="lbl">Raised this cycle<small>${esc(mixBase)}</small></div><div class="num">${fmtMoney(money.totalRaised)}</div></div>`
     );
@@ -142,7 +144,7 @@ export function renderRecordEmbed(
       `<div class="row"><div class="lbl">Campaign money</div><div class="empty">${
         data.moneyStatus === 'unavailable'
           ? 'FEC data temporarily unavailable'
-          : 'No FEC filings found this cycle'
+          : `No FEC filings found this cycle (${formatCycleYears(getCurrentElectionCycle())})`
       }</div></div>`
     );
   }

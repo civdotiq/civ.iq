@@ -32,6 +32,7 @@ import { termOrdinal } from '../record-card-data';
 import { ProvenancePopover } from './ProvenancePopover';
 import { MONEY_AND_VOTES_CAVEAT, ROLL_CALL_CAVEAT } from '@/lib/constants/standing-caveats';
 import { partyAdjective } from '@/lib/party-label';
+import { formatCycleYears, getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import { SenateVoteFreshness } from '@/components/votes/SenateVoteFreshness';
 import type { SenateVoteFreshness as VoteFreshness } from '@/features/representatives/services/senate-vote-freshness';
 import { buildDistrictUrl, buildStatePageUrl } from '@/lib/helpers/url-builders';
@@ -425,12 +426,12 @@ function VotingSectionBlock({
 
 function MoneySection({ data }: { data: RecordCardData }) {
   const m = data.money;
-  const cycleLabel = m ? `FEC · ${m.cycle - 1}–${String(m.cycle).slice(2)} cycle` : 'FEC';
+  const cycleLabel = `FEC · ${formatCycleYears(m?.cycle ?? getCurrentElectionCycle())} cycle`;
 
   if (!m && data.moneyStatus === 'unavailable') {
     return (
       <div className="px-grid-3 py-grid-1">
-        <SectionTitle title="Campaign money" source="FEC" />
+        <SectionTitle title="Campaign money" source={cycleLabel} />
         <div className={`${HERO_ROW} ${GRID2}`}>
           <div className="text-base font-bold tracking-[0.025em]">Total raised this cycle</div>
           <EmptyCell>Data unavailable</EmptyCell>
@@ -445,7 +446,7 @@ function MoneySection({ data }: { data: RecordCardData }) {
   if (!m) {
     return (
       <div className="px-grid-3 py-grid-1">
-        <SectionTitle title="Campaign money" source="FEC" />
+        <SectionTitle title="Campaign money" source={cycleLabel} />
         <div className={`${HERO_ROW} ${GRID2}`}>
           <div className="text-base font-bold tracking-[0.025em]">Total raised this cycle</div>
           <EmptyCell>No campaign finance filings found for this cycle</EmptyCell>

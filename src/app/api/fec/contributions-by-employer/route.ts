@@ -5,6 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { fecApiService } from '@/lib/fec/fec-api-service';
+import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import logger from '@/lib/logging/simple-logger';
 
 export const dynamic = 'force-dynamic';
@@ -12,11 +13,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const candidateId = searchParams.get('candidateId');
-  const currentCycle = (() => {
-    const y = new Date().getFullYear();
-    return y % 2 === 0 ? y : y + 1;
-  })();
-  const cycle = parseInt(searchParams.get('cycle') || String(currentCycle), 10);
+  const cycle = parseInt(searchParams.get('cycle') || String(getCurrentElectionCycle()), 10);
   const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '25', 10) || 25, 1), 100);
 
   if (!candidateId) {

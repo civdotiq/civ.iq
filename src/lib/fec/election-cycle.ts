@@ -7,14 +7,29 @@
  * FEC election cycles are two-year periods named for the even year they end
  * in. Contributions in an odd year belong to the following even-year cycle.
  *
+ * "Current" means the cycle to show, not the one the calendar is in. On
+ * January 1 of an odd year the new cycle has no contribution data (asked for
+ * 2028 on 2026-12-30, schedule_a and schedule_b answered 404), while the last
+ * reports of the cycle that just ended are due as late as January 31. So the
+ * ended cycle stays current through April 30, and the new one takes over on
+ * May 1, after the first-quarter reports due April 15 have been processed.
+ * Dates are UTC, so every server and browser switches at the same moment.
+ *
  * Compute cycles from the clock, never hardcode them: a literal
  * `[2024, 2022, ...]` list kept every finance surface on the 2024 cycle
  * through most of the 2026 cycle.
  */
 
 export function getCurrentElectionCycle(now: Date = new Date()): number {
-  const year = now.getFullYear();
-  return year % 2 === 0 ? year : year + 1;
+  const year = now.getUTCFullYear();
+  if (year % 2 === 0) return year;
+  const beforeMay = now.getUTCMonth() < 4;
+  return beforeMay ? year - 1 : year + 1;
+}
+
+/** The two years a cycle covers: "2025–26" for 2026. */
+export function formatCycleYears(cycle: number): string {
+  return `${cycle - 1}–${String(cycle).slice(2)}`;
 }
 
 /**

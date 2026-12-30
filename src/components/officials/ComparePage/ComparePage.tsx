@@ -14,6 +14,7 @@ import type { CompareSidePayload } from './types';
 import { formatDateOnly } from '@/lib/utils/date-only';
 import { SenateVoteFreshnessClient } from '@/components/votes/SenateVoteFreshnessClient';
 import { currentCongressLabel } from '@/lib/data/congressional-constants';
+import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 
 interface ComparePageProps {
   bioguideA: string;
@@ -105,7 +106,7 @@ export function ComparePage({ bioguideA, bioguideB }: ComparePageProps) {
   const raisedB = b.finance?.totalRaised;
   const cashA = a.finance?.cashOnHand;
   const cashB = b.finance?.cashOnHand;
-  const cycleLabel = a.finance?.cycle ?? b.finance?.cycle ?? new Date().getFullYear();
+  const cycleLabel = a.finance?.cycle ?? b.finance?.cycle ?? getCurrentElectionCycle();
 
   return (
     <div

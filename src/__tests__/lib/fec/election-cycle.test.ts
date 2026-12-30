@@ -5,6 +5,7 @@
 
 import {
   findNewestCycleWithData,
+  formatCycleYears,
   getCurrentElectionCycle,
   getRecentElectionCycles,
 } from '@/lib/fec/election-cycle';
@@ -12,8 +13,24 @@ import {
 describe('election-cycle', () => {
   it('names the cycle for the even year it ends in', () => {
     expect(getCurrentElectionCycle(new Date(2026, 8, 22))).toBe(2026);
-    expect(getCurrentElectionCycle(new Date(2027, 0, 1))).toBe(2028);
     expect(getCurrentElectionCycle(new Date(2025, 5, 1))).toBe(2026);
+  });
+
+  it('keeps the cycle that just ended until May 1 of an odd year', () => {
+    const at = (iso: string) => getCurrentElectionCycle(new Date(iso));
+    expect(at('2026-12-31T23:59:59Z')).toBe(2026);
+    expect(at('2027-01-01T00:00:00Z')).toBe(2026);
+    expect(at('2027-04-30T23:59:59Z')).toBe(2026);
+    expect(at('2027-05-01T00:00:00Z')).toBe(2028);
+    expect(at('2028-01-01T00:00:00Z')).toBe(2028);
+    expect(getRecentElectionCycles(3, new Date('2027-01-04T12:00:00Z'))).toEqual([
+      2026, 2024, 2022,
+    ]);
+  });
+
+  it('names the two years a cycle covers', () => {
+    expect(formatCycleYears(2026)).toBe('2025–26');
+    expect(formatCycleYears(2000)).toBe('1999–00');
   });
 
   it('lists the current cycle first, then prior cycles newest-first', () => {
