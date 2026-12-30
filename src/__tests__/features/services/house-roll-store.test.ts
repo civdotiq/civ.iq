@@ -59,6 +59,8 @@ beforeEach(() => {
     if (url.includes('/bill/')) {
       return billOk ? json({ bill: { title: 'A Real Title' } }) : ({ ok: false } as Response);
     }
+    // Past the end of the list Congress.gov gives an empty page and the full count.
+    if (/offset=[1-9]/.test(url)) return json({ pagination: { count: 3 }, houseRollCallVotes: [] });
     const day = (n: number) => `2025-01-0${n + 2}T12:00:00Z`;
     return json({
       pagination: { count: 3 },
@@ -138,6 +140,47 @@ it('asks once more when Congress.gov hangs, instead of dropping the vote', async
   expect(hung).toBe(true);
   expect(circuitBreakers.congress.getStats().recentFailures).toBe(0);
   expect(votes.map(v => v.rollCallNumber)).toEqual([3, 2, 1]);
+});
+
+describe('a vote list Congress.gov is slow to build', () => {
+  const listCalls = () =>
+    (global.fetch as jest.Mock).mock.calls.filter(([u]) =>
+      /house-vote\/119\?.*offset=0/.test(String(u))
+    ).length;
+  /** The nth request for the list answers after delays[n] ms; "fail" throws at once. */
+  const listAnswers = (...delays: Array<number | 'fail'>) => {
+    const answer = (global.fetch as jest.Mock).getMockImplementation()!;
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      if (/house-vote\/119\?.*offset=0/.test(String(input))) {
+        const delay = delays.shift() ?? 0;
+        if (delay === 'fail') throw new Error('timed out');
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+      return answer(input);
+    }) as jest.Mock;
+  };
+  beforeEach(() => jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] }));
+  afterEach(() => {
+    jest.useRealTimers();
+    circuitBreakers.congress.forceClose();
+  });
+
+  it.each([
+    ['asks once when the answer is quick', [100], 1, 3],
+    ['keeps waiting for the first request while it sends a second', [8000, 20000], 2, 3],
+    ['takes the second answer when the first hangs', [60000, 500], 2, 3],
+    ['asks again at once after an error', ['fail', 100], 2, 3],
+    ['gives up only when both fail', ['fail', 'fail'], 2, 0],
+  ] as Array<[string, Array<number | 'fail'>, number, number]>)(
+    '%s',
+    async (_name, delays, calls, votes) => {
+      listAnswers(...delays);
+      const pending = votesOf('J000001');
+      await jest.advanceTimersByTimeAsync(9000);
+      expect(await pending).toHaveLength(votes);
+      expect(listCalls()).toBe(calls);
+    }
+  );
 });
 
 describe('when part of an answer fails to load', () => {
