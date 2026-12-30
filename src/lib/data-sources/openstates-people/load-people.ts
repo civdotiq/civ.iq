@@ -237,6 +237,16 @@ export async function getPeopleCorpusStatus(): Promise<PeopleCorpusStatus | null
   };
 }
 
+/**
+ * Changes with every roster build. Put it in the cache key of anything that
+ * stores a legislator's chamber or district, so a new roster (daily in January)
+ * replaces the saved copies at once instead of when they expire.
+ */
+export async function getRosterVersion(): Promise<string> {
+  const index = await loadIndex();
+  return index?.file.generatedAt ?? 'live';
+}
+
 /** Test seam: drop the memoized corpus so the next call re-reads it. */
 export function __resetPeopleCorpusCache(): void {
   cache = undefined;

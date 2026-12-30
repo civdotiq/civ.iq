@@ -15,7 +15,10 @@ import {
 import { monitorExternalApi } from '@/lib/monitoring/telemetry';
 import { getStateLegislatureMetadata } from '@/lib/data/static-state-legislatures';
 import { normalizeStateIdentifier } from '@/lib/data/us-states';
-import { getJurisdictionRoster } from '@/lib/data-sources/openstates-people/load-people';
+import {
+  getJurisdictionRoster,
+  getRosterVersion,
+} from '@/lib/data-sources/openstates-people/load-people';
 import { chamberBucket } from '@/lib/data-sources/openstates-people/adapt';
 import type { CorpusPerson } from '@/lib/data-sources/openstates-people/people-corpus';
 
@@ -564,7 +567,7 @@ export async function GET(
 
   try {
     // Use cached fetch with 60-minute TTL for state legislature data
-    const cacheKey = `state-legislature-${state.toUpperCase()}-${chamber || 'all'}-${party || 'all'}`;
+    const cacheKey = `state-legislature-${await getRosterVersion()}-${state.toUpperCase()}-${chamber || 'all'}-${party || 'all'}`;
     const TTL_60_MINUTES = 60 * 60;
 
     const legislatureData = await cachedFetch(
