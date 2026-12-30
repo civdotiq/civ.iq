@@ -1,3 +1,4 @@
+import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import type {
   CompareFinance,
   CompareOfficial,
@@ -180,7 +181,7 @@ interface FinanceEnvelope {
 
 function toFinance(envelope: FinanceEnvelope | null): CompareFinance | null {
   if (!envelope || envelope.error) return null;
-  const cycle = envelope.cycle ?? envelope.metadata?.dataFromCycle ?? new Date().getFullYear();
+  const cycle = envelope.cycle ?? envelope.metadata?.dataFromCycle ?? getCurrentElectionCycle();
   const sector = envelope.industrySectorBreakdown?.[0];
   const employer = envelope.industryBreakdown?.[0];
   let topIndustry: string | undefined;

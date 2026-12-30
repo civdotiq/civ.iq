@@ -36,6 +36,7 @@ import { FundingNarrative } from './FundingNarrative';
 import { generateFundingNarrative } from '@/lib/campaign-finance/narrative';
 import { GeographicBreakdown } from './GeographicBreakdown';
 import { DynamicFundraisingTrends } from '@/components/dynamic';
+import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 
 // Chart colors - using centralized brand palette
 const COLORS = CHART_COLORS;
@@ -483,12 +484,7 @@ export function CampaignFinanceVisualizer({
   const handleTabKeyDown = (
     e: React.KeyboardEvent,
     tabId:
-      | 'overview'
-      | 'charts'
-      | 'interest-groups'
-      | 'stock-trades'
-      | 'expenditures'
-      | 'contributions'
+      'overview' | 'charts' | 'interest-groups' | 'stock-trades' | 'expenditures' | 'contributions'
   ) => {
     const tabs: Array<
       'overview' | 'charts' | 'interest-groups' | 'stock-trades' | 'expenditures' | 'contributions'
@@ -718,9 +714,7 @@ export function CampaignFinanceVisualizer({
                 representativeName={representative?.name || 'Representative'}
                 party={
                   (representative?.party || 'Independent') as
-                    | 'Democrat'
-                    | 'Republican'
-                    | 'Independent'
+                    'Democrat' | 'Republican' | 'Independent'
                 }
                 totalRaised={totalRaised}
                 totalSpent={totalSpent}
@@ -728,7 +722,7 @@ export function CampaignFinanceVisualizer({
                 individualContributions={individualContributions}
                 pacContributions={pacContributions}
                 candidateContributions={candidateContributions}
-                cycle={currentCycleData?.cycle || new Date().getFullYear()}
+                cycle={currentCycleData?.cycle || getCurrentElectionCycle()}
               />
 
               {/* Fundraising Sources Breakdown */}
@@ -740,9 +734,7 @@ export function CampaignFinanceVisualizer({
                 candidateContributions={candidateContributions}
                 party={
                   (representative?.party || 'Independent') as
-                    | 'Democrat'
-                    | 'Republican'
-                    | 'Independent'
+                    'Democrat' | 'Republican' | 'Independent'
                 }
               />
 

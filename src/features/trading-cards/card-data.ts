@@ -12,6 +12,7 @@
 
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
 import { bioguideToFECMapping } from '@/lib/data/bioguide-fec-mapping';
+import { formatCycleYears } from '@/lib/fec/election-cycle';
 import { fecApiService } from '@/lib/fec/fec-api-service';
 import logger from '@/lib/logging/simple-logger';
 import type {
@@ -337,9 +338,8 @@ function deriveFocusAreas(committees?: Array<{ name: string }>): string[] {
 export async function fetchRecordSummaryCardData(
   bioguideId: string
 ): Promise<import('./types').RecordSummaryCardData | null> {
-  const { getRecordCardData, termOrdinal } = await import(
-    '@/features/record-card/record-card-data'
-  );
+  const { getRecordCardData, termOrdinal } =
+    await import('@/features/record-card/record-card-data');
   const data = await getRecordCardData(bioguideId);
   if (!data) return null;
 
@@ -402,8 +402,8 @@ export async function fetchRecordSummaryCardData(
       label: 'Raised this cycle',
       baseline:
         money.smallDonorPct !== null && money.pacPct !== null
-          ? `${fmtPct(money.smallDonorPct)} small-donor · ${fmtPct(money.pacPct)} PAC`
-          : `${money.cycle - 1}–${String(money.cycle).slice(2)} cycle`,
+          ? `${fmtPct(money.smallDonorPct)} small-donor · ${fmtPct(money.pacPct)} PAC · ${formatCycleYears(money.cycle)}`
+          : `${formatCycleYears(money.cycle)} cycle`,
     });
   }
 

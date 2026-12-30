@@ -13,6 +13,7 @@ import logger from '@/lib/logging/simple-logger';
 import { LoadingState } from '@/components/shared/ui/LoadingState';
 import { formatCurrency } from '@/lib/utils';
 import { currentCongressLabel } from '@/lib/data/congressional-constants';
+import { formatCycleYears, getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 
 interface SearchFilters {
   query: string;
@@ -109,6 +110,7 @@ export function AdvancedSearch() {
   const [results, setResults] = useState<Representative[]>([]);
   const [billsAsOf, setBillsAsOf] = useState<string | null>(null);
   const [fundraising, setFundraising] = useState<FundraisingMeta | null>(null);
+  const cycleYears = formatCycleYears(fundraising?.cycle ?? getCurrentElectionCycle());
   const [loading, setLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [resultCount, setResultCount] = useState(0);
@@ -484,7 +486,7 @@ export function AdvancedSearch() {
               <p className="mt-2 text-xs text-gray-600">
                 {fundraising
                   ? `Total receipts in FEC filings for the ${fundraising.cycle - 1}–${String(fundraising.cycle).slice(2)} cycle, as on each Record Card. Senators not up for election file twice a year, so their latest report can be older. Source: FEC. Covers ${fundraising.membersCovered} of ${fundraising.totalMembers} members; the rest are left out of this filter until their data is refreshed.`
-                  : 'Total receipts in FEC filings this cycle. Fundraising data is currently unavailable.'}
+                  : `Total receipts in FEC filings this cycle (${cycleYears}). Fundraising data is currently unavailable.`}
               </p>
             </div>
           </div>
@@ -511,7 +513,7 @@ export function AdvancedSearch() {
             <option value="name">Name (A-Z)</option>
             <option value="yearsInOffice">Years in office</option>
             <option value="billsIntroduced">Bills introduced</option>
-            <option value="raised">Raised this cycle</option>
+            <option value="raised">Raised this cycle ({cycleYears})</option>
           </select>
         </div>
       </div>
@@ -595,7 +597,7 @@ export function AdvancedSearch() {
                         {rep.raisedThisCycle !== null && (
                           <span className="flex items-center gap-1">
                             <DollarSign className="w-4 h-4" />
-                            {formatCurrency(rep.raisedThisCycle)} raised this cycle
+                            {formatCurrency(rep.raisedThisCycle)} raised this cycle ({cycleYears})
                             {rep.raisedThroughDate
                               ? ` (FEC, through ${formatAsOf(rep.raisedThroughDate)})`
                               : ' (FEC)'}

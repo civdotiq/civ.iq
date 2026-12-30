@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { fecApiService } from '@/lib/fec/fec-api-service';
+import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import { getFECIdFromBioguide } from '@/lib/data/bioguide-fec-mapping';
 import {
   forEachFilingForOrganization,
@@ -47,11 +48,7 @@ export function registerFinanceTools(server: McpServer): void {
           };
         }
 
-        const electionCycle =
-          cycle ??
-          (new Date().getFullYear() % 2 === 0
-            ? new Date().getFullYear()
-            : new Date().getFullYear() + 1);
+        const electionCycle = cycle ?? getCurrentElectionCycle();
 
         const summary = await fecApiService.getFinancialSummary(fecId, electionCycle);
         if (!summary) {

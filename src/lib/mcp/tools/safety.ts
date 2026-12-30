@@ -46,6 +46,7 @@ import {
 } from '@/lib/data-sources/lda-corpus/committee-lobbying';
 import type { CommitteeLobbyingData } from '@/lib/data-sources/senate-lobbying-api';
 import { fecApiService } from '@/lib/fec/fec-api-service';
+import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import { READ_ONLY_EXTERNAL } from '@/lib/mcp/tool-annotations';
 import { coverageOf } from '@/lib/mcp/tools/coverage';
 import logger from '@/lib/logging/simple-logger';
@@ -682,11 +683,10 @@ export function registerSafetyTools(server: McpServer): void {
         let contributionContext: unknown = null;
         if (fecId) {
           try {
-            const electionCycle =
-              new Date().getFullYear() % 2 === 0
-                ? new Date().getFullYear()
-                : new Date().getFullYear() + 1;
-            contributionContext = await fecApiService.getFinancialSummary(fecId, electionCycle);
+            contributionContext = await fecApiService.getFinancialSummary(
+              fecId,
+              getCurrentElectionCycle()
+            );
           } catch (e) {
             logger.warn('FEC contribution lookup failed', {
               error: (e as Error).message,

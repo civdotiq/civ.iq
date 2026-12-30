@@ -29,6 +29,7 @@ import { computeBillLobbyingSimilarity } from '../embeddings/bill-lobbying-simil
 import { senateLobbyingAPI } from '@/lib/data-sources/senate-lobbying-api';
 import { reportedFilingAmount } from '@/lib/data-sources/lda-filing-amounts';
 import { findFinalPassageVote } from '@/lib/votes/final-passage-vote';
+import { formatCycleYears } from '@/lib/fec/election-cycle';
 import {
   getCurrentElectionCycle,
   findCommitteeMapping,
@@ -804,7 +805,7 @@ function buildStatisticalNarrative(
     );
   } else if (sponsor) {
     const totalContext = sponsorFundingContext
-      ? ` Total raised this cycle: ${formatCompactDollars(sponsorFundingContext.totalRaised)}.`
+      ? ` Total raised this cycle (${formatCycleYears(sponsorFundingContext.cycle)}): ${formatCompactDollars(sponsorFundingContext.totalRaised)}.`
       : '';
     parts.push(
       `${sponsor.sectorDonationPercentage.toFixed(1)}% of ${sponsor.name}'s itemized individual donations came from people in ${sectorList} sectors.${totalContext}`
