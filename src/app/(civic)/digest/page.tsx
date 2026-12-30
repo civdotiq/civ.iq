@@ -86,7 +86,7 @@ export default async function DigestIndexPage() {
               </h2>
               <span className="text-xs text-gray-400">
                 {featured.votes.length} vote{featured.votes.length === 1 ? '' : 's'} ·{' '}
-                {featured.bills.length} bill{featured.bills.length === 1 ? '' : 's'}
+                {featured.bills.length} bill{featured.bills.length === 1 ? '' : 's'} listed
               </span>
             </div>
 

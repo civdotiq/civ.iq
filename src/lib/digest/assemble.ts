@@ -78,6 +78,10 @@ const RECENT_DAYS = 4;
 const NEW_CONGRESS_DAYS = 45;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MAX_BILLS = 15;
+const BILL_PAGE_SIZE = 250;
+const BILL_PAGE_CONCURRENCY = 6;
+/** More than a whole Congress of bills (about 70 pages). */
+const MAX_BILL_PAGES = 100;
 /** Look further back in the vote list for older archive weeks. */
 const VOTE_LOOKBACK_BASE = 60;
 const VOTE_LOOKBACK_PER_WEEK = 30;
@@ -230,76 +234,139 @@ interface CongressBillListItem {
   latestAction?: { actionDate?: string; text?: string };
 }
 
+interface WeekBills {
+  bills: DigestBill[];
+  failed: boolean;
+  /** False when part of the list did not load: show it, but ask again. */
+  settled: boolean;
+}
+
+/**
+ * The bills that got furthest, of those whose latest action was in the week.
+ * At most MAX_BILLS of what can be hundreds: a selection, never a count.
+ */
 async function fetchWeekBills(
   weekStart: Date,
   weekEnd: Date,
-  congresses: number[]
-): Promise<{ bills: DigestBill[]; failed: boolean }> {
+  congresses: number[],
+  ttlSeconds: number
+): Promise<WeekBills> {
   const parts = await Promise.all(
-    congresses.map(congress => fetchCongressBills(weekStart, weekEnd, congress))
+    congresses.map(async (congress): Promise<WeekBills> => {
+      let settled = true;
+      try {
+        // The same for every state, so it is read once per week.
+        const bills = await cachedFetch<DigestBill[]>(
+          `digest:week-bills:v1:${congress}:${isoDate(weekStart)}`,
+          async () => {
+            const read = await fetchCongressBills(weekStart, weekEnd, congress);
+            settled = read.complete;
+            return furthestBills(read.bills);
+          },
+          ttlSeconds,
+          () => settled
+        );
+        return { bills, failed: bills.length === 0 && !settled, settled };
+      } catch (error) {
+        logger.warn('Digest bills fetch failed', {
+          congress,
+          error: error instanceof Error ? error.message : String(error),
+        });
+        return { bills: [], failed: true, settled: false };
+      }
+    })
   );
-  const all = parts.flatMap(part => part.bills);
-  // With two Congresses in the week, the bills that got furthest come first, so
-  // the first day's introductions don't crowd out the last bills to pass.
-  const bills = congresses.length > 1 ? orderBills(all).map(({ stage: _, ...bill }) => bill) : all;
+  const bills = await attachBillSummaries(furthestBills(parts.flatMap(part => part.bills)));
   return {
-    bills: await attachBillSummaries(bills.slice(0, MAX_BILLS)),
-    failed: parts.some(part => part.failed),
+    bills,
+    failed: bills.length === 0 && parts.some(part => part.failed),
+    settled: parts.every(part => part.settled),
   };
 }
 
+function furthestBills(bills: DigestBill[]): DigestBill[] {
+  return orderBills(bills)
+    .slice(0, MAX_BILLS)
+    .map(({ stage: _, ...bill }) => bill);
+}
+
+/**
+ * Every bill whose latest action fell in the week. Congress.gov can't filter by
+ * action date, but a bill is always updated on or after its latest action, so
+ * reading everything updated since the week began misses none.
+ * Throws when the first page can't be read.
+ */
 async function fetchCongressBills(
   weekStart: Date,
   weekEnd: Date,
   congress: number
-): Promise<{ bills: DigestBill[]; failed: boolean }> {
+): Promise<{ bills: DigestBill[]; complete: boolean }> {
   const apiKey = process.env.CONGRESS_API_KEY;
-  if (!apiKey) return { bills: [], failed: true };
+  if (!apiKey) throw new Error('CONGRESS_API_KEY is not set');
 
-  try {
-    const url = `https://api.congress.gov/v3/bill/${congress}?limit=250&sort=updateDate+desc&format=json`;
-    const response = await fetch(url, {
-      headers: { 'X-API-Key': apiKey },
-      signal: AbortSignal.timeout(30000),
-    });
-    if (!response.ok) {
-      logger.warn('Digest bills fetch failed', { status: response.status });
-      return { bills: [], failed: true };
-    }
-    const json = (await response.json()) as { bills?: CongressBillListItem[] };
+  const startIso = isoDate(weekStart);
+  const endIso = isoDate(weekEnd);
 
-    const startIso = isoDate(weekStart);
-    const endIso = isoDate(weekEnd);
-    const bills = (json.bills ?? [])
-      .filter(b => {
-        const action = b.latestAction?.actionDate;
-        return Boolean(action && action >= startIso && action <= endIso);
-      })
-      .map(b => {
-        const type = b.type.toLowerCase();
-        const slug = BILL_SLUGS[type];
-        return {
-          billId: `${b.congress}-${type}-${b.number}`,
-          congress: b.congress,
-          type: b.type,
-          number: b.number,
-          title: b.title,
-          latestActionDate: b.latestAction?.actionDate ?? '',
-          latestActionText: b.latestAction?.text ?? '',
-          introducedDate: b.introducedDate,
-          congressDotGovUrl: slug
-            ? `https://www.congress.gov/bill/${b.congress}th-congress/${slug}/${b.number}`
-            : undefined,
+  const readPage = async (page: number) => {
+    const url =
+      `https://api.congress.gov/v3/bill/${congress}?limit=${BILL_PAGE_SIZE}` +
+      `&offset=${page * BILL_PAGE_SIZE}&sort=updateDate+asc` +
+      `&fromDateTime=${startIso}T00:00:00Z&format=json`;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await fetch(url, {
+          headers: { 'X-API-Key': apiKey },
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!response.ok) throw new Error(`Congress.gov answered ${response.status}`);
+        return (await response.json()) as {
+          bills?: CongressBillListItem[];
+          pagination?: { count?: number };
         };
-      });
+      } catch (error) {
+        if (attempt === 2) throw error;
+      }
+    }
+  };
 
-    return { bills, failed: false };
-  } catch (error) {
-    logger.warn('Digest bills fetch threw', {
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return { bills: [], failed: true };
+  const first = await readPage(0);
+  const pageCount = Math.ceil((first.pagination?.count ?? 0) / BILL_PAGE_SIZE);
+  const items = [...(first.bills ?? [])];
+  let complete = pageCount <= MAX_BILL_PAGES;
+  for (let page = 1; page < Math.min(pageCount, MAX_BILL_PAGES); page += BILL_PAGE_CONCURRENCY) {
+    const wave = Array.from(
+      { length: Math.min(BILL_PAGE_CONCURRENCY, Math.min(pageCount, MAX_BILL_PAGES) - page) },
+      (_, i) => readPage(page + i).catch(() => null)
+    );
+    for (const result of await Promise.all(wave)) {
+      if (result?.bills) items.push(...result.bills);
+      else complete = false;
+    }
   }
+
+  // A bill updated while we read can appear on two pages.
+  const bills = new Map<string, DigestBill>();
+  for (const b of items) {
+    const action = b.latestAction?.actionDate;
+    if (!action || action < startIso || action > endIso) continue;
+    const type = b.type.toLowerCase();
+    const slug = BILL_SLUGS[type];
+    const billId = `${b.congress}-${type}-${b.number}`;
+    bills.set(billId, {
+      billId,
+      congress: b.congress,
+      type: b.type,
+      number: b.number,
+      title: b.title,
+      latestActionDate: action,
+      latestActionText: b.latestAction?.text ?? '',
+      introducedDate: b.introducedDate,
+      congressDotGovUrl: slug
+        ? `https://www.congress.gov/bill/${b.congress}th-congress/${slug}/${b.number}`
+        : undefined,
+    });
+  }
+  return { bills: [...bills.values()], complete };
 }
 
 /**
@@ -485,7 +552,7 @@ async function fetchDelegation(
 }
 
 function issueCacheKey(stateCode: string, weekId: string): string {
-  return `digest:issue:v7:${stateCode}:${weekId}`;
+  return `digest:issue:v8:${stateCode}:${weekId}`;
 }
 
 /**
@@ -547,8 +614,10 @@ export async function getDigestIssue(
     freshness.some(
       f => f?.missing && f.missing.recordIssueDate >= range.start.toISOString().slice(0, 10)
     );
+  const ttl = mayChange ? RECENT_ISSUE_TTL_SECONDS : ISSUE_TTL_SECONDS;
   let settled = false;
   const base = await cachedFetch<DigestIssue | null>(
+    // v8: v7 read only the newest 250 bills, so past weeks lost theirs.
     // v7: v6 could hold a failed House load as "no votes".
     // v6: base issue no longer bakes in AI meanings (attached at read time
     // from the national per-voteId cache). Vote-meaning and bill-summary
@@ -558,7 +627,7 @@ export async function getDigestIssue(
     async () => {
       const [week, billResult] = await Promise.all([
         fetchWeekRolls(range, congresses),
-        fetchWeekBills(range.start, range.end, congresses),
+        fetchWeekBills(range.start, range.end, congresses, ttl),
       ]);
 
       const delegation = await fetchDelegation(stateCode, congresses, [
@@ -578,7 +647,8 @@ export async function getDigestIssue(
       if (week.failed) unavailable.push('votes');
       if (billResult.failed) unavailable.push('bills');
       if (filingResult.failed) unavailable.push('filings');
-      settled = week.settled && unavailable.length === 0 && !filingResult.incomplete;
+      settled =
+        week.settled && billResult.settled && unavailable.length === 0 && !filingResult.incomplete;
 
       // A fully-failed issue must not cache for 30 days — null is never
       // cached by cachedFetch, so the next request retries upstream.
@@ -603,7 +673,7 @@ export async function getDigestIssue(
         generatedAt: new Date().toISOString(),
       };
     },
-    mayChange ? RECENT_ISSUE_TTL_SECONDS : ISSUE_TTL_SECONDS,
+    ttl,
     // Shown once, then asked for again: a gap must not stay for 30 days.
     () => settled
   );

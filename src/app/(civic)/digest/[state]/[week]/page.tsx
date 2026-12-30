@@ -315,7 +315,7 @@ export default async function DigestIssuePage({ params }: PageProps) {
                   : `${issue.votes.length} roll-call vote${issue.votes.length === 1 ? '' : 's'}`,
                 unavailable('bills')
                   ? 'Bills: data unavailable'
-                  : `${issue.bills.length} bill${issue.bills.length === 1 ? '' : 's'} moved`,
+                  : `${issue.bills.length} bill${issue.bills.length === 1 ? '' : 's'} listed`,
                 unavailable('filings')
                   ? 'Filings: data unavailable'
                   : `${issue.filings.length} new ${issue.stateName} filing${issue.filings.length === 1 ? '' : 's'}`,
@@ -427,20 +427,26 @@ export default async function DigestIssuePage({ params }: PageProps) {
           {/* Bills */}
           <section className="mt-grid-4">
             <h2 className="text-xl font-bold tracking-[0.02em]">Bills that moved</h2>
+            {!unavailable('bills') && issue.bills.length > 0 && (
+              <p className="mt-1 text-sm text-gray-600">
+                Up to 15 bills whose latest action was this week, furthest along first. This is not
+                a full count.
+              </p>
+            )}
             {unavailable('bills') ? (
               <p className="mt-grid-2 border-2 border-gray-200 bg-white p-grid-3 text-sm text-gray-600">
                 Bill data is unavailable for this week — the upstream source could not be reached.
               </p>
             ) : issue.bills.length === 0 ? (
               <p className="mt-grid-2 border-2 border-gray-200 bg-white p-grid-3 text-sm text-gray-600">
-                No bills had floor or committee action recorded this week.
+                No bill has its latest recorded action in this week.
               </p>
             ) : (
               <div className="mt-grid-2 space-y-grid-3">
                 {billGroups.map(group => (
                   <div key={group.label}>
                     <h3 className="text-xs font-bold uppercase tracking-[0.08em] text-gray-500">
-                      {group.label} <span className="text-gray-400">({group.bills.length})</span>
+                      {group.label}
                     </h3>
                     <div className="mt-1 border-2 border-gray-200 bg-white">
                       <ul>
