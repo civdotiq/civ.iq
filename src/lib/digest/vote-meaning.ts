@@ -200,6 +200,9 @@ async function generate(
  * Returns null on any failure or when no AI provider is configured.
  */
 export async function getVoteMeaning(vote: DigestVote): Promise<VoteMeaning | null> {
+  // A quorum call or a vote by name has no yea or nay to explain.
+  if (vote.yeas + vote.nays === 0) return null;
+
   const cache = getRedisCache();
   const key = cacheKey(vote.voteId);
 

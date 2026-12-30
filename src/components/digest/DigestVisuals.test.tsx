@@ -23,3 +23,13 @@ it('groups a Speaker election by the name each member said', () => {
   const groups = [...container.querySelectorAll('dt')].map(dt => dt.textContent);
   expect(groups).toEqual(['Johnson (LA) (2)', 'Emmer (1)', 'Not voting (1)']);
 });
+
+it('lists members who answered present apart from those not voting', () => {
+  const { container } = render(
+    <DelegationBreakdown
+      members={[member('Ann Able', 'Present'), member('Bo Baker', 'Not Voting')]}
+    />
+  );
+  const groups = [...container.querySelectorAll('dt')].map(dt => dt.textContent);
+  expect(groups).toEqual(['Present (1)', 'Not voting (1)']);
+});

@@ -826,6 +826,28 @@ export class BatchVotingService {
     return this.fetchAndParseHouseMembersJSON(vote, congress, this.sessionForVote(vote, 1));
   }
 
+  /**
+   * Whole roll calls for the votes `pick` chooses from a Congress's list
+   * (newest first). Throws when the list can't be read. `missing` counts chosen
+   * roll calls that did not load; `settled` is false when anything, a bill's
+   * title included, is worth asking for again.
+   */
+  async getHouseRollCallsFor(
+    congress: number,
+    pick: (list: VoteListItem[]) => VoteListItem[]
+  ): Promise<{ rolls: StandardizedVote[]; missing: number; settled: boolean }> {
+    const session = getCurrentSessionNumber();
+    const list = await this.getHouseVoteList(congress, session, Infinity, false, true);
+    const wanted = pick(list);
+    const rolls = await this.fetchHouseVotesRaw(wanted, false, congress, session);
+    const missing = wanted.length - rolls.length;
+    return {
+      rolls,
+      missing,
+      settled: missing === 0 && !rolls.some(roll => hasPlaceholderTitle(roll.bill)),
+    };
+  }
+
   async getHouseChamberRollCalls(
     congress = getCurrentCongressNumber(),
     session = getCurrentSessionNumber(),
@@ -951,12 +973,16 @@ export class BatchVotingService {
   /**
    * Get House vote list with pagination support to fetch ALL votes
    * Supplements Congress.gov API with fresh clerk.house.gov data
+   *
+   * A failure answers with an empty list, unless `strict`: then it is thrown,
+   * so an empty list means the House has held no votes.
    */
   private async getHouseVoteList(
     congress: number,
     session: number,
     limit: number,
-    bypassCache = false
+    bypassCache = false,
+    strict = false
   ): Promise<VoteListItem[]> {
     const cacheKey = `house-vote-list-${congress}-${session}`;
     const cached = bypassCache ? null : this.cache.get<VoteListItem[]>(cacheKey);
@@ -1062,6 +1088,7 @@ export class BatchVotingService {
         congress,
         session,
       });
+      if (strict) throw error;
       return [];
     }
   }

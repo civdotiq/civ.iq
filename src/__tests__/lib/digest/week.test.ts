@@ -10,6 +10,8 @@ import {
   previousWeekIds,
   isCompleteWeek,
   formatWeekRange,
+  isInWeek,
+  congressesInWeek,
 } from '@/lib/digest/week';
 
 describe('digest week math', () => {
@@ -67,7 +69,12 @@ describe('digest week math', () => {
     });
 
     it('returns last week even on Monday morning of a new week', () => {
-      expect(latestCompleteWeekId(new Date(Date.UTC(2026, 6, 13, 0)))).toBe('2026-W28');
+      expect(latestCompleteWeekId(new Date('2026-07-13T00:00:00-04:00'))).toBe('2026-W28');
+    });
+
+    it('waits for midnight in Washington, not UTC', () => {
+      expect(latestCompleteWeekId(new Date('2027-01-03T23:59:00-05:00'))).toBe('2026-W52');
+      expect(latestCompleteWeekId(new Date('2027-01-04T00:00:00-05:00'))).toBe('2026-W53');
     });
   });
 
@@ -80,9 +87,31 @@ describe('digest week math', () => {
   describe('isCompleteWeek', () => {
     it('is false for the running week and true once it ends', () => {
       const during = new Date(Date.UTC(2026, 6, 8));
-      const after = new Date(Date.UTC(2026, 6, 13));
+      const sundayEvening = new Date('2026-07-12T21:00:00-04:00');
+      const after = new Date('2026-07-13T00:00:00-04:00');
       expect(isCompleteWeek('2026-W28', during)).toBe(false);
+      expect(isCompleteWeek('2026-W28', sundayEvening)).toBe(false);
       expect(isCompleteWeek('2026-W28', after)).toBe(true);
+    });
+  });
+
+  describe('isInWeek', () => {
+    const range = parseWeekId('2026-W53')!; // Dec 28 to Jan 3
+
+    it('puts a Sunday evening vote in the week that ends that Sunday', () => {
+      expect(isInWeek(range, '2027-01-03T21:30:00-05:00')).toBe(true);
+      expect(isInWeek(range, '2027-01-04T00:10:00-05:00')).toBe(false);
+      expect(isInWeek(range, '2026-12-27T21:30:00-05:00')).toBe(false);
+      expect(isInWeek(range, '2027-01-03')).toBe(true);
+      expect(isInWeek(range, '')).toBe(false);
+    });
+  });
+
+  describe('congressesInWeek', () => {
+    it('finds both Congresses in the week of January 3', () => {
+      expect(congressesInWeek(parseWeekId('2026-W52')!)).toEqual([119]);
+      expect(congressesInWeek(parseWeekId('2026-W53')!)).toEqual([119, 120]);
+      expect(congressesInWeek(parseWeekId('2027-W01')!)).toEqual([120]);
     });
   });
 

@@ -1491,6 +1491,7 @@ export class FECApiService {
   /**
    * List a candidate's filings received within a date window (newest first).
    * Powers the weekly digest's "new money filings" section.
+   * Throws when the FEC can't be read: an empty list means nothing was filed.
    */
   async getFilingsByDateRange(
     candidateId: string,
@@ -1500,29 +1501,29 @@ export class FECApiService {
   ): Promise<FECFilingRecord[]> {
     if (!candidateId || !minReceiptDate || !maxReceiptDate) return [];
 
-    const cacheKey = `fec:filings-range:${candidateId}:${minReceiptDate}:${maxReceiptDate}`;
-    try {
-      const cached = await govCache.get<FECFilingRecord[]>(cacheKey);
-      if (cached && cached.length > 0) return cached;
+    const cacheKey = `fec:filings-range:v2:${candidateId}:${minReceiptDate}:${maxReceiptDate}`;
+    const cached = await govCache.get<{ results: FECFilingRecord[] }>(cacheKey);
+    if (cached) return cached.results;
 
-      const response = await this.makeRequest<FECApiResponse<FECFilingRecord>>(
-        `/filings/?candidate_id=${encodeURIComponent(candidateId)}` +
-          `&min_receipt_date=${minReceiptDate}&max_receipt_date=${maxReceiptDate}` +
-          `&per_page=${perPage}&sort=-receipt_date`
-      );
-      const results = response.results ?? [];
-      if (results.length > 0) {
-        await govCache.set(cacheKey, results, {
-          ttl: 24 * 60 * 60 * 1000,
-          source: 'fec-filings-api',
-          dataType: 'finance',
-        });
+    const response = await this.makeRequest<FECApiResponse<FECFilingRecord>>(
+      `/filings/?candidate_id=${encodeURIComponent(candidateId)}` +
+        `&min_receipt_date=${minReceiptDate}&max_receipt_date=${maxReceiptDate}` +
+        `&per_page=${perPage}&sort=-receipt_date`
+    );
+    const results = response.results ?? [];
+    // An empty answer is kept too, for less time, so that a retry after one
+    // member's failure doesn't ask the FEC about every other member again. The
+    // cache refuses a bare empty list, hence the object.
+    await govCache.set(
+      cacheKey,
+      { results },
+      {
+        ttl: (results.length > 0 ? 24 : 6) * 60 * 60 * 1000,
+        source: 'fec-filings-api',
+        dataType: 'finance',
       }
-      return results;
-    } catch (error) {
-      logger.error(`[FEC API] Failed to list filings for ${candidateId}:`, error);
-      return [];
-    }
+    );
+    return results;
   }
 
   /**

@@ -22,6 +22,20 @@ export interface VoteQuestionContext {
 /** Longest-prefix-match table for House/Senate vote questions. */
 const VOTE_QUESTION_CONTEXT: Array<{ prefix: string; context: VoteQuestionContext }> = [
   {
+    prefix: 'Call By States',
+    context: {
+      kind: 'procedural',
+      text: 'An attendance count that opens a new House. Members answer "present". Nothing is decided.',
+    },
+  },
+  {
+    prefix: 'Election of the Speaker',
+    context: {
+      kind: 'substantive',
+      text: 'Each member says a name out loud. To win, a person needs more than half of the votes cast by name.',
+    },
+  },
+  {
     prefix: 'On Ordering the Previous Question',
     context: {
       kind: 'procedural',
