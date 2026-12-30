@@ -121,6 +121,17 @@ describe('sessionsToTry', () => {
     expect(sessions).toEqual(expect.arrayContaining([1, 2]));
   });
 
+  it.each([
+    ['2025-06-01', [1, 2]],
+    ['2026-12-30', [2, 1]],
+    ['2027-01-02', [2, 1]], // the 119th's last days, and every day after it
+    ['2027-06-01', [2, 1]],
+  ])('on %s tries the 119th’s newest session first', (day, expected) => {
+    jest.useFakeTimers({ now: new Date(`${day}T12:00:00Z`) });
+    expect(sessionsToTry('119')).toEqual(expected);
+    jest.useRealTimers();
+  });
+
   it('falls back to [1, 2] for a malformed congress', () => {
     expect(sessionsToTry('not-a-congress')).toEqual([1, 2]);
   });

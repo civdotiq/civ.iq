@@ -121,16 +121,16 @@ function normalizeVotePosition(raw: string): MemberVote['position'] {
 
 /**
  * Sessions to try when a vote ID carries no session. Roll-call numbers
- * restart at 1 each session, so order matters: during a congress's second
- * (even) year, new votes live in session 2 — try it first so current links
- * resolve correctly, falling back to session 1 for older roll numbers.
+ * restart at 1 each session, so order matters: from a congress's second year
+ * on, and after it ends, its newest votes are in session 2 — try it first,
+ * falling back to session 1 for roll numbers session 2 never reached.
  */
 export function sessionsToTry(congress: string, session?: string): number[] {
   if (session === '1' || session === '2') return [parseInt(session, 10)];
   const congressNum = parseInt(congress, 10);
   if (!Number.isFinite(congressNum)) return [1, 2];
   const sessionOneYear = 1789 + (congressNum - 1) * 2;
-  return new Date().getFullYear() === sessionOneYear + 1 ? [2, 1] : [1, 2];
+  return new Date().getFullYear() > sessionOneYear ? [2, 1] : [1, 2];
 }
 
 // Parse vote ID to determine chamber
