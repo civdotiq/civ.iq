@@ -9,7 +9,11 @@
 import { XMLParser } from 'fast-xml-parser';
 import logger from '@/lib/logging/simple-logger';
 import { isServedCongress, getCurrentCongressNumber } from '@/lib/data/congressional-constants';
-import { getLegislatorInfoMap, getSenatorBioguideLookup } from '@/lib/data/legislator-mappings';
+import {
+  districtOn,
+  getLegislatorInfoMap,
+  getSenatorBioguideLookup,
+} from '@/lib/data/legislator-mappings';
 import { isBioguideId, isLisMemberId } from '@/lib/votes/vote-links';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { cleanAmendmentPurpose } from '@/lib/senate-vote-fields';
@@ -234,7 +238,10 @@ async function fetchBillData(congress: string, billType: string, billNumber: str
 }
 
 // Parse House vote XML
-async function parseHouseVoteXML(sourceDataURL: string, byName: boolean): Promise<MemberVote[]> {
+async function parseHouseVoteXML(
+  sourceDataURL: string,
+  byName: boolean
+): Promise<Array<MemberVote & { partyRecorded: boolean }>> {
   try {
     const response = await fetch(sourceDataURL);
     if (!response.ok) return [];
@@ -244,7 +251,7 @@ async function parseHouseVoteXML(sourceDataURL: string, byName: boolean): Promis
 
     const memberPattern =
       /<recorded-vote>\s*<legislator name-id="([^"]+)"([^>]*)>([^<]*)<\/legislator>\s*<vote>([^<]+)<\/vote>\s*<\/recorded-vote>/gi;
-    const members: MemberVote[] = [];
+    const members: Array<MemberVote & { partyRecorded: boolean }> = [];
     let match;
 
     while ((match = memberPattern.exec(xmlText)) !== null) {
@@ -268,6 +275,7 @@ async function parseHouseVoteXML(sourceDataURL: string, byName: boolean): Promis
         fullName,
         state,
         party,
+        partyRecorded: partyAttr !== '',
         ...readHouseVoteCast(votePosition, byName),
       });
     }
@@ -339,7 +347,8 @@ async function parseHouseVote(
         if (!vote.sourceDataURL) return [];
         const m = await parseHouseVoteXML(vote.sourceDataURL, byName);
         const legislatorInfoMap = await getLegislatorInfoMap();
-        return m.map(member => {
+        const day = String(vote.startDate || '').slice(0, 10);
+        return m.map(({ partyRecorded, ...member }) => {
           const info = member.bioguideId ? legislatorInfoMap.get(member.bioguideId) : null;
           return info
             ? {
@@ -348,8 +357,9 @@ async function parseHouseVote(
                 lastName: info.lastName,
                 fullName: info.fullName,
                 state: info.state,
-                party: info.party,
-                district: info.district?.toString(),
+                // Party and district as they were that day: members change both.
+                party: partyRecorded ? member.party : info.party,
+                district: (day ? districtOn(info, day) : info.district)?.toString(),
               }
             : member;
         });

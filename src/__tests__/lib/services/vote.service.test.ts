@@ -18,6 +18,7 @@ import {
   senateRollAbsentFromMenu,
   sessionsToTry,
 } from '@/lib/services/vote.service';
+import { districtOn, type LegislatorInfo } from '@/lib/data/legislator-mappings';
 import type { SenateVoteMenu } from '@/features/representatives/services/roll-call-corpus';
 
 describe('parseVoteId', () => {
@@ -106,6 +107,23 @@ describe('parseVoteId', () => {
         numericId: '499',
       });
     });
+  });
+});
+
+describe('districtOn', () => {
+  const info = {
+    houseTerms: [
+      { start: '2023-01-03', end: '2025-01-03', district: 13 },
+      { start: '2025-01-03', end: '2027-01-03', district: 12 },
+      { start: '2027-01-03', end: '2029-01-03', district: 7 },
+    ],
+  } as LegislatorInfo;
+
+  it('uses the term that covers the day, and the new one on January 3', () => {
+    expect(districtOn(info, '2024-06-01')).toBe(13);
+    expect(districtOn(info, '2026-12-17')).toBe(12);
+    expect(districtOn(info, '2027-01-03')).toBe(7);
+    expect(districtOn(info, '2020-06-01')).toBeUndefined();
   });
 });
 
@@ -280,6 +298,39 @@ describe('lookupVote', () => {
       ['A000370', 'Nay'],
       ['A000055', 'Yea'],
     ]);
+  });
+
+  it('gives each member the party and district they had on the day of the vote', async () => {
+    // Kevin Kiley (K000401) left the Republican Party on March 9, 2026.
+    const kileyOn = async (startDate: string, party: string) => {
+      fetchMock
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            houseRollCallVote: {
+              startDate,
+              voteQuestion: 'On Passage',
+              sourceDataURL: 'https://clerk.house.gov/evs/roll.xml',
+            },
+          }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          text: async () =>
+            `<recorded-vote><legislator name-id="K000401"${party} state="CA">Kiley (CA)</legislator><vote>Yea</vote></recorded-vote>`,
+        });
+      const lookup = await lookupVote('house-119-1-100');
+      return lookup.status === 'found' ? lookup.vote.members[0] : undefined;
+    };
+
+    const before = await kileyOn('2025-04-10T10:00:00-04:00', ' party="R"');
+    expect(before).toMatchObject({ party: 'R', district: '3', fullName: 'Kevin Kiley' });
+    expect(before).not.toHaveProperty('partyRecorded');
+    expect(await kileyOn('2026-09-15T10:00:00-04:00', ' party="I"')).toMatchObject({ party: 'I' });
+    // The Clerk left the party out: today's is the only one we have.
+    expect((await kileyOn('2026-09-15T10:00:00-04:00', ''))?.party).toBe('I');
   });
 
   it('reads a Speaker election as candidate totals and names, not missed votes', async () => {
