@@ -6,7 +6,6 @@
  * state delegation's positions), bills that moved, and new FEC filings.
  */
 
-import { candidateTotalsText, NO_SPEAKER_ELECTED } from '@/lib/votes/vote-by-name';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -15,7 +14,7 @@ import { getPartyTextClass } from '@/lib/party-colors';
 import { getDigestIssue } from '@/lib/digest/assemble';
 import { issueModifiedOn, recordIssueDates } from '@/lib/digest/issue-dates';
 import { profileDatesLine } from '@/lib/provenance/profile-dates-line';
-import { parseWeekId, formatWeekRange } from '@/lib/digest/week';
+import { congressesInWeek, parseWeekId, formatWeekRange } from '@/lib/digest/week';
 import { getStateName, isValidStateCode } from '@/lib/data/us-states';
 import {
   voteQuestionContext,
@@ -23,11 +22,16 @@ import {
   billActionContext,
   extractBillRefs,
 } from '@/lib/digest/context';
-import { issueHighlights, orderVotes, orderBills, delegationSplit } from '@/lib/digest/curate';
+import {
+  issueHighlights,
+  orderVotes,
+  orderBills,
+  delegationSplit,
+  voteOutcome,
+} from '@/lib/digest/curate';
 import { VoteMarginBar, DelegationBreakdown } from '@/components/digest/DigestVisuals';
 import { ArticleSchema, BreadcrumbSchema } from '@/components/seo/JsonLd';
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
-import type { DigestVote } from '@/lib/digest/types';
+import type { DigestIssue, DigestVote } from '@/lib/digest/types';
 import { SenateVoteFreshness } from '@/components/votes/SenateVoteFreshness';
 import {
   getSenateVoteFreshness,
@@ -43,8 +47,10 @@ function freshnessForWeek(
   weekStart: string,
   weekEnd: string
 ): VoteFreshness | null {
-  if (!freshness?.latestVoteDate || weekEnd.slice(0, 10) < freshness.latestVoteDate) return null;
-  const missing = freshness.missing;
+  if (!freshness) return null;
+  const { latestVoteDate, missing } = freshness;
+  if (!latestVoteDate && !missing) return null;
+  if (latestVoteDate && weekEnd.slice(0, 10) < latestVoteDate) return null;
   if (!missing) return freshness;
   const inWeek =
     weekEnd.slice(0, 10) > (missing.ourLatestDate ?? '') &&
@@ -93,30 +99,23 @@ function currencyFmt(value: number | undefined): string | null {
 
 /** Result chip: solid for passage, outline for failure. */
 function ResultChip({ vote }: { vote: DigestVote }) {
-  const { result, yeas, nays, candidates } = vote;
-  const passed = /pass|agree|adopt/i.test(result) && !/fail|reject/i.test(result);
+  const { result } = vote;
+  const passed =
+    vote.present === undefined && /pass|agree|adopt/i.test(result) && !/fail|reject/i.test(result);
   return (
     <span
       className={`whitespace-nowrap px-1.5 py-0.5 text-xs font-bold uppercase tracking-[0.05em] ${
         passed ? 'bg-black text-white' : 'border-2 border-gray-400 text-gray-600'
       }`}
     >
-      {candidates
-        ? `${result === NO_SPEAKER_ELECTED ? `${result}: ` : ''}${candidateTotalsText(candidates)}`
-        : `${result} ${yeas}–${nays}`}
+      {voteOutcome(vote)}
     </span>
   );
 }
 
-function VoteCard({
-  vote,
-  congress,
-  stateName,
-}: {
-  vote: DigestVote;
-  congress: number;
-  stateName: string;
-}) {
+function VoteCard({ vote, stateName }: { vote: DigestVote; stateName: string }) {
+  // "house-120-2": a week can hold votes of two Congresses.
+  const congress = Number(vote.voteId.split('-')[1]);
   const questionCtx = voteQuestionContext(vote.question);
   const underlying = extractBillRefs(vote.bill?.title, congress, vote.bill?.billId);
   const split = delegationSplit(vote);
@@ -230,12 +229,17 @@ export default async function DigestIssuePage({ params }: PageProps) {
 
   const range = parseWeekId(issue.weekId);
   const label = range ? formatWeekRange(range) : issue.weekId;
-  const congress = getCurrentCongressNumber(new Date(issue.weekStart));
-  const senateVoteFreshness = freshnessForWeek(
-    await getSenateVoteFreshness(congress),
-    issue.weekStart,
-    issue.weekEnd
+  // The newest of the week's Congresses whose Senate votes we know about.
+  const freshness = await Promise.all(
+    (range ? congressesInWeek(range) : []).map(c => getSenateVoteFreshness(c))
   );
+  const senateVoteFreshness =
+    freshness
+      .map(f => freshnessForWeek(f, issue.weekStart, issue.weekEnd))
+      .filter(f => f !== null)
+      .at(-1) ?? null;
+  const unavailable = (section: DigestIssue['unavailable'][number]) =>
+    issue.unavailable.includes(section);
   const senateVotesMissing = Boolean(senateVoteFreshness?.missing);
   const { substantive, procedural } = orderVotes(issue.votes);
   const highlights = issueHighlights(issue.votes, issue.bills);
@@ -305,10 +309,17 @@ export default async function DigestIssuePage({ params }: PageProps) {
               {label}
             </h1>
             <p className="mt-grid-1 text-sm text-gray-600">
-              {issue.votes.length} roll-call vote{issue.votes.length === 1 ? '' : 's'} ·{' '}
-              {issue.bills.length} bill{issue.bills.length === 1 ? '' : 's'} moved ·{' '}
-              {issue.filings.length} new {issue.stateName} filing
-              {issue.filings.length === 1 ? '' : 's'}
+              {[
+                unavailable('votes')
+                  ? 'Votes: data unavailable'
+                  : `${issue.votes.length} roll-call vote${issue.votes.length === 1 ? '' : 's'}`,
+                unavailable('bills')
+                  ? 'Bills: data unavailable'
+                  : `${issue.bills.length} bill${issue.bills.length === 1 ? '' : 's'} moved`,
+                unavailable('filings')
+                  ? 'Filings: data unavailable'
+                  : `${issue.filings.length} new ${issue.stateName} filing${issue.filings.length === 1 ? '' : 's'}`,
+              ].join(' · ')}
             </p>
           </header>
 
@@ -367,9 +378,19 @@ export default async function DigestIssuePage({ params }: PageProps) {
               Roll-call votes, with every {issue.stateName} position
             </h2>
             <SenateVoteFreshness freshness={senateVoteFreshness} className="mt-grid-1" />
-            {issue.unavailable.includes('votes') ? (
+            {issue.votesIncomplete && (
+              <p
+                role="status"
+                className="mt-grid-1 border-l-4 border-amber-600 bg-amber-50 p-3 text-sm text-gray-900"
+              >
+                Some {issue.votesIncomplete.join(' and ')} vote records for this week could not be
+                loaded, so votes may be missing from this list.
+              </p>
+            )}
+            {unavailable('votes') ? (
               <p className="mt-grid-2 border-2 border-gray-200 bg-white p-grid-3 text-sm text-gray-600">
-                Vote data is unavailable for this week — the upstream source could not be reached.
+                Data unavailable. The official vote records could not be loaded. This does not mean
+                no votes were held.
               </p>
             ) : issue.votes.length === 0 ? (
               <p className="mt-grid-2 border-2 border-gray-200 bg-white p-grid-3 text-sm text-gray-600">
@@ -380,12 +401,7 @@ export default async function DigestIssuePage({ params }: PageProps) {
             ) : (
               <div className="mt-grid-2 space-y-grid-2">
                 {substantive.map(vote => (
-                  <VoteCard
-                    key={vote.voteId}
-                    vote={vote}
-                    congress={congress}
-                    stateName={issue.stateName}
-                  />
+                  <VoteCard key={vote.voteId} vote={vote} stateName={issue.stateName} />
                 ))}
                 {procedural.length > 0 && (
                   <div className="mt-grid-3 border-2 border-gray-200 bg-white p-grid-2">
@@ -411,7 +427,7 @@ export default async function DigestIssuePage({ params }: PageProps) {
           {/* Bills */}
           <section className="mt-grid-4">
             <h2 className="text-xl font-bold tracking-[0.02em]">Bills that moved</h2>
-            {issue.unavailable.includes('bills') ? (
+            {unavailable('bills') ? (
               <p className="mt-grid-2 border-2 border-gray-200 bg-white p-grid-3 text-sm text-gray-600">
                 Bill data is unavailable for this week — the upstream source could not be reached.
               </p>
@@ -482,7 +498,16 @@ export default async function DigestIssuePage({ params }: PageProps) {
             <h2 className="text-xl font-bold tracking-[0.02em]">
               New money filings — {issue.stateName} delegation
             </h2>
-            {issue.unavailable.includes('filings') ? (
+            {issue.filingsIncomplete && (
+              <p
+                role="status"
+                className="mt-grid-1 border-l-4 border-amber-600 bg-amber-50 p-3 text-sm text-gray-900"
+              >
+                FEC records could not be loaded for every member, so filings may be missing from
+                this list.
+              </p>
+            )}
+            {unavailable('filings') ? (
               <p className="mt-grid-2 border-2 border-gray-200 bg-white p-grid-3 text-sm text-gray-600">
                 FEC filing data is unavailable for this week — the upstream source could not be
                 reached.

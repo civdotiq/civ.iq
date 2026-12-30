@@ -9,9 +9,8 @@
  * alert templates. Facts and links only — the issue page carries detail.
  */
 
-import { candidateTotalsText } from '@/lib/votes/vote-by-name';
 import { formatWeekRange, parseWeekId } from './week';
-import { issueHighlights } from './curate';
+import { issueHighlights, voteOutcome } from './curate';
 import type { DigestIssue } from './types';
 
 /** Minimal escaping for model-derived text interpolated into email HTML. */
@@ -84,12 +83,15 @@ export function digestIssueEmail(issue: DigestIssue, unsubscribeUrl: string): Em
   const voteCount = issue.votes.length;
   const houseCount = issue.votes.filter(v => v.chamber === 'House').length;
   const senateCount = voteCount - houseCount;
+  const votesUnavailable = issue.unavailable.includes('votes');
 
   const textLines: string[] = [
     `CIV.IQ weekly digest — ${rangeLabel}`,
     `${issue.stateName} delegation focus`,
     '',
-    `Roll-call votes: ${voteCount} (${houseCount} House, ${senateCount} Senate)`,
+    votesUnavailable
+      ? 'Roll-call votes: data unavailable'
+      : `Roll-call votes: ${voteCount} (${houseCount} House, ${senateCount} Senate)`,
   ];
   const htmlParts: string[] = [
     '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;color:#111">',
@@ -112,7 +114,7 @@ export function digestIssueEmail(issue: DigestIssue, unsubscribeUrl: string): Em
     textLines.push('');
     htmlParts.push('<h3 style="font-size:15px">Votes</h3><ul style="padding-left:18px">');
     for (const vote of topVotes) {
-      const line = `${vote.chamber}: ${vote.question} — ${vote.result} (${vote.candidates ? candidateTotalsText(vote.candidates) : `${vote.yeas}-${vote.nays}`})`;
+      const line = `${vote.chamber}: ${vote.question} — ${voteOutcome(vote)}`;
       textLines.push(`- ${line}`);
       htmlParts.push(
         `<li style="margin-bottom:8px;line-height:1.5"><a href="${siteUrl}/vote/${encodeURIComponent(vote.voteId)}" style="color:#111">${line}</a></li>`
@@ -126,8 +128,17 @@ export function digestIssueEmail(issue: DigestIssue, unsubscribeUrl: string): Em
       );
     }
   } else {
-    textLines.push('No roll-call votes this week.');
-    htmlParts.push('<p style="color:#6b7280">No roll-call votes this week.</p>');
+    const none = votesUnavailable
+      ? 'Vote data could not be loaded for this week.'
+      : 'No roll-call votes this week.';
+    textLines.push(none);
+    htmlParts.push(`<p style="color:#6b7280">${none}</p>`);
+  }
+
+  if (issue.votesIncomplete) {
+    const gap = `Some ${issue.votesIncomplete.join(' and ')} vote records for this week could not be loaded.`;
+    textLines.push(gap);
+    htmlParts.push(`<p style="color:#6b7280">${gap}</p>`);
   }
 
   if (issue.bills.length > 0) {

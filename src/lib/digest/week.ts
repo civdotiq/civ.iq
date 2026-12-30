@@ -9,13 +9,19 @@
  * Week ids follow ISO 8601: `2026-W28` runs Monday–Sunday. The digest
  * publishes each Monday covering the week that just ended, so "latest
  * publishable week" is the last COMPLETE ISO week, never the running one.
+ *
+ * Days are Washington days. A roll call at 9 PM Eastern on Sunday belongs to
+ * the week that ends that Sunday, and the week is over at midnight Eastern.
  */
+
+import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { dayOf } from '@/lib/questions/question-dates';
 
 export interface WeekRange {
   weekId: string;
-  /** Monday 00:00:00 UTC */
+  /** The Monday, as 00:00:00 UTC of that calendar day. A label, not an instant. */
   start: Date;
-  /** Sunday 23:59:59.999 UTC */
+  /** The Sunday, as 23:59:59.999 UTC of that calendar day. */
   end: Date;
 }
 
@@ -65,9 +71,32 @@ export function parseWeekId(weekId: string): WeekRange | null {
   return { weekId, start, end };
 }
 
+/** Today in Washington, as YYYY-MM-DD. */
+function washingtonDay(now: Date): string {
+  return dayOf(now.toISOString()) ?? now.toISOString().slice(0, 10);
+}
+
+/** Whether a source's date or time falls on one of the week's days, in Washington. */
+export function isInWeek(range: WeekRange, date: string): boolean {
+  const day = dayOf(date);
+  return (
+    day !== null &&
+    day >= range.start.toISOString().slice(0, 10) &&
+    day <= range.end.toISOString().slice(0, 10)
+  );
+}
+
+/**
+ * The Congresses that sat during the week, in order. Two of them in the week
+ * of January 3 of an odd year, when one ends and the next begins at noon.
+ */
+export function congressesInWeek(range: WeekRange): number[] {
+  return [...new Set([getCurrentCongressNumber(range.start), getCurrentCongressNumber(range.end)])];
+}
+
 /** The most recent COMPLETE ISO week (the one before the week of `now`). */
 export function latestCompleteWeekId(now: Date = new Date()): string {
-  const thisMonday = mondayOf(now);
+  const thisMonday = mondayOf(new Date(`${washingtonDay(now)}T00:00:00Z`));
   const lastWeek = new Date(thisMonday.getTime() - 7 * MS_PER_DAY);
   return weekIdForDate(lastWeek);
 }
@@ -88,7 +117,7 @@ export function previousWeekIds(fromWeekId: string, count: number): string[] {
 export function isCompleteWeek(weekId: string, now: Date = new Date()): boolean {
   const range = parseWeekId(weekId);
   if (!range) return false;
-  return range.end.getTime() < now.getTime();
+  return range.end.toISOString().slice(0, 10) < washingtonDay(now);
 }
 
 /** Human label like "Jul 6 – Jul 12, 2026" (UTC month/day). */

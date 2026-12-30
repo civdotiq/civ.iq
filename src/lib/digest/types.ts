@@ -35,6 +35,8 @@ export interface DigestVote {
   nays: number;
   /** Set when members voted by name; `yeas` and `nays` are then 0. */
   candidates?: CandidateTotal[];
+  /** Set for a quorum call: how many answered. Nobody votes yea or nay. */
+  present?: number;
   bill?: {
     billId: string;
     title?: string;
@@ -121,5 +123,9 @@ export interface DigestIssue {
   filings: DigestFiling[];
   /** Sections that failed upstream; shown as "data unavailable", never faked */
   unavailable: Array<'votes' | 'bills' | 'filings'>;
+  /** Chambers with roll calls that could not be loaded, when others were. */
+  votesIncomplete?: Array<'House' | 'Senate'>;
+  /** Set when the FEC could not be read for some members. */
+  filingsIncomplete?: boolean;
   generatedAt: string;
 }

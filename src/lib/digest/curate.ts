@@ -12,8 +12,19 @@
  * editorial care; no text expresses an opinion.
  */
 
+import { candidateTotalsText, NO_SPEAKER_ELECTED } from '@/lib/votes/vote-by-name';
 import { voteQuestionContext } from './context';
 import type { DigestBill, DigestVote } from './types';
+
+/** The outcome in a few words: "Passed 218–212", "434 present", or the votes per candidate. */
+export function voteOutcome(vote: DigestVote): string {
+  if (vote.candidates) {
+    const totals = candidateTotalsText(vote.candidates);
+    return vote.result === NO_SPEAKER_ELECTED ? `${vote.result}: ${totals}` : totals;
+  }
+  if (vote.present !== undefined) return `${vote.present} present`;
+  return `${vote.result} ${vote.yeas}–${vote.nays}`;
+}
 
 export interface IssueHighlights {
   /** Smallest yea/nay margin with both sides represented. */

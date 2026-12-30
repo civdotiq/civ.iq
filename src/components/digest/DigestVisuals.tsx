@@ -71,9 +71,10 @@ export function DelegationBreakdown({ members }: { members: DigestMemberPosition
       label: name,
       list: members.filter(m => m.votedFor === name),
     })),
+    { label: 'Present', list: members.filter(m => m.position === 'Present') },
     {
       label: 'Not voting',
-      list: members.filter(m => m.position !== 'Yea' && m.position !== 'Nay' && !m.votedFor),
+      list: members.filter(m => !['Yea', 'Nay', 'Present'].includes(m.position) && !m.votedFor),
     },
   ].filter(g => g.list.length > 0);
 
