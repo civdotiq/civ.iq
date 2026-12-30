@@ -39,6 +39,7 @@ import type {
 } from './types';
 import type { ServicesHealthProfile } from '@/types/district-enhancements';
 import { buildStatePageUrl } from '@/lib/helpers/url-builders';
+import { oldLinesNote } from '@/lib/districts/old-lines';
 
 interface ServicesHealthResponse {
   services: ServicesHealthProfile;
@@ -124,6 +125,10 @@ export function DistrictPage({ districtId }: DistrictPageProps) {
 
   const label = districtDisplayLabel(parsed);
   const stateName = stateLongName(parsed.state);
+  const linesNote = oldLinesNote(
+    `${parsed.state}-${parsed.district}`,
+    'Census figures, health estimates, counties, cities and neighboring districts'
+  );
 
   const fedInvestment = spending?.government?.federalInvestment;
   const totalSpending = fedInvestment?.totalAnnualSpending ?? 0;
@@ -191,6 +196,20 @@ export function DistrictPage({ districtId }: DistrictPageProps) {
         </div>
       </div>
 
+      {linesNote && (
+        <p
+          style={{
+            borderLeft: '4px solid var(--civiq-amber, #d97706)',
+            background: 'var(--bg2)',
+            padding: '8px 12px',
+            margin: '0 0 16px',
+            fontSize: 13,
+          }}
+        >
+          {linesNote}
+        </p>
+      )}
+
       {/* HERO + MAP */}
       <div
         style={{
@@ -227,7 +246,11 @@ export function DistrictPage({ districtId }: DistrictPageProps) {
           <div style={{ marginBottom: 12 }}>
             <CqLabel>2026 election</CqLabel>
           </div>
-          <FiledCandidates2026 raceId={raceIdFor2026} state={parsed.state} showRedistrictingNote />
+          <FiledCandidates2026
+            raceId={raceIdFor2026}
+            state={parsed.state}
+            showRedistrictingNote={!linesNote}
+          />
         </div>
       )}
 
@@ -276,7 +299,7 @@ export function DistrictPage({ districtId }: DistrictPageProps) {
           {detailsLoading
             ? `Loading district profile for ${label}…`
             : details?.district.demographics
-              ? `${label} covers ${details.district.geography.counties.length} ${
+              ? `${linesNote ? 'On its old lines, ' : ''}${label} covers ${details.district.geography.counties.length} ${
                   details.district.geography.counties.length === 1 ? 'county' : 'counties'
                 } in ${stateName} with about ${details.district.demographics.population.toLocaleString(
                   'en-US'
@@ -298,9 +321,9 @@ export function DistrictPage({ districtId }: DistrictPageProps) {
           method="Census TIGER/Line · ACS 5-year · USASpending DSAC · 119th Congress ZIP map"
         >
           {' '}
-          District boundaries reflect the 2022-2023 redistricting. ZIP-to-district mapping is
-          approximate; some ZIPs span multiple districts. Boundary preview is a static schematic —
-          real interactive map is a follow-up release.
+          {!linesNote && 'Figures use the district lines of the 119th Congress. '}ZIP-to-district
+          mapping is approximate; some ZIPs span multiple districts. Boundary preview is a static
+          schematic — real interactive map is a follow-up release.
           <CqLabel> </CqLabel>
         </CqDisclaimer>
       </div>

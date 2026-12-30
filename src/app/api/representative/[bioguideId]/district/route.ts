@@ -12,6 +12,7 @@ import {
   parseAcsDistrictRow,
   type RepDistrictDemographics,
 } from '@/lib/services/rep-district-demographics';
+import { oldLinesNote } from '@/lib/districts/old-lines';
 
 // ISR: Revalidate every 1 day
 export const revalidate = 86400;
@@ -95,6 +96,10 @@ export async function GET(
       24 * 60 * 60
     );
 
+    const linesNote =
+      rep.state && rep.district
+        ? oldLinesNote(`${rep.state}-${rep.district}`, 'Census figures')
+        : null;
     const districtInfo: DistrictInfo = {
       district_number: rep.district ?? null,
       state: rep.state ?? null,
@@ -103,7 +108,10 @@ export async function GET(
         party: rep.party ?? null,
         first_year_in_congress: firstYear(rep.terms),
       },
-      demographics,
+      demographics:
+        demographics && linesNote
+          ? { ...demographics, source: `${demographics.source}. ${linesNote}` }
+          : demographics,
       elections: null,
       last_updated: new Date().toISOString(),
     };

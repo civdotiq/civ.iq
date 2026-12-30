@@ -1,6 +1,6 @@
 /**
  * Embeddable Widget: District Snapshot
- * Server component - fetches data at render time via existing API.
+ * Server component - reads the same cached details as the district page.
  *
  * PR 22 gate: `?v=new` swaps the legacy body for EmbedDistrictCard while
  * sharing the same resolved `district` object.
@@ -10,12 +10,13 @@
  */
 
 import type { Metadata } from 'next';
-import { getServerBaseUrl } from '@/lib/server-url';
 import { EmbedDistrictCard } from '@/components/embed/EmbedDistrictCard';
 import { SEMANTIC_COLORS } from '@/lib/constants/chart-colors';
 import { notFound } from 'next/navigation';
 import { canonicalizeDistrictId } from '@/lib/helpers/url-builders';
 import { checkDistrictId } from '@/lib/districts/known-districts';
+import { loadDistrictPage } from '@/lib/districts/load-district-page';
+import { oldLinesNote } from '@/lib/districts/old-lines';
 
 interface PageProps {
   params: Promise<{ districtId: string }>;
@@ -27,30 +28,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `District ${districtId.toUpperCase()}`,
     alternates: { canonical: `https://civdotiq.org/embed/district/${districtId.toUpperCase()}` },
-  };
-}
-
-interface DistrictData {
-  district: {
-    id: string;
-    state: string;
-    number: string;
-    name: string;
-    representative: {
-      name: string;
-      party: string;
-      bioguideId: string;
-      imageUrl?: string;
-    };
-    demographics?: {
-      population: number;
-      medianIncome: number;
-      medianAge: number;
-    };
-    geography: {
-      counties: string[];
-      majorCities: string[];
-    };
   };
 }
 
@@ -72,20 +49,10 @@ export default async function EmbedDistrictPage({ params, searchParams }: PagePr
   const parsed = canonicalizeDistrictId(districtId);
   if (!parsed || checkDistrictId(parsed.state, parsed.district).kind === 'unknown') notFound();
 
-  let data: DistrictData | null = null;
-  try {
-    const baseUrl = getServerBaseUrl();
-    const response = await fetch(`${baseUrl}/api/districts/${districtId}`, {
-      next: { revalidate: 86400 },
-    });
-    if (response.ok) {
-      data = await response.json();
-    }
-  } catch {
-    // Data unavailable
-  }
+  // Called directly: a fetch kept by Next could still name the last member after a term ends.
+  const data = await loadDistrictPage(parsed.canonical);
 
-  if (!data?.district) {
+  if (data.status !== 'found') {
     return (
       <div style={{ padding: '16px', fontFamily: 'system-ui, sans-serif' }}>
         <p style={{ color: '#6b7280', fontSize: '14px' }}>
@@ -95,12 +62,19 @@ export default async function EmbedDistrictPage({ params, searchParams }: PagePr
     );
   }
 
+  const linesNote = oldLinesNote(parsed.canonical);
   const isPreviewEnv =
     process.env.NEXT_PUBLIC_CIVIQ_V === 'new' && process.env.NODE_ENV !== 'production';
   const useRedesign = v === 'new' || isPreviewEnv;
 
   if (useRedesign) {
-    return <EmbedDistrictCard districtId={districtId} district={data.district} />;
+    return (
+      <EmbedDistrictCard
+        districtId={districtId}
+        district={data.district}
+        oldLinesNote={linesNote}
+      />
+    );
   }
 
   const { district } = data;
@@ -216,6 +190,20 @@ export default async function EmbedDistrictPage({ params, searchParams }: PagePr
             </div>
           </div>
         </div>
+      )}
+
+      {linesNote && (
+        <p
+          style={{
+            borderLeft: '4px solid #d97706',
+            padding: '4px 8px',
+            margin: '0 0 12px',
+            fontSize: '12px',
+            color: '#111827',
+          }}
+        >
+          {linesNote}
+        </p>
       )}
 
       {/* Geography */}

@@ -43,7 +43,7 @@ function RecentBillsPod({
         <p className="type-sm text-gray-500">
           {total === null
             ? 'Bill data is unavailable right now.'
-            : 'No bills have been filed under this policy area in the current Congress.'}
+            : 'No bills have been filed under this policy area in the Congress this list covers.'}
         </p>
       </div>
     );

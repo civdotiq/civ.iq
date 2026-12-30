@@ -5,6 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { cachedFetch } from '@/lib/cache';
+import { oldLinesNote } from '@/lib/districts/old-lines';
 import logger from '@/lib/logging/simple-logger';
 import { PLAIN_LANGUAGE_ATTRIBUTION } from '@/lib/ai/plain-language';
 import { getServerBaseUrl } from '@/lib/server-url';
@@ -369,6 +370,9 @@ async function fetchDistrictProfile(
   if (chamber === 'Senate') {
     return fetchCensusACS(stateFips, null);
   }
+
+  // The district figures describe the old lines, and the whole state isn't the district.
+  if (oldLinesNote(`${stateCode}-${district}`)) return emptyDistrict;
 
   // House members: try district-level first, fall back to state
   const districtNum = district.padStart(2, '0');

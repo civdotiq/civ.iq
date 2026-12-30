@@ -12,6 +12,7 @@
 import { CqLabel, CqChip } from '@/components/cq';
 import { EmbedFooter } from '../EmbedFooter';
 import { congressOrdinal, getCurrentCongressNumber } from '@/lib/data/congressional-constants';
+import { ACS_5YR_VINTAGE } from '@/lib/census-vintage';
 import '../embed-print.css';
 
 interface EmbedDistrictData {
@@ -39,6 +40,8 @@ interface EmbedDistrictData {
 interface EmbedDistrictCardProps {
   districtId: string;
   district: EmbedDistrictData;
+  /** Set when the figures predate the seat's lines. */
+  oldLinesNote?: string | null;
 }
 
 function partyToken(party: string): 'd' | 'r' | 'i' {
@@ -99,7 +102,11 @@ function StatCell({ label, value, caption }: { label: string; value: string; cap
   );
 }
 
-export function EmbedDistrictCard({ districtId, district }: EmbedDistrictCardProps) {
+export function EmbedDistrictCard({
+  districtId,
+  district,
+  oldLinesNote = null,
+}: EmbedDistrictCardProps) {
   const canonicalUrl = `https://civdotiq.org/districts/${districtId}`;
   const rep = district.representative;
   const stateCode = district.state.toUpperCase();
@@ -130,7 +137,7 @@ export function EmbedDistrictCard({ districtId, district }: EmbedDistrictCardPro
               fontFamily: 'var(--font-mono)',
             }}
           >
-            {district.geography.majorCities[0] ?? district.name} ·{' '}
+            {oldLinesNote ? district.name : (district.geography.majorCities[0] ?? district.name)} ·{' '}
             {congressOrdinal(getCurrentCongressNumber())} Congr.
           </div>
         </div>
@@ -162,6 +169,20 @@ export function EmbedDistrictCard({ districtId, district }: EmbedDistrictCardPro
           </div>
         </div>
 
+        {oldLinesNote && (
+          <p
+            style={{
+              borderLeft: '4px solid var(--civiq-amber, #d97706)',
+              padding: '4px 8px',
+              margin: '0 0 12px',
+              fontSize: 11,
+              color: 'var(--fg1)',
+            }}
+          >
+            {oldLinesNote}
+          </p>
+        )}
+
         {district.demographics && district.demographics.population > 0 && (
           <div
             className="civiq-embed-grid-3"
@@ -173,12 +194,12 @@ export function EmbedDistrictCard({ districtId, district }: EmbedDistrictCardPro
             <StatCell
               label="Pop."
               value={formatNumber(district.demographics.population)}
-              caption="ACS 2023"
+              caption={`ACS ${ACS_5YR_VINTAGE}`}
             />
             <StatCell
               label="Med. inc."
               value={formatDollars(district.demographics.medianIncome)}
-              caption="ACS 2023"
+              caption={`ACS ${ACS_5YR_VINTAGE}`}
             />
             <StatCell
               label="Med. age"
