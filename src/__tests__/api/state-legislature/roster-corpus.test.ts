@@ -222,6 +222,23 @@ describe('currentChamberRole', () => {
     ).toBeNull();
   });
 
+  it('keeps a member in the seat they hold until the one they won begins', () => {
+    // Carol Glanville (MI), as published 2026-12-29: a sitting House member
+    // elected to the Senate, listed as a senator before being sworn in.
+    const roles = [
+      { type: 'upper', district: '30', start_date: '2027-01-02' },
+      { type: 'lower', district: '84', start_date: '2023-01-01', end_date: '2027-01-01' },
+    ];
+    expect(currentChamberRole({ roles }, '2026-12-29')?.district).toBe('84');
+    expect(currentChamberRole({ roles }, '2027-01-02')?.district).toBe('30');
+  });
+
+  it('does not seat a newcomer before their term begins', () => {
+    const roles = [{ type: 'lower', district: '5', start_date: '2027-01-02' }];
+    expect(currentChamberRole({ roles }, '2026-12-29')).toBeNull();
+    expect(currentChamberRole({ roles }, '2027-01-02')?.district).toBe('5');
+  });
+
   it('ignores non-chamber roles a legislator may also hold', () => {
     // Three sitting California members carry a former mayoral role.
     expect(currentChamberRole({ roles: [{ type: 'mayor' }] }, asOf)).toBeNull();
