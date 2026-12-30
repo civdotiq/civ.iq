@@ -32,6 +32,7 @@
  */
 
 import { openStatesAPI, OpenStatesUtils, getCorpusLegislator } from '@/lib/openstates-api';
+import { getRosterVersion } from '@/lib/data-sources/openstates-people/load-people';
 import { getStateDistrictDemographics } from '@/lib/services/state-census-api.service';
 import type {
   OpenStatesLegislator,
@@ -329,7 +330,7 @@ export class StateLegislatureCoreService {
     chamber?: StateChamber
   ): Promise<EnhancedStateLegislator[]> {
     // v2 (all three roster keys): Nebraska's party stored as "Nonpartisan".
-    const cacheKey = `core:state-legislators:v2:${state}:${chamber || 'all'}`;
+    const cacheKey = `core:state-legislators:v2:${await getRosterVersion()}:${state}:${chamber || 'all'}`;
     const startTime = Date.now();
 
     try {
@@ -412,7 +413,7 @@ export class StateLegislatureCoreService {
     state: string,
     chamber?: StateChamber
   ): Promise<StateLegislatorSummary[]> {
-    const cacheKey = `core:state-legislators-summary:v2:${state}:${chamber || 'all'}`;
+    const cacheKey = `core:state-legislators-summary:v2:${await getRosterVersion()}:${state}:${chamber || 'all'}`;
     const startTime = Date.now();
 
     try {
@@ -481,7 +482,7 @@ export class StateLegislatureCoreService {
     // v2: corpus-only shape (office address, real term start, no bill counts).
     // Entries under the old key carry the current-year term for everyone.
     // v3: Nebraska's party stored as "Nonpartisan", not "Other".
-    const cacheKey = `core:state-legislator:v3:${normalizedState}:${legislatorId}`;
+    const cacheKey = `core:state-legislator:v3:${await getRosterVersion()}:${normalizedState}:${legislatorId}`;
     const startTime = Date.now();
 
     try {

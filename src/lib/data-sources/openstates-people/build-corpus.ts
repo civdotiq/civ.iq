@@ -64,12 +64,19 @@ function toDateString(value: string | Date | undefined): string {
  *
  * Sorting by `start_date` instead would be wrong: roles routinely omit it, and
  * a missing start date must not outrank a real one.
+ *
+ * A role that starts after `asOf` is not held yet. After an election upstream
+ * adds the new seat (open, starting in January) beside the one the member still
+ * holds (ending in January), so the open role alone would seat them early:
+ * on 2026-12-29 Michigan listed 48 senators for 38 seats.
  */
 export function currentChamberRole(
   person: RawPersonYaml,
   asOf: string
 ): NonNullable<RawPersonYaml['roles']>[number] | null {
-  const roles = (person.roles ?? []).filter(r => r.type && CHAMBER_SET.has(r.type));
+  const roles = (person.roles ?? []).filter(
+    r => r.type && CHAMBER_SET.has(r.type) && toDateString(r.start_date) <= asOf
+  );
   if (roles.length === 0) return null;
 
   const open = roles.find(r => !r.end_date);

@@ -18,6 +18,10 @@ on:
     # Weekly, Tuesday 06:15 UTC — offset from the LDA mirror so the two are not
     # rebasing onto each other. Rosters move on election cycles, not daily.
     - cron: '15 6 * * 2'
+    # The other six days in January, when most new legislatures are sworn in.
+    # The build seats whoever holds each seat that day, so a weekly run would
+    # leave outgoing members listed for up to a week.
+    - cron: '15 6 * 1 0,1,3-6'
   workflow_dispatch:
     inputs:
       ref:
