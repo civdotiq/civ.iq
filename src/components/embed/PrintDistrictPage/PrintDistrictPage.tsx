@@ -71,6 +71,8 @@ interface PrintDistrictPageProps {
   district: PrintDistrictData;
   spending: PrintSpendingData | null;
   federalReps: EnhancedRepresentative[];
+  /** Set when the figures predate the seat's lines. */
+  oldLinesNote?: string | null;
 }
 
 function formatCurrency(amount: number): string {
@@ -127,6 +129,7 @@ export function PrintDistrictPage({
   district,
   spending,
   federalReps,
+  oldLinesNote = null,
 }: PrintDistrictPageProps) {
   const upper = districtId.toUpperCase();
   const now = new Date();
@@ -201,9 +204,12 @@ export function PrintDistrictPage({
           {upper}
         </h1>
         <div style={{ fontSize: 12, color: 'var(--fg2)' }}>
-          {district.geography.majorCities[0] ?? district.name}, {stateName} ·{' '}
-          {currentCongressLabel()}
+          {oldLinesNote ? '' : `${district.geography.majorCities[0] ?? district.name}, `}
+          {stateName} · {currentCongressLabel()}
         </div>
+        {oldLinesNote && (
+          <p style={{ fontSize: 11, color: 'var(--fg1)', margin: '8px 0 0' }}>{oldLinesNote}</p>
+        )}
       </div>
 
       <div className="civiq-print-columns">

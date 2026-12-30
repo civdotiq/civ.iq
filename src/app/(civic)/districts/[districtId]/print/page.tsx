@@ -20,6 +20,8 @@ import { ACS_5YR_VINTAGE } from '@/lib/census-vintage';
 import { notFound } from 'next/navigation';
 import { canonicalizeDistrictId } from '@/lib/helpers/url-builders';
 import { checkDistrictId } from '@/lib/districts/known-districts';
+import { loadDistrictPage } from '@/lib/districts/load-district-page';
+import { oldLinesNote } from '@/lib/districts/old-lines';
 
 interface PageProps {
   params: Promise<{ districtId: string }>;
@@ -34,36 +36,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: `Printable civic information pack for congressional district ${upper}.`,
     robots: { index: false, follow: true },
     alternates: { canonical: `https://civdotiq.org/districts/${upper}` },
-  };
-}
-
-interface DistrictApiResponse {
-  district: {
-    id: string;
-    state: string;
-    number: string;
-    name: string;
-    representative: {
-      name: string;
-      party: string;
-      bioguideId: string;
-      imageUrl?: string;
-      yearsInOffice?: number;
-    };
-    demographics?: {
-      population: number;
-      medianIncome: number;
-      medianAge: number;
-      diversityIndex: number;
-      urbanPercentage: number;
-      poverty_rate: number;
-      bachelor_degree_percent: number;
-    };
-    geography: {
-      area: number;
-      counties: string[];
-      majorCities: string[];
-    };
   };
 }
 
@@ -142,9 +114,8 @@ export default async function PrintCivicPackPage({ params, searchParams }: PageP
 
   // Fetch all data in parallel
   const [districtRes, spendingRes, allReps] = await Promise.all([
-    fetch(`${baseUrl}/api/districts/${districtId}`, { next: { revalidate: 86400 } })
-      .then(r => (r.ok ? (r.json() as Promise<DistrictApiResponse>) : null))
-      .catch(() => null),
+    // Called directly: a fetch kept by Next could still name the last member after a term ends.
+    loadDistrictPage(parsed.canonical),
     fetch(`${baseUrl}/api/districts/${districtId}/government-spending`, {
       next: { revalidate: 86400 },
     })
@@ -153,7 +124,8 @@ export default async function PrintCivicPackPage({ params, searchParams }: PageP
     getAllEnhancedRepresentatives().catch(() => []),
   ]);
 
-  const district = districtRes?.district;
+  const district = districtRes.status === 'found' ? districtRes.district : null;
+  const linesNote = oldLinesNote(parsed.canonical);
   const spending = spendingRes?.government;
 
   if (!district) {
@@ -198,6 +170,7 @@ export default async function PrintCivicPackPage({ params, searchParams }: PageP
         district={district}
         spending={spending ?? null}
         federalReps={federalReps}
+        oldLinesNote={linesNote}
       />
     );
   }
@@ -214,8 +187,14 @@ export default async function PrintCivicPackPage({ params, searchParams }: PageP
         <div>
           <h1>{district.name}</h1>
           <div className="subtitle">
-            {stateName} &middot; {district.geography.counties.length} Counties &middot;{' '}
-            {district.geography.majorCities.slice(0, 3).join(', ')}
+            {stateName}
+            {!linesNote && (
+              <>
+                {' '}
+                &middot; {district.geography.counties.length} Counties &middot;{' '}
+                {district.geography.majorCities.slice(0, 3).join(', ')}
+              </>
+            )}
           </div>
         </div>
         <div className="civic-pack-qr">
@@ -267,6 +246,8 @@ export default async function PrintCivicPackPage({ params, searchParams }: PageP
 
       {/* PAGE 2: Spending, Demographics, Sources */}
       <div className="civic-pack-page-break" />
+
+      {linesNote && <p className="civic-pack-note">{linesNote}</p>}
 
       {/* Key Demographics */}
       {district.demographics && district.demographics.population > 0 && (

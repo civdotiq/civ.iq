@@ -24,6 +24,7 @@ import type { RaceCandidateResult } from '@/types/elections';
 import { canonicalizeDistrictId } from '@/lib/helpers/url-builders';
 import { checkDistrictId } from '@/lib/districts/known-districts';
 import { rosterTtl } from '@/lib/cache/roster-ttl';
+import { oldLinesNote } from '@/lib/districts/old-lines';
 
 // Type for Census Gazetteer data
 interface GazetteerDistrict {
@@ -2015,6 +2016,7 @@ export function resolveSeatId(stateCode: string, district: string): string | nul
  * the MCP tool and resource return the same JSON.
  */
 export function districtDetailsResponse(district: DistrictDetails) {
+  const linesNote = oldLinesNote(district.id);
   return {
     district,
     metadata: {
@@ -2022,10 +2024,12 @@ export function districtDetailsResponse(district: DistrictDetails) {
       dataSource: 'congress-legislators + census-api + census-tiger-2023',
       note: 'Political data unavailable. Demographic data from Census API when available, otherwise marked as unavailable.',
       districtBoundaries: {
-        congress: `${currentCongressLabel()} (${currentCongressYears().start}-${currentCongressYears().end})`,
+        congress: linesNote
+          ? '119th Congress (2025-2027)'
+          : `${currentCongressLabel()} (${currentCongressYears().start}-${currentCongressYears().end})`,
         redistrictingYear: '2023',
         source: 'Census TIGER/Line 2023',
-        note: 'Geographic data reflects post-2023 redistricting boundaries',
+        note: linesNote ?? 'Geographic data reflects post-2023 redistricting boundaries',
       },
     },
   };

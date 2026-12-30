@@ -113,8 +113,8 @@ interface DistrictPageClientProps {
   lede?: string | null;
   /** "Latest record: … · Checked: …", built on the server from the same details. */
   datesLine?: string;
-  /** The seat was redrawn and the new lines are in force. Decided on the server. */
-  newLines?: boolean;
+  /** Set when the seat is on new lines that its figures predate. Decided on the server. */
+  oldLinesNote?: string | null;
 }
 
 export default function DistrictPageClient({
@@ -122,7 +122,7 @@ export default function DistrictPageClient({
   initialDistrict,
   lede,
   datesLine,
-  newLines = false,
+  oldLinesNote = null,
 }: DistrictPageClientProps) {
   const [district, setDistrict] = useState<DistrictDetails | null>(initialDistrict);
   const [loading, setLoading] = useState(initialDistrict === null);
@@ -190,6 +190,43 @@ export default function DistrictPageClient({
 
   const seatName = seatDisplayName(district);
 
+  const placeFaqs: Array<FAQItem | null> = [
+    {
+      question:
+        district.number === 'STATE'
+          ? `What are the major counties in ${district.state}?`
+          : `What counties are in ${seatName}?`,
+      answer:
+        district.number === 'STATE'
+          ? `${district.state} has ${district.geography.counties.length} major counties including: ${district.geography.counties.slice(0, 5).join(', ')}${district.geography.counties.length > 5 ? ` and ${district.geography.counties.length - 5} more` : ''}.`
+          : `${seatName} includes ${district.geography.counties.length} counties: ${district.geography.counties.slice(0, 5).join(', ')}${district.geography.counties.length > 5 ? ` and ${district.geography.counties.length - 5} more` : ''}.`,
+    },
+    {
+      question:
+        district.number === 'STATE'
+          ? `What are the major cities in ${district.state}?`
+          : `What are the major cities in ${seatName}?`,
+      answer:
+        district.geography.majorCities.length > 0
+          ? district.number === 'STATE'
+            ? `The major cities in ${district.state} include ${district.geography.majorCities.join(', ')}.`
+            : `The major cities in this district include ${district.geography.majorCities.join(', ')}.`
+          : `This district encompasses various communities across ${district.state}.`,
+    },
+    district.demographics?.population
+      ? {
+          question:
+            district.number === 'STATE'
+              ? `What is the population of ${district.state}?`
+              : `What is the population of ${seatName}?`,
+          answer:
+            district.number === 'STATE'
+              ? `${district.state} has a population of approximately ${district.demographics.population.toLocaleString('en-US')} residents.`
+              : `${seatName} has a population of approximately ${district.demographics.population.toLocaleString('en-US')} residents.`,
+        }
+      : null,
+  ];
+
   return (
     <div className="min-h-screen bg-white density-default">
       {/* Main Content */}
@@ -246,12 +283,9 @@ export default function DistrictPageClient({
             {lede && (
               <p className="mt-3 max-w-3xl text-base text-gray-700 leading-relaxed">{lede}</p>
             )}
-            {/* Remove when ACS_5YR_VINTAGE moves to a release on the 2026 lines. */}
-            {newLines && (
+            {oldLinesNote && (
               <p className="mt-3 max-w-3xl border-l-4 border-amber-600 bg-amber-50 p-2 text-sm text-gray-900">
-                {getStateName(district.state) ?? district.state}’s congressional districts changed
-                on January 3, 2027. The Census figures on this page still describe the old{' '}
-                {districtId}.
+                {oldLinesNote}
               </p>
             )}
           </div>
@@ -303,7 +337,7 @@ export default function DistrictPageClient({
                   <FiledCandidates2026
                     raceId={seatRaceId}
                     state={district.state}
-                    showRedistrictingNote={!newLines}
+                    showRedistrictingNote={!oldLinesNote}
                   />
                 </div>
               );
@@ -438,40 +472,8 @@ export default function DistrictPageClient({
                     ? `${district.representative.name} (${district.representative.party}) currently represents ${district.state} in the U.S. Senate.`
                     : `${district.representative.name} (${district.representative.party}) currently represents ${seatName} in the U.S. House of Representatives.`,
               },
-              {
-                question:
-                  district.number === 'STATE'
-                    ? `What are the major counties in ${district.state}?`
-                    : `What counties are in ${seatName}?`,
-                answer:
-                  district.number === 'STATE'
-                    ? `${district.state} has ${district.geography.counties.length} major counties including: ${district.geography.counties.slice(0, 5).join(', ')}${district.geography.counties.length > 5 ? ` and ${district.geography.counties.length - 5} more` : ''}.`
-                    : `${seatName} includes ${district.geography.counties.length} counties: ${district.geography.counties.slice(0, 5).join(', ')}${district.geography.counties.length > 5 ? ` and ${district.geography.counties.length - 5} more` : ''}.`,
-              },
-              {
-                question:
-                  district.number === 'STATE'
-                    ? `What are the major cities in ${district.state}?`
-                    : `What are the major cities in ${seatName}?`,
-                answer:
-                  district.geography.majorCities.length > 0
-                    ? district.number === 'STATE'
-                      ? `The major cities in ${district.state} include ${district.geography.majorCities.join(', ')}.`
-                      : `The major cities in this district include ${district.geography.majorCities.join(', ')}.`
-                    : `This district encompasses various communities across ${district.state}.`,
-              },
-              district.demographics?.population
-                ? {
-                    question:
-                      district.number === 'STATE'
-                        ? `What is the population of ${district.state}?`
-                        : `What is the population of ${seatName}?`,
-                    answer:
-                      district.number === 'STATE'
-                        ? `${district.state} has a population of approximately ${district.demographics.population.toLocaleString('en-US')} residents.`
-                        : `${seatName} has a population of approximately ${district.demographics.population.toLocaleString('en-US')} residents.`,
-                  }
-                : null,
+              // These answers are also structured data, read without the page's warning.
+              ...(oldLinesNote ? [] : placeFaqs),
             ].filter((faq): faq is FAQItem => faq !== null)}
             title="Frequently Asked Questions"
           />

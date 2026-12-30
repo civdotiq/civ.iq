@@ -292,7 +292,7 @@ export const METHODOLOGY_BY_SLUG: Record<string, SlugMethodology> = {
       { name: 'USAspending.gov', note: 'Federal awards tagged to program areas' },
     ],
     retrieval:
-      'Bills: every House and Senate bill and joint resolution in the current Congress whose Congressional Research Service policy area matches the topic, most recent action first. Rules: Federal Register documents from the agencies mapped to the topic.',
+      'Bills: every House and Senate bill and joint resolution in the Congress named above the list whose Congressional Research Service policy area matches the topic, most recent action first. Rules: Federal Register documents from the agencies mapped to the topic.',
     generation: EXTRACTIVE_GENERATION,
     refresh:
       'Bill corpus rebuilt weekly from GovInfo; Federal Register daily; USAspending updates weekly.',

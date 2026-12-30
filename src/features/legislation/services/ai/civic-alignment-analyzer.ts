@@ -10,6 +10,7 @@
  * to surface factual gaps. No judgment, no ideology labels.
  */
 
+import { oldLinesNote } from '@/lib/districts/old-lines';
 import logger from '@/lib/logging/simple-logger';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { generateAIText } from '@/lib/ai/provider';
@@ -23,7 +24,10 @@ export class CivicAlignmentAnalyzer {
    * Analyze civic alignment for a legislator
    */
   static async analyzeAlignment(input: CivicAlignmentInput): Promise<CivicAlignmentReport> {
-    const cacheKey = `civic-alignment:${input.legislator.bioguideId}`;
+    const { bioguideId, state, district } = input.legislator;
+    // A report built on the district's old lines isn't reused once the new ones apply.
+    const newLines = district && oldLinesNote(`${state}-${district}`) ? ':new-lines' : '';
+    const cacheKey = `civic-alignment:${bioguideId}${newLines}`;
 
     try {
       // Check cache first

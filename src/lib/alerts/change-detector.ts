@@ -17,6 +17,15 @@ import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 const STATE_KEY_PREFIX = 'alert:state:';
 const STATE_TTL = 7 * 24 * 60 * 60; // 7 days
 
+/**
+ * With nothing on record last time (every member's bills and a freshman's votes
+ * as a Congress opens), what has appeared is new. Sources run days late, so a
+ * week of slack; anything older means the earlier look came back short.
+ */
+function isRecent(date: string): boolean {
+  return Date.parse(date) >= Date.now() - 7 * 24 * 60 * 60 * 1000;
+}
+
 interface VoteSnapshot {
   latestVoteId: string | null;
   voteCount: number;
@@ -207,7 +216,7 @@ async function detectVoteChanges(
     return { snapshot, change: null };
   }
 
-  if (!previous.latestVoteId || snapshot.latestVoteId === previous.latestVoteId) {
+  if (snapshot.latestVoteId === previous.latestVoteId) {
     return { snapshot, change: null };
   }
 
@@ -215,6 +224,7 @@ async function detectVoteChanges(
   const newVotes = [];
   for (const vote of votes) {
     if (vote.voteId === previous.latestVoteId) break;
+    if (!previous.latestVoteId && !isRecent(vote.date)) break;
     newVotes.push({
       voteId: vote.voteId,
       date: vote.date,
@@ -263,13 +273,14 @@ async function detectBillChanges(
     return { snapshot, change: null };
   }
 
-  if (!previous.latestBillId || snapshot.latestBillId === previous.latestBillId) {
+  if (snapshot.latestBillId === previous.latestBillId) {
     return { snapshot, change: null };
   }
 
   const newBills = [];
   for (const bill of bills) {
     if (bill.id === previous.latestBillId) break;
+    if (!previous.latestBillId && !isRecent(bill.introducedDate)) break;
     newBills.push({
       // Canonical <congress>-<type>-<number> slug for the alert email link.
       // bill.id is the bare number, which 404s on the bill route; build the

@@ -21,7 +21,7 @@ import { BillsTable } from './BillsTable';
 import { RegulationsList } from './RegulationsList';
 import { isoToReadable } from './data';
 import type { IssueTopicPageProps, OrgsPayload, PolicyAreaPayload } from './types';
-import { currentCongressLabel } from '@/lib/data/congressional-constants';
+import { congressLabel, currentCongressLabel } from '@/lib/data/congressional-constants';
 
 const fetcher = async <T,>(url: string): Promise<T | null> => {
   const res = await fetch(url);
@@ -62,6 +62,10 @@ export function IssueTopicPage({
     [policyAreaData]
   );
 
+  // The bill list's own Congress: the corpus can still be on the last one early in a term.
+  const congress = policyAreaData?.billsCongress
+    ? congressLabel(policyAreaData.billsCongress)
+    : currentCongressLabel();
   const billsShown = policyAreaData?.bills.length ?? 0;
   // The area's full count from the corpus; the list is capped at the fetch limit.
   const billsCount = policyAreaData?.billsTotal ?? billsShown;
@@ -132,7 +136,7 @@ export function IssueTopicPage({
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {currentCongressLabel()} · As of {dataAsOf}
+          {congress} · As of {dataAsOf}
         </span>
       </div>
 
@@ -150,6 +154,7 @@ export function IssueTopicPage({
           displayName={displayName}
           industrySectorLabel={industrySectorLabel}
           policyArea={policyArea}
+          congress={congress}
         />
         <TopicFileAside policyArea={policyAreaData ?? null} loading={policyAreaLoading} />
       </div>
@@ -246,7 +251,7 @@ export function IssueTopicPage({
       <div style={{ marginTop: 32 }}>
         <CqPlainReading>
           {policyAreaData
-            ? `${billsCount.toLocaleString('en-US')} bill${billsCount === 1 ? '' : 's'} under "${policyArea}" are tracked in the current Congress${
+            ? `${billsCount.toLocaleString('en-US')} bill${billsCount === 1 ? '' : 's'} under "${policyArea}" are tracked in the ${congress}${
                 committeesCount > 0
                   ? `, with ${committeesCount} committee${committeesCount === 1 ? '' : 's'} holding jurisdiction`
                   : ''

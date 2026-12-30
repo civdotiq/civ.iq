@@ -18,8 +18,7 @@ import { profileDatesLine } from '@/lib/provenance/profile-dates-line';
 import { AdministrativeAreaSchema } from '@/components/seo/JsonLd';
 import DistrictPageClient from './DistrictPageClient';
 import { SeatWithoutMember } from './SeatWithoutMember';
-import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
-import { isRedrawnFor2026 } from '@/lib/data/redistricting-2026';
+import { oldLinesNote } from '@/lib/districts/old-lines';
 
 const NON_VOTING: Record<string, string> = {
   DC: 'Delegate',
@@ -37,7 +36,8 @@ function districtLede(district: DistrictDetails): string | null {
   // The 2024 result is only about this member if they won it.
   const winner = district.political.lastElection.candidates?.[0];
   const wonIt = winner && winner.name.toUpperCase().includes(surname.toUpperCase());
-  const d = district.demographics;
+  // On new lines the old figures aren't this district's; the page shows them under a warning.
+  const d = oldLinesNote(district.id) ? undefined : district.demographics;
   return congressionalDistrictLede({
     stateName: getStateName(district.state) || district.state,
     district: district.number,
@@ -146,9 +146,10 @@ export default async function DistrictPage({ params, searchParams }: DistrictPag
         initialDistrict={data.status === 'found' ? data.district : null}
         lede={data.status === 'found' ? districtLede(data.district) : null}
         datesLine={profileDatesLine(dates)}
-        newLines={
-          isRedrawnFor2026(parsed.canonical.slice(0, 2)) && getCurrentCongressNumber() >= 120
-        }
+        oldLinesNote={oldLinesNote(
+          parsed.canonical,
+          'Census figures, health estimates, counties, cities and neighboring districts'
+        )}
       />
     </>
   );
