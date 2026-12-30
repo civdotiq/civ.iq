@@ -12,7 +12,7 @@
 
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
 import { bioguideToFECMapping } from '@/lib/data/bioguide-fec-mapping';
-import { formatCycleYears } from '@/lib/fec/election-cycle';
+import { formatCycleYears, getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import { fecApiService } from '@/lib/fec/fec-api-service';
 import logger from '@/lib/logging/simple-logger';
 import type {
@@ -85,12 +85,6 @@ export async function fetchProfileCardData(bioguideId: string): Promise<ProfileC
   }
 }
 
-/** Get current election cycle */
-function getCurrentCycle(): number {
-  const year = new Date().getFullYear();
-  return year % 2 === 0 ? year : year + 1;
-}
-
 /** Fetch money card data */
 export async function fetchMoneyCardData(bioguideId: string): Promise<MoneyCardData | null> {
   try {
@@ -100,7 +94,7 @@ export async function fetchMoneyCardData(bioguideId: string): Promise<MoneyCardD
     const fecMapping = bioguideToFECMapping[bioguideId];
     if (!fecMapping) return null;
 
-    const cycle = getCurrentCycle();
+    const cycle = getCurrentElectionCycle();
     const summary = await fecApiService.getFinancialSummary(fecMapping.fecId, cycle);
     if (!summary) return null;
 

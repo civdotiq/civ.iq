@@ -18,6 +18,7 @@ import type {
   LegislationCardData,
 } from '../types';
 import type { EnhancedRepresentative } from '@/types/representative';
+import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 
 interface TradingCardGridProps {
   representative: EnhancedRepresentative;
@@ -159,7 +160,6 @@ export function TradingCardGrid({ representative }: TradingCardGridProps) {
     const totalRaised = financeData.totalRaised;
     const individual = financeData.individualContributions || 0;
     const pac = financeData.pacContributions || 0;
-    const currentYear = new Date().getFullYear();
 
     return {
       ...cardBase,
@@ -169,7 +169,7 @@ export function TradingCardGrid({ representative }: TradingCardGridProps) {
       pacPercent: totalRaised > 0 ? Math.round((pac / totalRaised) * 100) : 0,
       topIndustry: financeData.industryBreakdown?.[0]?.sector,
       topIndustryAmount: financeData.industryBreakdown?.[0]?.amount,
-      cycle: financeData.cycle || (currentYear % 2 === 0 ? currentYear : currentYear + 1),
+      cycle: financeData.cycle || getCurrentElectionCycle(),
     };
   }, [cardBase, financeData]);
 

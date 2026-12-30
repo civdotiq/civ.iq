@@ -13,6 +13,7 @@
 import logger from '@/lib/logging/simple-logger';
 import { govCache } from '@/services/cache';
 import { PAC_ACRONYMS } from '@/lib/data/pac-acronyms';
+import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import { getFecPriority, reserveFecCall } from './fec-rate-limiter';
 import { isTransientFecStatus, recordTransientFecFailure } from './fec-failure-scope';
 
@@ -697,8 +698,8 @@ export class FECApiService {
     }
 
     const cacheKey = `fec:all-contributions:${candidateId}:${cycle}:${limit}:${sort}`;
-    const currentYear = new Date().getFullYear();
-    const isClosedCycle = cycle < currentYear;
+    // The ended cycle stays open until May 1: its last reports arrive in January.
+    const isClosedCycle = cycle < getCurrentElectionCycle();
     const cacheTtlMs = isClosedCycle ? 30 * 24 * 60 * 60 * 1000 : 60 * 60 * 1000;
 
     try {
