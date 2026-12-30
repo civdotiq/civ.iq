@@ -8,6 +8,7 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { markDegradedRender } from '@/lib/degraded-render';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { RepLink, BillLink, VoteLink } from '@/components/shared/links/EntityLinks';
 import { getPartyTextClass } from '@/lib/party-colors';
@@ -222,6 +223,10 @@ export default async function DigestIssuePage({ params }: PageProps) {
 
   const issue = await getDigestIssue(state, week);
   if (!issue) notFound();
+  // A gap is shown for five minutes, not the page's full hour.
+  if (issue.unavailable.length > 0 || issue.votesIncomplete || issue.filingsIncomplete) {
+    await markDegradedRender();
+  }
   // Latest record (newest fact in the issue) and Checked (when it was
   // assembled) for the Sources line; a dateModified only when a re-assembly
   // changed the content (issue-dates.ts). Never the render time.

@@ -190,6 +190,8 @@ const httpClient = HttpClient.getInstance();
 
 /** Time allowed for the first and second try at a Congress.gov request. */
 const CONGRESS_TIMEOUTS_MS = [3000, 6000];
+/** A list nobody asked for lately takes Congress.gov 5 to 12 s (measured 2026-12-29). */
+const LIST_TIMEOUT_MS = 15000;
 /** Time allowed for a request the page can do without; it gets one try. */
 const OPTIONAL_TIMEOUT_MS = 2000;
 
@@ -202,11 +204,12 @@ const OPTIONAL_TIMEOUT_MS = 2000;
  * sees one failure only if both tries fail: random hangs must not open it and
  * block every other Congress.gov request. An `optional` request gets one
  * short try, never counts against it, and answers `ok: false` instead of throwing.
+ * A `list` request keeps waiting for the first try while the second one runs.
  */
 async function fetchCongressJson(
   url: string,
   apiKey: string | undefined,
-  { optional = false } = {}
+  { optional = false, list = false } = {}
 ): Promise<{ ok: boolean; status: number; data: unknown }> {
   const attempt = async (timeoutMs: number) => {
     const response = await fetch(url, {
@@ -224,6 +227,27 @@ async function fetchCongressJson(
   };
 
   return circuitBreakers.congress.execute(async () => {
+    if (list) {
+      const first = attempt(LIST_TIMEOUT_MS);
+      let timer: NodeJS.Timeout | undefined;
+      const second = new Promise<void>(resolve => {
+        timer = setTimeout(resolve, CONGRESS_TIMEOUTS_MS[0]!);
+        first.catch(() => resolve());
+      }).then(() => attempt(LIST_TIMEOUT_MS));
+      try {
+        // Whichever answers first; an error only when both fail.
+        return await new Promise<Awaited<typeof first>>((resolve, reject) => {
+          let failures = 0;
+          const onFailure = (error: unknown) => {
+            if (++failures === 2) reject(error);
+          };
+          first.then(resolve, onFailure);
+          second.then(resolve, onFailure);
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
     try {
       return await attempt(optional ? OPTIONAL_TIMEOUT_MS : CONGRESS_TIMEOUTS_MS[0]!);
     } catch (error) {
@@ -1018,7 +1042,9 @@ export class BatchVotingService {
           sort: 'date:desc',
         });
 
-        const response = await fetchCongressJson(`${baseUrl}?${params}`, this.apiKey);
+        const response = await fetchCongressJson(`${baseUrl}?${params}`, this.apiKey, {
+          list: true,
+        });
 
         if (!response.ok) {
           throw new Error(`House vote list API failed: ${response.status}`);
@@ -1043,17 +1069,23 @@ export class BatchVotingService {
 
       // Every page is needed: the API returns pages ordered by updateDate (the
       // sort param is broken, see below), so "enough votes" from early pages is
-      // an arbitrary subset. The first page says how many there are.
-      const firstPage = await fetchPage(0);
+      // an arbitrary subset. The first page says how many there are, but a page
+      // can take 12 s: ask for the ones a second year always has at the same time.
+      const inFirstYear =
+        congress === getCurrentCongressNumber() && getCurrentSessionNumber() === 1;
+      const likelyOffsets = inFirstYear ? [0] : [0, pageLimit, 2 * pageLimit];
+      const likelyPages = await Promise.all(likelyOffsets.map(fetchPage));
+      const total = likelyPages[0]!.total;
       const offsets: number[] = [];
-      for (let o = pageLimit; o < firstPage.total; o += pageLimit) offsets.push(o);
-      const otherPages = await Promise.all(offsets.map(fetchPage));
-      const allVotes = [firstPage, ...otherPages].flatMap(page => page.items);
+      for (let o = likelyOffsets.length * pageLimit; o < total; o += pageLimit) offsets.push(o);
+      const allVotes = [...likelyPages, ...(await Promise.all(offsets.map(fetchPage)))].flatMap(
+        page => page.items
+      );
 
       logger.info('Completed fetching House votes from Congress.gov', {
         congress,
         totalVotesFetched: allVotes.length,
-        pagesRetrieved: offsets.length + 1,
+        pagesRetrieved: likelyOffsets.length + offsets.length,
       });
 
       // NOTE: clerk.house.gov supplemental fetching disabled due to 403 blocking

@@ -45,7 +45,7 @@ jest.mock('@/lib/digest/vote-meaning', () => ({
   attachCachedVoteMeanings: async (votes: unknown) => votes,
 }));
 
-import { getDigestIssue } from '@/lib/digest/assemble';
+import { getDigestIssue, warmWeekBills } from '@/lib/digest/assemble';
 
 const DAY = 24 * 60 * 60;
 type Cast = { id: string; position: string; votedFor?: string };
@@ -335,6 +335,17 @@ describe('the bills of a week', () => {
     await getDigestIssue('MI', '2026-W52');
     await getDigestIssue('CA', '2026-W52');
     expect(global.fetch).toHaveBeenCalledTimes(3);
+    expect(billWrites()).toHaveLength(1);
+  });
+
+  it('can be read ahead for the archive, once, and kept until the week leaves it', async () => {
+    jest.setSystemTime(new Date('2027-02-01T08:30:00-05:00'));
+    expect(await warmWeekBills('2026-W52')).toBe(true);
+    expect(await warmWeekBills('2026-W52')).toBe(true);
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+    expect(billWrites().map(([, , ttl]) => ttl)).toEqual([100 * DAY]);
+    failingOffset = 250;
+    expect(await warmWeekBills('2026-W51')).toBe(false);
     expect(billWrites()).toHaveLength(1);
   });
 

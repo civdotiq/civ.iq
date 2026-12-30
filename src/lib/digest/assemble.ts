@@ -74,6 +74,8 @@ const ISSUE_TTL_SECONDS = 30 * 24 * 60 * 60;
 /** But Congress.gov can publish a vote a day or two late, so look again at first. */
 const RECENT_ISSUE_TTL_SECONDS = 6 * 60 * 60;
 const RECENT_DAYS = 4;
+/** A week's bills are read once and kept until the week leaves the 12-week archive. */
+const ARCHIVE_BILLS_TTL_SECONDS = 100 * 24 * 60 * 60;
 /** An empty Senate list is believable only this soon after a Congress begins. */
 const NEW_CONGRESS_DAYS = 45;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -282,6 +284,22 @@ async function fetchWeekBills(
     failed: bills.length === 0 && parts.some(part => part.failed),
     settled: parts.every(part => part.settled),
   };
+}
+
+/**
+ * Read a past week's bills into the shared cache. They take 24 to 51 s from
+ * Congress.gov, too long for the first visitor to an older issue.
+ */
+export async function warmWeekBills(weekId: string): Promise<boolean> {
+  const range = parseWeekId(weekId);
+  if (!range || !isCompleteWeek(weekId)) return false;
+  const { settled } = await fetchWeekBills(
+    range.start,
+    range.end,
+    congressesInWeek(range),
+    ARCHIVE_BILLS_TTL_SECONDS
+  );
+  return settled;
 }
 
 function furthestBills(bills: DigestBill[]): DigestBill[] {
