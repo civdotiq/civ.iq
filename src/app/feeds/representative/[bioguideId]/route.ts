@@ -14,7 +14,7 @@
  * @example GET /feeds/representative/K000367
  */
 
-import { votedPhrase } from '@/lib/votes/vote-by-name';
+import { voteStatement } from '@/lib/votes/vote-by-name';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   generateAtomFeed,
@@ -24,6 +24,10 @@ import {
 import { buildBillUrl } from '@/lib/helpers/url-builders';
 import { voteMeasureLabel } from '@/lib/bill-label';
 import { getServerBaseUrl } from '@/lib/server-url';
+import {
+  currentLegislatorsAvailable,
+  getEnhancedRepresentative,
+} from '@/features/representatives/services/congress.service';
 
 // ISR: Revalidate every 30 minutes
 export const dynamic = 'force-dynamic';
@@ -71,96 +75,74 @@ interface NewsArticle {
   summary?: string;
 }
 
-interface Representative {
-  bioguideId: string;
-  name: string;
-  party: string;
-  state: string;
-  chamber: string;
+const SECTION_TIMEOUT_MS = 20_000;
+
+interface Section<T> {
+  items: T[];
+  /** False when the section failed, or may have: it is shown but not kept. */
+  complete: boolean;
 }
 
-async function fetchRepresentativeData(bioguideId: string): Promise<Representative | null> {
+/**
+ * One section of the feed. The routes read here keep their own caches, so
+ * nothing is stored on top of them. Votes and bills answer an upstream
+ * failure with an empty list, so for those an empty list is not trusted.
+ */
+async function fetchSection<T>(
+  path: string,
+  read: (data: Record<string, unknown>) => unknown,
+  trustEmpty = false
+): Promise<Section<T>> {
   try {
-    const baseUrl = getServerBaseUrl();
-    const response = await fetch(`${baseUrl}/api/representative/${bioguideId}/simple`, {
-      cache: 'force-cache',
+    const response = await fetch(`${getServerBaseUrl()}/api/representative/${path}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(SECTION_TIMEOUT_MS),
     });
-    if (!response.ok) return null;
-    return response.json();
+    if (!response.ok) return { items: [], complete: false };
+    const items = read((await response.json()) as Record<string, unknown>);
+    if (!Array.isArray(items)) return { items: [], complete: false };
+    // The votes route marks a list with roll calls missing this way.
+    const short = response.headers.get('CDN-Cache-Control') === 'no-store';
+    return { items, complete: !short && (trustEmpty || items.length > 0) };
   } catch {
-    return null;
-  }
-}
-
-async function fetchVotes(bioguideId: string): Promise<Vote[]> {
-  try {
-    const baseUrl = getServerBaseUrl();
-    const response = await fetch(`${baseUrl}/api/representative/${bioguideId}/votes?limit=10`, {
-      cache: 'force-cache',
-    });
-    if (!response.ok) return [];
-    const data = await response.json();
-    return data.votes ?? [];
-  } catch {
-    return [];
-  }
-}
-
-async function fetchBills(bioguideId: string): Promise<Bill[]> {
-  try {
-    const baseUrl = getServerBaseUrl();
-    const response = await fetch(`${baseUrl}/api/representative/${bioguideId}/bills?limit=10`, {
-      cache: 'force-cache',
-    });
-    if (!response.ok) return [];
-    const data = await response.json();
-    // The bills API returns the array under `sponsoredLegislation` (legacy
-    // shape); `data.bills` does not exist, so reading it yielded zero entries.
-    return data.sponsoredLegislation ?? data.bills ?? [];
-  } catch {
-    return [];
-  }
-}
-
-async function fetchNews(bioguideId: string): Promise<NewsArticle[]> {
-  try {
-    const baseUrl = getServerBaseUrl();
-    const response = await fetch(`${baseUrl}/api/representative/${bioguideId}/news?limit=5`, {
-      cache: 'force-cache',
-    });
-    if (!response.ok) return [];
-    const data = await response.json();
-    return data.articles ?? [];
-  } catch {
-    return [];
+    return { items: [], complete: false };
   }
 }
 
 export async function GET(_request: NextRequest, { params }: RouteParams): Promise<NextResponse> {
-  const { bioguideId } = await params;
+  const bioguideId = (await params).bioguideId.toUpperCase();
   const baseUrl = 'https://civdotiq.org';
 
   // Fetch representative data
-  const rep = await fetchRepresentativeData(bioguideId);
+  const rep = await getEnhancedRepresentative(bioguideId);
   if (!rep) {
+    // "Not found" is only true if the member list itself could be read.
+    if (!(await currentLegislatorsAvailable())) {
+      return new NextResponse('Member list unavailable. Try again later.', {
+        status: 503,
+        headers: { 'Cache-Control': 'no-store', 'Retry-After': '300' },
+      });
+    }
     return new NextResponse('Representative not found', { status: 404 });
   }
 
   // Fetch activity data in parallel
   const [votes, bills, news] = await Promise.all([
-    fetchVotes(bioguideId),
-    fetchBills(bioguideId),
-    fetchNews(bioguideId),
+    fetchSection<Vote>(`${bioguideId}/votes?limit=10`, data => data.votes),
+    // The bills API returns the array under `sponsoredLegislation` (legacy
+    // shape); `data.bills` does not exist, so reading it yielded zero entries.
+    fetchSection<Bill>(`${bioguideId}/bills?limit=10`, data => data.sponsoredLegislation),
+    fetchSection<NewsArticle>(`${bioguideId}/news?limit=5`, data => data.articles, true),
   ]);
 
   // Build entries from votes
-  const voteEntries: AtomEntry[] = votes.map(vote => ({
+  const voteEntries: AtomEntry[] = votes.items.map(vote => ({
     id: `${baseUrl}/vote/${vote.voteId}`,
-    title: `Voted ${votedPhrase(vote, voteMeasureLabel(vote))}`,
+    title: voteStatement(vote, voteMeasureLabel(vote)),
     link: `${baseUrl}/representative/${bioguideId}?tab=votes`,
     updated: new Date(vote.date),
     published: new Date(vote.date),
-    summary: `${rep.name} voted ${votedPhrase(vote, vote.question)}. Result: ${vote.result}`,
+    summary: `${voteStatement(vote, vote.question.replace(/^On /, ''), rep.name)}. Result: ${vote.result}`,
     categories: [
       { term: 'vote', label: 'Vote' },
       { term: vote.chamber.toLowerCase(), label: vote.chamber },
@@ -168,8 +150,8 @@ export async function GET(_request: NextRequest, { params }: RouteParams): Promi
   }));
 
   // Build entries from bills
-  const billEntries: AtomEntry[] = bills.map(bill => {
-    const date = bill.latestAction?.actionDate ?? bill.introducedDate ?? new Date().toISOString();
+  const billEntries: AtomEntry[] = bills.items.map(bill => {
+    const date = bill.latestAction?.actionDate ?? bill.introducedDate ?? '';
     const billPath =
       bill.congress && bill.type
         ? buildBillUrl(bill.congress, bill.type, bill.number)
@@ -186,7 +168,7 @@ export async function GET(_request: NextRequest, { params }: RouteParams): Promi
   });
 
   // Build entries from news
-  const newsEntries: AtomEntry[] = news.map(article => ({
+  const newsEntries: AtomEntry[] = news.items.map(article => ({
     id: article.url,
     title: article.title,
     link: article.url,
@@ -198,9 +180,10 @@ export async function GET(_request: NextRequest, { params }: RouteParams): Promi
   }));
 
   // Combine and sort all entries by date (newest first)
-  const allEntries = [...voteEntries, ...billEntries, ...newsEntries].sort(
-    (a, b) => b.updated.getTime() - a.updated.getTime()
-  );
+  // An entry with no usable date is left out rather than dated today.
+  const allEntries = [...voteEntries, ...billEntries, ...newsEntries]
+    .filter(entry => !Number.isNaN(entry.updated.getTime()))
+    .sort((a, b) => b.updated.getTime() - a.updated.getTime());
 
   // Limit to most recent 20 entries
   const entries = allEntries.slice(0, 20);
@@ -215,12 +198,14 @@ export async function GET(_request: NextRequest, { params }: RouteParams): Promi
   }
 
   const atomXml = generateAtomFeed(feedConfig, entries);
+  const complete = votes.complete && bills.complete && news.complete;
 
   return new NextResponse(atomXml, {
     status: 200,
     headers: {
       'Content-Type': 'application/atom+xml; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600',
+      // A feed with a section missing is served but not kept.
+      'Cache-Control': complete ? 'public, s-maxage=1800, stale-while-revalidate=3600' : 'no-store',
     },
   });
 }

@@ -89,3 +89,14 @@ export function votePositionLabel(vote: { position: string; votedFor?: string })
 export function votedPhrase(vote: { position: string; votedFor?: string }, on: string): string {
   return vote.votedFor ? `for ${vote.votedFor} in the ${on}` : `${vote.position} on ${on}`;
 }
+
+/** "Voted Yea on H.R. 1", "Did not vote on H.R. 1", or with a name, "Nancy Pelosi did not vote on H.R. 1". */
+export function voteStatement(
+  vote: { position: string; votedFor?: string },
+  on: string,
+  name?: string
+): string {
+  const did =
+    vote.position === 'Not Voting' ? `did not vote on ${on}` : `voted ${votedPhrase(vote, on)}`;
+  return name ? `${name} ${did}` : did.charAt(0).toUpperCase() + did.slice(1);
+}
