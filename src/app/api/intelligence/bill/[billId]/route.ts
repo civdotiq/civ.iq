@@ -14,6 +14,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
+import { trackFecFailures } from '@/lib/fec/fec-failure-scope';
 import { isServedCongress } from '@/lib/data/congressional-constants';
 import { analyzeBillIntelligence } from '@/lib/intelligence/analyzers/bill-intelligence-analyzer';
 import type { BillIntelligenceInsight, InsightError } from '@/lib/intelligence/types';
@@ -45,7 +46,9 @@ export async function GET(
   try {
     logger.info('[Intelligence] Bill intelligence request', { billId });
 
-    const insight = await analyzeBillIntelligence(billId);
+    const { value: insight, transientFailures } = await trackFecFailures(() =>
+      analyzeBillIntelligence(billId)
+    );
 
     if (!insight) {
       return NextResponse.json(
@@ -62,7 +65,11 @@ export async function GET(
       { ...insight, errors: [] as InsightError[], status: 'complete' as const },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=43200, stale-while-revalidate=3600',
+          // Missing FEC figures because the FEC refused a call: don't keep the answer.
+          'Cache-Control':
+            transientFailures > 0
+              ? 'no-store'
+              : 'public, s-maxage=43200, stale-while-revalidate=3600',
         },
       }
     );

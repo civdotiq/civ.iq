@@ -5,6 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { fecApiService } from '@/lib/fec/fec-api-service';
+import { trackFecFailures } from '@/lib/fec/fec-failure-scope';
 import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import logger from '@/lib/logging/simple-logger';
 
@@ -30,7 +31,17 @@ export async function GET(request: NextRequest) {
   try {
     logger.info('FEC contributions by size request', { candidateId, cycle });
 
-    const results = await fecApiService.getContributionsBySize(candidateId, cycle);
+    const { value: results, transientFailures } = await trackFecFailures(() =>
+      fecApiService.getContributionsBySize(candidateId, cycle)
+    );
+
+    // The service turns a refused request into []; that is not "no data".
+    if (results.length === 0 && transientFailures > 0) {
+      return NextResponse.json(
+        { error: 'FEC data is temporarily unavailable. Try again shortly.', candidateId, cycle },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
 
     if (results.length === 0) {
       return NextResponse.json(

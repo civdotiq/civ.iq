@@ -15,6 +15,7 @@
  */
 
 import logger from '@/lib/logging/simple-logger';
+import { hasTransientFecFailure, trackFecFailures } from '@/lib/fec/fec-failure-scope';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { PLAIN_LANGUAGE_RULES } from '@/lib/ai/plain-language';
 import {
@@ -226,7 +227,11 @@ export async function analyzeInfluenceChains(
 
   // 2-10. Fetch, compute, narrate, cache — all under timeout
   return withInsightTracking('influence-chains', () =>
-    withTimeout(computeAndCache(bioguideId, cacheKey), ANALYZER_TIMEOUT_MS, 'InfluenceChain')
+    withTimeout(
+      trackFecFailures(() => computeAndCache(bioguideId, cacheKey)).then(r => r.value),
+      ANALYZER_TIMEOUT_MS,
+      'InfluenceChain'
+    )
   );
 }
 
@@ -390,7 +395,8 @@ async function computeAndCache(
   };
 
   // 10. Cache
-  await cacheInsight(cacheKey, insight);
+  // Built while the FEC was refusing requests: show it, but don't keep it.
+  if (!hasTransientFecFailure()) await cacheInsight(cacheKey, insight);
 
   return insight;
 }
@@ -1101,6 +1107,7 @@ async function recordChainCount(
   chainCount: number,
   chamber: 'House' | 'Senate'
 ): Promise<void> {
+  if (hasTransientFecFailure()) return;
   try {
     await getRedisCache().set(chainCountKey(chamber, bioguideId), chainCount, CACHE_TTL);
   } catch {

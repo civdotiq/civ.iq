@@ -15,6 +15,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
+import { trackFecFailures } from '@/lib/fec/fec-failure-scope';
 import { assembleCivicBrief } from '@/lib/intelligence/analyzers/civic-brief-assembler';
 import { classifyError } from '@/lib/intelligence/error-utils';
 import type { CivicBriefInsight, InsightError } from '@/lib/intelligence/types';
@@ -38,10 +39,12 @@ export async function GET(
     logger.info('[Intelligence] Civic brief request', { bioguideId: upperId });
     const errors: InsightError[] = [];
 
-    const insight = await assembleCivicBrief(upperId).catch(e => {
-      errors.push(classifyError(e, 'civic-brief-assembler'));
-      return null;
-    });
+    const { value: insight, transientFailures } = await trackFecFailures(() =>
+      assembleCivicBrief(upperId).catch(e => {
+        errors.push(classifyError(e, 'civic-brief-assembler'));
+        return null;
+      })
+    );
 
     if (!insight) {
       return NextResponse.json(
@@ -58,7 +61,11 @@ export async function GET(
       { ...insight, errors, status: 'complete' as const },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600',
+          // Missing FEC figures because the FEC refused a call: don't keep the answer.
+          'Cache-Control':
+            transientFailures > 0
+              ? 'no-store'
+              : 'public, s-maxage=86400, stale-while-revalidate=3600',
         },
       }
     );

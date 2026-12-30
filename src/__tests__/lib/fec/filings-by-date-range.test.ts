@@ -1,4 +1,6 @@
 /** "Nothing filed" and "the FEC did not answer" must not look the same. */
+import { getRedisCache } from '@/lib/cache/redis-client';
+import { _resetForTesting as resetFecPause } from '@/lib/fec/fec-rate-pause';
 import { fecApiService } from '@/lib/fec/fec-api-service';
 
 const realFetch = global.fetch;
@@ -14,6 +16,12 @@ const answer = (status: number, body: unknown) =>
     json: async () => body,
     text: async () => '',
   })) as unknown as jest.MockedFunction<typeof fetch>;
+
+// A refusal pauses all FEC calls; lift it so the next test can ask.
+afterEach(async () => {
+  resetFecPause();
+  await getRedisCache().delete('fec:rate-limited');
+});
 
 it('throws when the FEC refuses the request', async () => {
   global.fetch = answer(429, {});

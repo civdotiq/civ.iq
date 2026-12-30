@@ -14,6 +14,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import logger from '@/lib/logging/simple-logger';
+import { trackFecFailures } from '@/lib/fec/fec-failure-scope';
 import {
   ApiErrors,
   createErrorResponse,
@@ -43,10 +44,12 @@ export async function GET(
     logger.info('[Intelligence] Influence chain request', { bioguideId: upperId });
     const errors: InsightError[] = [];
 
-    const insight = await analyzeInfluenceChains(upperId).catch(e => {
-      errors.push(classifyError(e, 'influence-chain-analyzer'));
-      return null;
-    });
+    const { value: insight, transientFailures } = await trackFecFailures(() =>
+      analyzeInfluenceChains(upperId).catch(e => {
+        errors.push(classifyError(e, 'influence-chain-analyzer'));
+        return null;
+      })
+    );
 
     if (!insight) {
       return createErrorResponse(
@@ -62,7 +65,11 @@ export async function GET(
       { ...insight, errors, status },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=43200, stale-while-revalidate=3600',
+          // Missing FEC figures because the FEC refused a call: don't keep the answer.
+          'Cache-Control':
+            transientFailures > 0
+              ? 'no-store'
+              : 'public, s-maxage=43200, stale-while-revalidate=3600',
         },
       }
     );
