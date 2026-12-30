@@ -57,6 +57,8 @@ export interface LegislatorInfo {
   state: string;
   district?: number;
   chamber: 'House' | 'Senate';
+  /** House terms, oldest first: the seat number can change from one to the next. */
+  houseTerms: Array<{ start: string; end: string; district: number }>;
   /** Left Congress (from legislators-departed.yaml); filter on this to list sitting members. */
   departed: boolean;
 }
@@ -197,6 +199,11 @@ async function loadLegislatorInfoMap(): Promise<Map<string, LegislatorInfo>> {
           state: latestTerm.state,
           district: latestTerm.district,
           chamber: latestTerm.type === 'sen' ? 'Senate' : 'House',
+          houseTerms: legislator.terms.flatMap(t =>
+            t.type === 'rep' && t.district !== undefined
+              ? [{ start: t.start, end: t.end, district: t.district }]
+              : []
+          ),
           departed: legislator.departed,
         };
 
@@ -212,6 +219,15 @@ async function loadLegislatorInfoMap(): Promise<Map<string, LegislatorInfo>> {
     LEGISLATOR_INFO_MAP = new Map();
     return LEGISLATOR_INFO_MAP;
   }
+}
+
+/**
+ * The House district a member held on a day (YYYY-MM-DD). A new map or a move to
+ * the Senate changes today's answer, not the one for a past vote. Terms meet on
+ * January 3; that day belongs to the new one.
+ */
+export function districtOn(info: LegislatorInfo, day: string): number | undefined {
+  return info.houseTerms.filter(t => t.start <= day && day <= t.end).pop()?.district;
 }
 
 /**
