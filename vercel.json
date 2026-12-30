@@ -137,6 +137,10 @@
       "schedule": "30 13 * * 1"
     },
     {
+      "path": "/api/cron/clear-saved-answers",
+      "schedule": "1,11,31 17 3 1 *"
+    },
+    {
       "path": "/api/health",
       "schedule": "0 * * * *"
     }

@@ -360,6 +360,11 @@ const nextConfig = {
             key: 'Cache-Control',
             value: 's-maxage=300, stale-while-revalidate=600',
           },
+          // Lets /api/cron/clear-saved-answers drop them all at once.
+          {
+            key: 'Vercel-Cache-Tag',
+            value: 'civiq-api',
+          },
           {
             key: 'Vary',
             value: 'Accept-Encoding',
