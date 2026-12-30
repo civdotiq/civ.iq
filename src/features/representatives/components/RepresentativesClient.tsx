@@ -458,6 +458,7 @@ export function RepresentativesClient({
           zipCode={`${searchState.selectedDistrictInfo.state}-${searchState.selectedDistrictInfo.district.padStart(2, '0')}`}
         />
       ) : searchState.zipCode &&
+        searchState.districts[0]?.district !== '' &&
         (searchState.selectedDistrictInfo || !searchState.isMultiDistrict) ? (
         <DistrictHeader zipCode={searchState.zipCode || ''} />
       ) : (

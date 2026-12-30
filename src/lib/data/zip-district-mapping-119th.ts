@@ -24,6 +24,7 @@
 // Data stored in zip-district-mapping-119th.json, loaded via JSON import.
 
 import jsonData from './zip-district-mapping-119th.json';
+import { dropOutdatedDistricts } from './zip-redrawn-districts';
 
 export interface ZipDistrictMapping {
   state: string;
@@ -31,7 +32,8 @@ export interface ZipDistrictMapping {
   primary?: boolean; // For ZIPs that span multiple districts
 }
 
-// ZIP codes mapped to their congressional districts
+// ZIP codes mapped to their 119th Congress districts, whatever today's date. To
+// find who holds a seat now, use the functions below, not this table.
 export const ZIP_TO_DISTRICT_MAP_119TH = jsonData as Record<
   string,
   ZipDistrictMapping | ZipDistrictMapping[]
@@ -43,39 +45,34 @@ export const ZIP_TO_DISTRICT_MAP_119TH = jsonData as Record<
 export function getDistrictForZip(
   zipCode: string
 ): ZipDistrictMapping | ZipDistrictMapping[] | null {
-  return ZIP_TO_DISTRICT_MAP_119TH[zipCode] || null;
+  const districts = getAllDistrictsForZip(zipCode);
+  return (districts.length > 1 ? districts : districts[0]) ?? null;
 }
 
 /**
  * Get primary district for ZIP code (for multi-district ZIPs)
  */
 export function getPrimaryDistrictForZip(zipCode: string): ZipDistrictMapping | null {
-  const result = ZIP_TO_DISTRICT_MAP_119TH[zipCode];
-  if (!result) return null;
-
-  if (Array.isArray(result)) {
-    return result.find(d => d.primary) || result[0] || null;
-  }
-
-  return result;
+  const districts = getAllDistrictsForZip(zipCode);
+  return districts.find(d => d.primary) || districts[0] || null;
 }
 
 /**
  * Check if ZIP spans multiple districts
  */
 export function isMultiDistrictZip(zipCode: string): boolean {
-  const result = ZIP_TO_DISTRICT_MAP_119TH[zipCode];
-  return Array.isArray(result);
+  return getAllDistrictsForZip(zipCode).length > 1;
 }
 
 /**
- * Get all districts for a ZIP code
+ * Get all districts for a ZIP code. `district` is '' where the 120th Congress
+ * uses new lines (see zip-redrawn-districts.ts).
  */
 export function getAllDistrictsForZip(zipCode: string): ZipDistrictMapping[] {
   const result = ZIP_TO_DISTRICT_MAP_119TH[zipCode];
   if (!result) return [];
 
-  return Array.isArray(result) ? result : [result];
+  return dropOutdatedDistricts(Array.isArray(result) ? result : [result]);
 }
 
 // Export statistics. These values are asserted in tests — if they drift, the

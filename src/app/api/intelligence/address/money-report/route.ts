@@ -43,7 +43,8 @@ import type {
   InsightError,
   MetricStatus,
 } from '@/lib/intelligence/types';
-import { ZIP_ACCURACY_NOTE } from '@/lib/backbone/zip-accuracy';
+import { zipAccuracyNoteFor } from '@/lib/backbone/zip-accuracy';
+import { rosterCacheControl, rosterTtl } from '@/lib/cache/roster-ttl';
 import type { SourceStatus } from '@/types/backbone-response';
 
 export const dynamic = 'force-dynamic';
@@ -301,7 +302,7 @@ async function buildMoneyReport(resolved: ResolvedDistrict): Promise<MoneyReport
     // Senate reps represent the whole state
     if (rep.chamber === 'Senate') return true;
     // House reps must match the district
-    return rep.chamber === 'House' && rep.district === district;
+    return rep.chamber === 'House' && district !== '' && rep.district === district;
   });
 
   if (districtReps.length === 0) {
@@ -394,7 +395,7 @@ async function buildMoneyReport(resolved: ResolvedDistrict): Promise<MoneyReport
   };
 
   // Cache the result
-  await cache.set(cacheKey, insight, CACHE_TTL_SECONDS).catch(err => {
+  await cache.set(cacheKey, insight, rosterTtl(CACHE_TTL_SECONDS)).catch(err => {
     logger.warn('[MoneyReport] Cache write failed', { error: (err as Error).message });
   });
 
@@ -458,7 +459,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<MoneyRepo
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=3600',
+          'Cache-Control': rosterCacheControl(21600, 3600),
         },
       }
     );
@@ -508,7 +509,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<MoneyRepor
     return NextResponse.json(
       {
         ...insight,
-        accuracyNote: ZIP_ACCURACY_NOTE,
+        accuracyNote: zipAccuracyNoteFor(resolved.state),
         errors,
         // ZIP input is approximate — never 'complete'
         status: 'partial' as const,
@@ -517,7 +518,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<MoneyRepor
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=3600',
+          'Cache-Control': rosterCacheControl(21600, 3600),
         },
       }
     );

@@ -11,7 +11,8 @@ import {
 import { RepresentativesCoreService } from '@/services/core/representatives-core.service';
 import type { MultiDistrictResponse, DistrictInfo } from '@/lib/multi-district/detection';
 import logger from '@/lib/logging/simple-logger';
-import { ZIP_ACCURACY_NOTE } from '@/lib/backbone/zip-accuracy';
+import { zipAccuracyNoteFor } from '@/lib/backbone/zip-accuracy';
+import { rosterCacheControl } from '@/lib/cache/roster-ttl';
 import type { SourceStatus } from '@/types/backbone-response';
 
 // Dynamic route with ISR caching - uses searchParams
@@ -159,7 +160,8 @@ export async function GET(request: NextRequest) {
     let representativesFound = false;
 
     try {
-      if (selectedDistrict) {
+      // Nothing to select where the ZIP no longer gives a district.
+      if (selectedDistrict && primaryDistrict?.district !== '') {
         // User has selected a specific district - get representatives for that district only
         const targetDistrict = districts.find(
           d => `${d.state}-${d.district}` === selectedDistrict || d.district === selectedDistrict
@@ -187,7 +189,7 @@ export async function GET(request: NextRequest) {
         const primaryState = primaryDistrict?.state;
         const primaryDistrictNum = primaryDistrict?.district;
 
-        if (primaryState && primaryDistrictNum) {
+        if (primaryState && primaryDistrictNum !== undefined) {
           const allReps = await RepresentativesCoreService.getAllRepresentatives();
           representatives = allReps.filter(rep => {
             // Include senators from the state
@@ -195,7 +197,7 @@ export async function GET(request: NextRequest) {
               return true;
             }
             // Include house representative from the district
-            if (rep.chamber === 'House' && rep.state === primaryState) {
+            if (rep.chamber === 'House' && rep.state === primaryState && primaryDistrictNum) {
               const repDistrict = rep.district?.padStart(2, '0') || '00';
               const targetDistrictNorm = primaryDistrictNum.padStart(2, '0');
               return repDistrict === targetDistrictNorm;
@@ -259,7 +261,7 @@ export async function GET(request: NextRequest) {
           fetchedAt: new Date().toISOString(),
         },
       ],
-      accuracyNote: ZIP_ACCURACY_NOTE,
+      accuracyNote: zipAccuracyNoteFor(primaryDistrict?.state),
     };
 
     logger.info('Multi-district API request completed successfully', {
@@ -273,7 +275,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(response, {
       status: 200,
       headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
+        'Cache-Control': rosterCacheControl(3600, 7200),
       },
     });
   } catch (error) {

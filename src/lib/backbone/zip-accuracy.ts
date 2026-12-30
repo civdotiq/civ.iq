@@ -23,11 +23,20 @@
  */
 
 import type { BackboneResponse } from '@/types/backbone-response';
+import { zipDistrictsOutdated } from '@/lib/data/zip-redrawn-districts';
+import { US_STATES } from '@/lib/data/us-states';
 
 export type InputMode = 'zip' | 'address' | 'lat-lon';
 
 export const ZIP_ACCURACY_NOTE =
   'ZIP-based district lookup is approximate. ZIP boundaries and congressional district boundaries do not align; 10–20% of ZIPs span multiple districts. For authoritative results, provide a full street address.';
+
+/** The ZIP note for one state: says why no House member is named where the lines are new. */
+export function zipAccuracyNoteFor(state: string | null | undefined): string {
+  if (!zipDistrictsOutdated(state)) return ZIP_ACCURACY_NOTE;
+  const name = US_STATES[state?.toUpperCase() as keyof typeof US_STATES] ?? 'This state';
+  return `${name} has new U.S. House districts as of January 3, 2027. A ZIP code alone doesn't show which new district an address is in, so no House member is listed. For your House member, provide a full street address.`;
+}
 
 /**
  * Shown when the Census Bureau point-in-polygon lookup was unavailable and the
@@ -60,6 +69,6 @@ export function applyZipAccuracyDegradation<T>(
  * Return the ZIP accuracy note string when the input was a ZIP, otherwise
  * undefined. Use this for routes not yet migrated to BackboneResponse.
  */
-export function getZipAccuracyNote(inputMode: InputMode): string | undefined {
-  return inputMode === 'zip' ? ZIP_ACCURACY_NOTE : undefined;
+export function getZipAccuracyNote(inputMode: InputMode, state?: string): string | undefined {
+  return inputMode === 'zip' ? zipAccuracyNoteFor(state) : undefined;
 }

@@ -16,9 +16,11 @@ import type { ZipShare } from './types';
 interface ZipGridProps {
   zips: ZipShare[] | null;
   loading: boolean;
+  /** Why the list is empty, when the API says */
+  note?: string;
 }
 
-export function ZipGrid({ zips, loading }: ZipGridProps) {
+export function ZipGrid({ zips, loading, note }: ZipGridProps) {
   return (
     <section>
       <CqLabel>ZIP codes in district</CqLabel>
@@ -42,7 +44,8 @@ export function ZipGrid({ zips, loading }: ZipGridProps) {
             lineHeight: 1.55,
           }}
         >
-          Data unavailable — no ZIP codes mapped to this district in the 119th Congress data set.
+          {note ??
+            'Data unavailable — no ZIP codes mapped to this district in the 119th Congress data set.'}
         </div>
       ) : (
         <div

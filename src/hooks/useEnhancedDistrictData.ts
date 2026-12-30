@@ -148,10 +148,11 @@ export function useEnhancedDistrictData(
     setMappingResolved(false);
     void (async () => {
       try {
-        const { getCongressionalDistrictForZip } = await import(
-          '@/lib/data/zip-district-mapping-integrated'
-        );
-        if (!cancelled) setZipMapping(getCongressionalDistrictForZip(zipCode));
+        const { getCongressionalDistrictForZip } =
+          await import('@/lib/data/zip-district-mapping-integrated');
+        const mapping = getCongressionalDistrictForZip(zipCode);
+        // An empty district: new lines, so the ZIP can't say which one
+        if (!cancelled) setZipMapping(mapping?.district === '' ? null : mapping);
       } catch {
         if (!cancelled) setZipMapping(null);
       } finally {
@@ -326,7 +327,7 @@ export function useEnhancedDistrictData(
       setData(null);
       setLoading(false);
       setError(
-        `ZIP code ${zipCode} could not be mapped to a congressional district. This may be a new or unmapped ZIP code.`
+        `ZIP code ${zipCode} could not be matched to a congressional district. Enter a full street address instead.`
       );
       return;
     }
@@ -415,11 +416,10 @@ export function useDistrictPrefetch() {
   });
 
   const prefetchByZip = useCallback(async (zipCode: string) => {
-    const { getCongressionalDistrictForZip } = await import(
-      '@/lib/data/zip-district-mapping-integrated'
-    );
+    const { getCongressionalDistrictForZip } =
+      await import('@/lib/data/zip-district-mapping-integrated');
     const zipMapping = getCongressionalDistrictForZip(zipCode);
-    if (!zipMapping) return;
+    if (!zipMapping || zipMapping.district === '') return;
 
     const districts = Array.isArray(zipMapping) ? zipMapping : [zipMapping];
 

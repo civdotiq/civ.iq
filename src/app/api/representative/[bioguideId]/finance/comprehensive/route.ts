@@ -27,6 +27,9 @@ import {
 } from '@/lib/fec/industry-taxonomy';
 import { getTopIndustrySectorsFromAggregates } from '@/lib/fec/finance-aggregator';
 import { ZIP_TO_DISTRICT_MAP_119TH } from '@/lib/data/zip-district-mapping-119th';
+import { zipDistrictsOutdated } from '@/lib/data/zip-redrawn-districts';
+import { isRedrawnFor2026 } from '@/lib/data/redistricting-2026';
+import { rosterCacheControl } from '@/lib/cache/roster-ttl';
 import { bioguideToFECMapping } from '@/lib/data/bioguide-fec-mapping';
 import { categorizeIntoBaskets, getInterestGroupMetrics } from '@/lib/fec/interest-groups';
 
@@ -334,6 +337,26 @@ interface ComprehensiveFinanceResponse {
   };
 }
 
+/**
+ * The in-district share counts donors by the old district's ZIPs. Leave it out
+ * once a House member's state has new lines, for saved copies too.
+ */
+function respond(
+  bioguideId: string,
+  body: ComprehensiveFinanceResponse
+): NextResponse<ComprehensiveFinanceResponse> {
+  const mapping = getFECMapping(bioguideId);
+  if (mapping?.office !== 'H' || !isRedrawnFor2026(mapping.state)) return withFECCacheHeaders(body);
+  const { districtAnalysis, ...rest } = body;
+  const cacheControl = rosterCacheControl(30 * 86400, 86400);
+  return NextResponse.json(
+    zipDistrictsOutdated(mapping.state) ? rest : { ...rest, districtAnalysis },
+    {
+      headers: { 'Cache-Control': cacheControl, 'CDN-Cache-Control': cacheControl },
+    }
+  );
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ bioguideId: string }> }
@@ -369,7 +392,7 @@ export async function GET(
       // Same cache headers as the cold path below — a Redis hit is still a
       // fully-valid response and is by far the common case, so without this
       // the majority of traffic fell to the blanket 300s API default.
-      return withFECCacheHeaders({
+      return respond(bioguideId, {
         ...cached,
         metadata: { ...cached.metadata, cacheHit: true },
       });
@@ -917,11 +940,7 @@ export async function GET(
           amount: pac.contribution_receipt_amount || 0,
           date: pac.contribution_receipt_date || '',
           pacType: (pacType || 'unknown') as
-            | 'superPac'
-            | 'traditional'
-            | 'leadership'
-            | 'hybrid'
-            | 'unknown',
+            'superPac' | 'traditional' | 'leadership' | 'hybrid' | 'unknown',
           fecLink: `https://www.fec.gov/data/committee/${pac.committee_id}/`,
         };
       })
@@ -1355,7 +1374,7 @@ export async function GET(
       sampleSize: contributions.length,
     });
 
-    return withFECCacheHeaders(response);
+    return respond(bioguideId, response);
   } catch (error) {
     logger.error('[Comprehensive Finance API] Error', error as Error, { bioguideId });
     return ApiErrors.serverError(error as Error);

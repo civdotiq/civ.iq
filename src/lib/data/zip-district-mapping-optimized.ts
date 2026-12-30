@@ -7,6 +7,7 @@
  */
 
 import { ZIP_TO_DISTRICT_MAP_119TH } from './zip-district-mapping-119th';
+import { dropOutdatedDistricts } from './zip-redrawn-districts';
 
 // Optimized interfaces
 export interface OptimizedZipMapping {
@@ -125,10 +126,25 @@ class OptimizedZipLookupService {
     }
   }
 
+  // The caches below hold the table's own answers. Outdated districts are dropped
+  // on the way out, so the change takes effect in a server that is already running.
+  getDistrictForZip(zipCode: string): OptimizedZipMapping | null {
+    const found = this.lookUpDistrict(zipCode);
+    return found ? (dropOutdatedDistricts([found])[0] ?? null) : null;
+  }
+
+  /**
+   * Get all districts for a ZIP code (for multi-district ZIPs). `district` is ''
+   * where the 120th Congress uses new lines (see zip-redrawn-districts.ts).
+   */
+  getAllDistrictsForZip(zipCode: string): OptimizedZipMapping[] {
+    return dropOutdatedDistricts(this.lookUpAllDistricts(zipCode));
+  }
+
   /**
    * Ultra-fast ZIP code lookup with multiple optimization layers
    */
-  getDistrictForZip(zipCode: string): OptimizedZipMapping | null {
+  private lookUpDistrict(zipCode: string): OptimizedZipMapping | null {
     const startTime = performance.now();
     this.metrics.totalLookups++;
 
@@ -202,10 +218,7 @@ class OptimizedZipLookupService {
     }
   }
 
-  /**
-   * Get all districts for a ZIP code (for multi-district ZIPs)
-   */
-  getAllDistrictsForZip(zipCode: string): OptimizedZipMapping[] {
+  private lookUpAllDistricts(zipCode: string): OptimizedZipMapping[] {
     const startTime = performance.now();
     this.metrics.totalLookups++;
 

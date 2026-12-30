@@ -5,6 +5,7 @@
  * using Census TIGER/Line data and geometric calculations.
  */
 
+import { zipAccuracyNoteFor } from '@/lib/backbone/zip-accuracy';
 import {
   districtBoundaryService,
   type DistrictBoundary,
@@ -220,9 +221,8 @@ class DistrictLookupService {
 
     try {
       // DIRECT FUNCTION CALL - No HTTP to localhost!
-      const { getAllCongressionalDistrictsForZip } = await import(
-        '@/lib/data/zip-district-mapping'
-      );
+      const { getAllCongressionalDistrictsForZip } =
+        await import('@/lib/data/zip-district-mapping');
       const districts = getAllCongressionalDistrictsForZip(zipCode);
 
       const data = { districts };
@@ -244,6 +244,14 @@ class DistrictLookupService {
           confidence: 0,
           method: 'fallback',
           error: 'No districts found for ZIP code',
+        };
+      }
+      if (zipMapping.district === '') {
+        return {
+          found: false,
+          confidence: 0,
+          method: 'fallback',
+          error: zipAccuracyNoteFor(zipMapping.state),
         };
       }
 

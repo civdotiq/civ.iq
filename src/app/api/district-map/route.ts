@@ -7,7 +7,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { logger } from '@/lib/logging/logger-edge';
 import { monitorExternalApi } from '@/lib/monitoring/telemetry-edge';
 import { getServerBaseUrl } from '@/lib/server-url';
-import { ZIP_ACCURACY_NOTE } from '@/lib/backbone/zip-accuracy';
+import { ZIP_ACCURACY_NOTE, zipAccuracyNoteFor } from '@/lib/backbone/zip-accuracy';
+import { zipDistrictsOutdated } from '@/lib/data/zip-redrawn-districts';
+import { rosterCacheControl } from '@/lib/cache/roster-ttl';
 import type { BackboneResponse } from '@/types/backbone-response';
 import {
   resolveTigerwebLayer,
@@ -470,7 +472,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Get congressional district info - use parameter override if provided
-    let district = '01'; // Default
+    let district: string | null = '01'; // Default
     let districtState = zipInfo.state;
 
     if (districtParam) {
@@ -526,6 +528,9 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // Where the lines are new, a ZIP can't say which district to draw.
+    if (!districtParam && zipDistrictsOutdated(districtState)) district = null;
+
     // Use districtState if provided via parameter, otherwise use zipInfo.state
     const stateFips = getStateFips(districtState);
 
@@ -538,7 +543,7 @@ export async function GET(request: NextRequest) {
     });
 
     const [congressionalBoundary, stateSenateBounder, stateHouseBoundary] = await Promise.all([
-      fetchCongressionalDistrict(stateFips, district),
+      district === null ? null : fetchCongressionalDistrict(stateFips, district),
       usingStateCenter
         ? null
         : fetchStateLegislativeDistrict(stateFips, 'upper', { lat: zipInfo.lat, lng: zipInfo.lng }),
@@ -556,19 +561,21 @@ export async function GET(request: NextRequest) {
     });
 
     const boundaries = {
-      congressional: congressionalBoundary
-        ? {
-            type: congressionalBoundary.geometry.type,
-            coordinates: (congressionalBoundary.geometry as GeoJSON.Polygon).coordinates,
-            properties: {
-              district: district,
-              state: districtState,
-              name: congressionalBoundary.properties?.NAME || `Congressional District ${district}`,
-              type: 'congressional' as const,
-              source: 'census-tiger',
-            },
-          }
-        : null,
+      congressional:
+        congressionalBoundary && district !== null
+          ? {
+              type: congressionalBoundary.geometry.type,
+              coordinates: (congressionalBoundary.geometry as GeoJSON.Polygon).coordinates,
+              properties: {
+                district: district,
+                state: districtState,
+                name:
+                  congressionalBoundary.properties?.NAME || `Congressional District ${district}`,
+                type: 'congressional' as const,
+                source: 'census-tiger',
+              },
+            }
+          : null,
 
       state_senate: stateSenateBounder
         ? {
@@ -654,12 +661,12 @@ export async function GET(request: NextRequest) {
           fetchedAt: new Date().toISOString(),
         },
       ],
-      accuracyNote: ZIP_ACCURACY_NOTE,
+      accuracyNote: districtParam ? ZIP_ACCURACY_NOTE : zipAccuracyNoteFor(districtState),
     };
 
     return NextResponse.json(response, {
       headers: {
-        'Cache-Control': 'public, s-maxage=604800, stale-while-revalidate=1209600',
+        'Cache-Control': rosterCacheControl(604800, 1209600),
       },
     });
   } catch (error) {

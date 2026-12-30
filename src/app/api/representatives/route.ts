@@ -11,7 +11,7 @@ import logger from '@/lib/logging/simple-logger';
 import { govCache } from '@/services/cache';
 import { getZipAccuracyNote, type InputMode } from '@/lib/backbone/zip-accuracy';
 import type { BackboneResponse, SourceStatus } from '@/types/backbone-response';
-import { rosterTtl } from '@/lib/cache/roster-ttl';
+import { rosterCacheControl, rosterTtl } from '@/lib/cache/roster-ttl';
 
 // Dynamic route with ISR caching - uses searchParams
 export const dynamic = 'force-dynamic';
@@ -425,7 +425,7 @@ async function getRepresentativesByZip(zipCode: string): Promise<ApiResponse> {
         makeSourceStatus('zip-district-mapping', 'ok'),
         makeSourceStatus('congress-legislators', 'ok'),
       ],
-      ...(getZipAccuracyNote('zip') ? { accuracyNote: getZipAccuracyNote('zip') } : {}),
+      accuracyNote: getZipAccuracyNote('zip', primaryState),
     };
 
     // Cache the successful result
@@ -612,7 +612,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(zipResult, {
         status: 200,
         headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
+          'Cache-Control': rosterCacheControl(3600, 7200),
         },
       });
     }
@@ -647,7 +647,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(result, {
       status: 200,
       headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
+        'Cache-Control': rosterCacheControl(3600, 7200),
       },
     });
   } catch (error) {

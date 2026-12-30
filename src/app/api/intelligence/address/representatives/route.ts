@@ -27,7 +27,8 @@ import { getAllDistrictsForZip } from '@/lib/data/zip-district-mapping-119th';
 import { RepresentativesCoreService } from '@/services/core/representatives-core.service';
 import { withTimeout } from '@/lib/intelligence/analyzers/shared';
 import type { InsightError } from '@/lib/intelligence/types';
-import { ZIP_ACCURACY_NOTE } from '@/lib/backbone/zip-accuracy';
+import { zipAccuracyNoteFor } from '@/lib/backbone/zip-accuracy';
+import { rosterCacheControl } from '@/lib/cache/roster-ttl';
 import type { BallotDistrict2026 } from '@/lib/data-sources/cd120-districts';
 import type { DataQuality, SourceStatus } from '@/types/backbone-response';
 
@@ -120,6 +121,7 @@ async function representativesForDistrict(
     if (rep.chamber === 'Senate') return true;
     return (
       rep.chamber === 'House' &&
+      district !== '' && // a ZIP can't tell in a state with new lines
       censusCongressionalDistrictCode(stateUpper, rep.district ?? '') === wanted
     );
   });
@@ -198,7 +200,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<RouteResp
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600',
+          'Cache-Control': rosterCacheControl(86400, 3600),
         },
       }
     );
@@ -242,7 +244,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<RouteRespo
     return NextResponse.json(
       {
         ...result,
-        accuracyNote: ZIP_ACCURACY_NOTE,
+        accuracyNote: zipAccuracyNoteFor(result.state),
         errors: [] as InsightError[],
         // ZIP input is approximate — the wider pipeline signals this as 'partial'.
         status: 'partial' as const,
@@ -254,7 +256,7 @@ export async function GET(request: NextRequest): Promise<NextResponse<RouteRespo
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600',
+          'Cache-Control': rosterCacheControl(86400, 3600),
         },
       }
     );

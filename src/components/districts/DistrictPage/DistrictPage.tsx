@@ -269,7 +269,7 @@ export function DistrictPage({ districtId }: DistrictPageProps) {
       </div>
 
       {/* ZIP LIST */}
-      <ZipGrid zips={zips?.zips ?? null} loading={zipsLoading} />
+      <ZipGrid zips={zips?.zips ?? null} loading={zipsLoading} note={zips?.metadata.note} />
 
       <div style={{ marginTop: 28 }}>
         <CqPlainReading>
