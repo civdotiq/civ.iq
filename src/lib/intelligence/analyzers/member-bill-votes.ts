@@ -5,6 +5,7 @@
 
 import logger from '@/lib/logging/simple-logger';
 import { batchVotingService } from '@/features/representatives/services/batch-voting-service';
+import { trackVoteLoad } from '@/features/representatives/services/vote-load';
 import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 
 /** A member's position on one bill-linked roll call, flattened for sector classification. */
@@ -23,14 +24,16 @@ export interface RawBillVote {
  * A member's newest `maxVotes` bill-linked votes across the whole current
  * Congress, in one fetch (session undefined). Fetching sessions 1 and 2
  * separately used to return the same votes twice, because the vote services
- * ignored the session. Returns [] on failure.
+ * ignored the session. Returns null when too many roll calls failed to load:
+ * a result built on them would be saved for a week.
  */
 export async function fetchMemberBillVotes(
   bioguideId: string,
   chamber: 'House' | 'Senate',
   maxVotes: number,
   logLabel: string
-): Promise<RawBillVote[]> {
+): Promise<RawBillVote[] | null> {
+  const load = trackVoteLoad();
   try {
     const rawVotes =
       chamber === 'House'
@@ -38,7 +41,9 @@ export async function fetchMemberBillVotes(
             bioguideId,
             getCurrentCongressNumber(),
             undefined,
-            maxVotes
+            maxVotes,
+            false,
+            load.onIncomplete
           )
         : await batchVotingService.getSenateMemberVotes(
             bioguideId,
@@ -46,6 +51,11 @@ export async function fetchMemberBillVotes(
             undefined,
             maxVotes
           );
+
+    if (!load.isUsableSample()) {
+      logger.warn(`${logLabel} Too many roll calls failed to load`, { bioguideId });
+      return null;
+    }
 
     return rawVotes
       .filter(v => v.bill && v.position)
@@ -64,6 +74,6 @@ export async function fetchMemberBillVotes(
       bioguideId,
       error: (error as Error).message,
     });
-    return [];
+    return null;
   }
 }

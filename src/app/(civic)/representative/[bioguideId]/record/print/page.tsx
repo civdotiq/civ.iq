@@ -17,6 +17,7 @@ import { cache } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
+import { markDegradedRender } from '@/lib/degraded-render';
 import { getRecordCardData, termOrdinal } from '@/features/record-card/record-card-data';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
 import { isFormerMember } from '@/features/representatives/utils/former-member';
@@ -49,6 +50,7 @@ const getData = cache(async (bioguideId: string) => {
   }
   const data = await getRecordCardData(bioguideId);
   if (!data) notFound();
+  if (data.keyVotesIncomplete) await markDegradedRender();
   return data;
 });
 

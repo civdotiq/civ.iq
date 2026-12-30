@@ -268,14 +268,26 @@ export async function executeBatchRequest(request: BatchRequest): Promise<BatchR
             const { getSenateApiVotes } =
               await import('@/features/representatives/services/member-api-votes');
             votes = await getSenateApiVotes(bioguideId, limit);
+            // The stored Senate votes read as empty when they can't be reached.
+            if (votes.length === 0) cacheable = false;
             dataSource = 'senate-xml-feed';
           } else {
             const memberVotes = await batchVotingService.getHouseMemberVotes(
               bioguideId,
               getCurrentCongressNumber(),
               undefined, // newest votes across both sessions
-              limit
+              limit,
+              false,
+              // Shown once, but not saved: the next visit asks again.
+              () => {
+                cacheable = false;
+              }
             );
+            // Nothing at all loaded: the profile says the votes are unavailable
+            // instead of showing a member with no votes.
+            if (memberVotes.length === 0 && !cacheable) {
+              throw new Error('House votes could not be loaded');
+            }
 
             // Transform to the same Vote format as the direct endpoint
             votes = memberVotes.map(vote => ({

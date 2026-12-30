@@ -429,7 +429,14 @@ describe('analyzeInfluenceChains', () => {
     const result = await analyzeInfluenceChains(BIO_ID);
 
     expect(mockGetHouseMemberVotes).toHaveBeenCalledTimes(1);
-    expect(mockGetHouseMemberVotes).toHaveBeenCalledWith(BIO_ID, 119, undefined, 200);
+    expect(mockGetHouseMemberVotes).toHaveBeenCalledWith(
+      BIO_ID,
+      119,
+      undefined,
+      200,
+      false,
+      expect.any(Function)
+    );
     // One chain per organization per bill: 10 votes on 10 bills, never 20
     const perOrg = result!.chains.filter(c => c.organization === result!.chains[0]!.organization);
     expect(new Set(perOrg.map(c => c.billId)).size).toBe(perOrg.length);

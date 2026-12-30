@@ -178,5 +178,21 @@ describe('when part of an answer fails to load', () => {
     );
     expect(votes).toHaveLength(2);
     expect(onIncomplete).toHaveBeenCalledTimes(1);
+    expect(onIncomplete).toHaveBeenCalledWith(2, 3);
+  });
+
+  it('says so when the vote list itself fails, which looks like a member with no votes', async () => {
+    const onIncomplete = jest.fn();
+    failing(/house-vote\/119\?/);
+    const votes = await service.getHouseMemberVotes(
+      'J000001',
+      119,
+      undefined,
+      50,
+      false,
+      onIncomplete
+    );
+    expect(votes).toEqual([]);
+    expect(onIncomplete).toHaveBeenCalledWith(0, 50);
   });
 });

@@ -147,9 +147,11 @@ describe('analyzePACVotes', () => {
   it('fetches each recipient once across the whole 119th Congress', async () => {
     await analyzePACVotes('C00123456');
 
-    expect(mockGetHouseMemberVotes).toHaveBeenCalledWith(expect.any(String), 119, undefined, 200);
-    expect(mockGetHouseMemberVotes).not.toHaveBeenCalledWith(expect.any(String), 119, 1, 200);
-    expect(mockGetHouseMemberVotes).not.toHaveBeenCalledWith(expect.any(String), 119, 2, 200);
+    // Session undefined on every call: the newest 200 votes of both sessions.
+    expect(mockGetHouseMemberVotes).toHaveBeenCalled();
+    for (const call of mockGetHouseMemberVotes.mock.calls) {
+      expect(call.slice(1, 4)).toEqual([119, undefined, 200]);
+    }
   });
 
   it('returns null when PAC cannot be classified', async () => {

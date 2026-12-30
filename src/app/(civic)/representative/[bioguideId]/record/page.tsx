@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { BreadcrumbsWithContext } from '@/components/shared/navigation/BreadcrumbsWithContext';
 import { RecordCardLabel } from '@/features/record-card/components/RecordCardLabel';
+import { markDegradedRender } from '@/lib/degraded-render';
 import { getRecordCardData } from '@/features/record-card/record-card-data';
 import { getSenateVoteFreshness } from '@/features/representatives/services/senate-vote-freshness';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
@@ -50,6 +51,7 @@ const getData = cache(async (bioguideId: string) => {
   }
   const data = await getRecordCardData(bioguideId);
   if (!data) notFound();
+  if (data.keyVotesIncomplete) await markDegradedRender();
   return data;
 });
 

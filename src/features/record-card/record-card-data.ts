@@ -20,6 +20,7 @@ import { currentFederalFiscalYear } from '@/lib/helpers/federal-fiscal-year';
 import { getEnhancedRepresentative } from '@/features/representatives/services/congress.service';
 import type { EnhancedRepresentative } from '@/types/representative';
 import { batchVotingService } from '@/features/representatives/services/batch-voting-service';
+import { trackVoteLoad } from '@/features/representatives/services/vote-load';
 import {
   getChamberBaselines,
   type ChamberBaselines,
@@ -165,6 +166,8 @@ export interface RecordCardData {
   moneyStatus: MoneyStatus;
   districtMoney: DistrictMoneySection | null;
   keyVotes: KeyVote[];
+  /** Some recent votes failed to load, so `keyVotes` may skip one. */
+  keyVotesIncomplete: boolean;
   /** null = lookup failed (omit the line); zeros are true absences. */
   ptr: PtrSection | null;
   generatedAt: string;
@@ -453,14 +456,22 @@ async function fetchKeyVotes(
   bioguideId: string,
   chamber: 'House' | 'Senate',
   congress: number
-): Promise<KeyVote[]> {
+): Promise<{ keyVotes: KeyVote[]; incomplete: boolean }> {
+  const load = trackVoteLoad();
   try {
     // Senate reads come from the cheap mirrored corpus, so a deeper window
     // is free — and needed, since nomination votes (no bill) dominate the
     // Senate's recent roll calls and would starve the substantive filter.
     const votes =
       chamber === 'House'
-        ? await batchVotingService.getHouseMemberVotes(bioguideId, congress, undefined, 20)
+        ? await batchVotingService.getHouseMemberVotes(
+            bioguideId,
+            congress,
+            undefined,
+            20,
+            false,
+            load.onIncomplete
+          )
         : await batchVotingService.getSenateMemberVotes(bioguideId, congress, undefined, 60);
 
     // Rule-based selection, no editorial judgment: the member's most recent
@@ -471,7 +482,7 @@ async function fetchKeyVotes(
     );
     const passage = substantive.filter(v => /passage/i.test(v.question));
     const pool = passage.length >= 3 ? passage : substantive;
-    return pool.slice(0, 3).map(v => ({
+    const keyVotes = pool.slice(0, 3).map(v => ({
       voteId: v.voteId,
       date: v.date,
       question: v.question,
@@ -483,9 +494,10 @@ async function fetchKeyVotes(
       billNumber: v.bill ? `${v.bill.type} ${v.bill.number}` : undefined,
       billTitle: v.bill?.title,
     }));
+    return { keyVotes, incomplete: !load.isComplete() };
   } catch (error) {
     logger.warn('Record card: key votes failed', { bioguideId, error });
-    return [];
+    return { keyVotes: [], incomplete: true };
   }
 }
 
@@ -681,7 +693,7 @@ export async function getRecordCardData(bioguideId: string): Promise<RecordCardD
     currentCongress,
   };
 
-  const [legislation, voting, { money, moneyStatus }, districtMoney, keyVotes, ptr] =
+  const [legislation, voting, { money, moneyStatus }, districtMoney, votes, ptr] =
     await Promise.all([
       getLegislationRollup(rep.bioguideId),
       fetchVotingSection(rep.bioguideId, rep.chamber, rep.party),
@@ -698,7 +710,8 @@ export async function getRecordCardData(bioguideId: string): Promise<RecordCardD
     money,
     moneyStatus,
     districtMoney,
-    keyVotes,
+    keyVotes: votes.keyVotes,
+    keyVotesIncomplete: votes.incomplete,
     ptr,
     generatedAt: new Date().toISOString(),
   };

@@ -18,6 +18,8 @@ import type { GraphNeighborhood } from '@/types/graph';
 
 /** 24 hours in seconds */
 const NEIGHBORHOOD_TTL = 24 * 60 * 60;
+/** A graph with a source that failed: ask that source again soon. */
+const INCOMPLETE_TTL = 10 * 60;
 
 /** Cache key prefix for graph neighborhoods */
 const CACHE_PREFIX = 'graph:nbr:';
@@ -38,7 +40,11 @@ export async function setCachedNeighborhood(
 ): Promise<void> {
   try {
     const cache = getRedisCache();
-    await cache.set(`${CACHE_PREFIX}${nodeId}`, neighborhood, NEIGHBORHOOD_TTL);
+    await cache.set(
+      `${CACHE_PREFIX}${nodeId}`,
+      neighborhood,
+      neighborhood.failedSources.length > 0 ? INCOMPLETE_TTL : NEIGHBORHOOD_TTL
+    );
   } catch (error) {
     logger.warn('[Graph] Cache write failed', { nodeId, error: String(error) });
   }

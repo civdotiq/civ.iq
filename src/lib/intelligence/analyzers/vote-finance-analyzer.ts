@@ -320,7 +320,7 @@ async function fetchData(bioguideId: string, timer?: PhaseTimer): Promise<FetchR
   const contribStart = performance.now();
   const [rawVotes, contributions] = await Promise.all([
     fetchVotes(bioguideId, rep.chamber).then(v => {
-      timer?.record('fetchVotes', performance.now() - votesStart, { voteCount: v.length });
+      timer?.record('fetchVotes', performance.now() - votesStart, { voteCount: v?.length ?? 0 });
       return v;
     }),
     fetchContributions(fecId).then(c => {
@@ -330,6 +330,9 @@ async function fetchData(bioguideId: string, timer?: PhaseTimer): Promise<FetchR
       return c;
     }),
   ]);
+  if (!rawVotes) {
+    return { unavailableReason: 'Voting record could not be loaded from Congress.gov just now' };
+  }
   timer?.mark('fetchUpstream', { votes: rawVotes.length, contributions: contributions.length });
 
   if (!rawVotes.length || !contributions.length) {
@@ -374,7 +377,7 @@ async function fetchData(bioguideId: string, timer?: PhaseTimer): Promise<FetchR
 
 type RawVote = RawBillVote;
 
-function fetchVotes(bioguideId: string, chamber: 'House' | 'Senate'): Promise<RawVote[]> {
+function fetchVotes(bioguideId: string, chamber: 'House' | 'Senate'): Promise<RawVote[] | null> {
   return fetchMemberBillVotes(bioguideId, chamber, MAX_VOTES, '[VoteFinance]');
 }
 

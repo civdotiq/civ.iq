@@ -6,6 +6,7 @@
 import { getCurrentCongressNumber } from '@/lib/data/congressional-constants';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { batchVotingService } from '@/features/representatives/services/batch-voting-service';
+import { trackVoteLoad } from '@/features/representatives/services/vote-load';
 import { getComprehensiveBillsByMember } from '@/services/congress/optimized-congress.service';
 import { fecApiService } from '@/lib/fec/fec-api-service';
 import { getFECIdFromBioguide } from '@/lib/data/legislator-mappings';
@@ -150,6 +151,8 @@ async function detectVoteChanges(
     bill?: { congress: number; type: string; number: string; title: string };
   }> = [];
 
+  const load = trackVoteLoad();
+
   // Use chamber from subscription data to call the right API directly
   if (entity.chamber === 'Senate') {
     votes = await batchVotingService.getSenateMemberVotes(
@@ -163,7 +166,9 @@ async function detectVoteChanges(
       entity.id,
       getCurrentCongressNumber(),
       undefined,
-      10
+      10,
+      false,
+      load.onIncomplete
     );
   } else {
     // Fallback: try House first (more common), then Senate
@@ -172,7 +177,9 @@ async function detectVoteChanges(
         entity.id,
         getCurrentCongressNumber(),
         undefined,
-        10
+        10,
+        false,
+        load.onIncomplete
       );
     } catch {
       votes = await batchVotingService.getSenateMemberVotes(
@@ -182,6 +189,12 @@ async function detectVoteChanges(
         10
       );
     }
+  }
+
+  // The caller keeps the last snapshot, so the next run compares with that. A
+  // short list saved here would hide a vote, or announce ten old ones as new.
+  if (!load.isComplete() || (votes.length === 0 && previous?.latestVoteId)) {
+    throw new Error(`Votes for ${entity.id} did not load completely`);
   }
 
   const snapshot: VoteSnapshot = {

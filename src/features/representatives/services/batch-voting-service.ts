@@ -36,6 +36,7 @@ import {
   type HouseRoll,
   type VotePartyCount,
 } from './house-roll-store';
+import type { OnIncompleteVotes } from './vote-load';
 import {
   amendmentSponsorLabel,
   cleanAmendmentPurpose,
@@ -646,6 +647,9 @@ export class BatchVotingService {
    * A session (1 or 2) keeps only that session's votes; the Congress.gov
    * list spans both, so without this filter a caller looping over sessions
    * got the same votes twice.
+   *
+   * A failure answers with a short or empty list and calls `onIncomplete`. Any
+   * caller that saves the answer must pass it (see `trackVoteLoad`).
    */
   async getHouseMemberVotes(
     bioguideId: string,
@@ -653,7 +657,7 @@ export class BatchVotingService {
     session?: number,
     limit = 20,
     bypassCache = false,
-    onIncomplete?: () => void
+    onIncomplete?: OnIncompleteVotes
   ): Promise<MemberVoteRecord[]> {
     const startTime = Date.now();
     const fallbackSession = session ?? getCurrentSessionNumber();
@@ -664,7 +668,8 @@ export class BatchVotingService {
         congress,
         fallbackSession,
         session === undefined ? limit : Number.MAX_SAFE_INTEGER,
-        bypassCache
+        bypassCache,
+        true // a list that fails to load is not "no votes"
       );
       const voteList =
         session === undefined
@@ -680,7 +685,7 @@ export class BatchVotingService {
       const rolls = await this.getHouseRolls(voteList, bypassCache, congress, fallbackSession);
       const votes = this.memberVotesFromRolls(bioguideId, rolls);
       // Some roll calls failed to load: the caller should not keep this answer.
-      if (rolls.length < voteList.length) onIncomplete?.();
+      if (rolls.length < voteList.length) onIncomplete?.(rolls.length, voteList.length);
 
       logger.info('House member votes retrieved (optimized)', {
         bioguideId,
@@ -697,6 +702,7 @@ export class BatchVotingService {
       return votes;
     } catch (error) {
       logger.error('Failed to get House member votes', error as Error, { bioguideId });
+      onIncomplete?.(0, limit);
       return [];
     }
   }

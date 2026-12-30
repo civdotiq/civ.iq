@@ -13,6 +13,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { fetchBillFromCongress } from '@/lib/services/bill.service';
 import { searchBillsByKeyword } from '@/lib/services/bill-search.service';
 import { batchVotingService } from '@/features/representatives/services/batch-voting-service';
+import { trackVoteLoad } from '@/features/representatives/services/vote-load';
 import { READ_ONLY_EXTERNAL } from '@/lib/mcp/tool-annotations';
 import logger from '@/lib/logging/simple-logger';
 import { senateVoteFreshnessFields } from '@/features/representatives/services/senate-vote-freshness';
@@ -178,13 +179,16 @@ export function registerLegislationTools(server: McpServer): void {
     async ({ bioguideId, chamber, limit }) => {
       try {
         const maxVotes = Math.min(limit ?? 20, 50);
+        const load = trackVoteLoad();
         const votes =
           chamber === 'House'
             ? await batchVotingService.getHouseMemberVotes(
                 bioguideId,
                 getCurrentCongressNumber(),
                 undefined,
-                maxVotes
+                maxVotes,
+                false,
+                load.onIncomplete
               )
             : await batchVotingService.getSenateMemberVotes(
                 bioguideId,
@@ -193,10 +197,25 @@ export function registerLegislationTools(server: McpServer): void {
                 maxVotes
               );
 
+        if (votes.length === 0 && !load.isComplete()) {
+          throw new Error('Votes could not be loaded from Congress.gov. Try again shortly.');
+        }
+
         const freshness = await senateVoteFreshnessFields(chamber);
         return {
           content: [
             { type: 'text' as const, text: JSON.stringify(votes) },
+            ...(load.isComplete()
+              ? []
+              : [
+                  {
+                    type: 'text' as const,
+                    text: JSON.stringify({
+                      incomplete: true,
+                      note: 'Some recent votes could not be loaded, so this list has gaps.',
+                    }),
+                  },
+                ]),
             ...(freshness
               ? [{ type: 'text' as const, text: JSON.stringify({ senateVotes: freshness }) }]
               : []),

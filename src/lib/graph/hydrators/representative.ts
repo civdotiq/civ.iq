@@ -22,6 +22,7 @@ import { getEnhancedRepresentative } from '@/features/representatives/services/c
 import { getFECIdFromBioguide } from '@/lib/data/bioguide-fec-mapping';
 import { fecApiService } from '@/lib/fec/fec-api-service';
 import { batchVotingService } from '@/features/representatives/services/batch-voting-service';
+import { trackVoteLoad } from '@/features/representatives/services/vote-load';
 import { getCurrentElectionCycle } from '@/lib/intelligence/analyzers/shared';
 import {
   toCanonicalId,
@@ -248,10 +249,21 @@ async function hydrateVotes(
   const edges: GraphEdge[] = [];
 
   const congress = getCurrentCongressNumber();
+  const load = trackVoteLoad();
   const votes =
     chamber === 'House'
-      ? await batchVotingService.getHouseMemberVotes(bioguideId, congress, undefined, MAX_VOTES)
+      ? await batchVotingService.getHouseMemberVotes(
+          bioguideId,
+          congress,
+          undefined,
+          MAX_VOTES,
+          false,
+          load.onIncomplete
+        )
       : await batchVotingService.getSenateMemberVotes(bioguideId, congress, undefined, MAX_VOTES);
+
+  // Thrown, so the graph lists votes as a source that failed.
+  if (!load.isUsableSample()) throw new Error('Votes could not be loaded');
 
   for (const vote of votes) {
     if (!vote.bill) continue;
