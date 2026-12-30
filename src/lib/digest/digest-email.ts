@@ -142,9 +142,9 @@ export function digestIssueEmail(issue: DigestIssue, unsubscribeUrl: string): Em
   }
 
   if (issue.bills.length > 0) {
-    textLines.push('', `Bills that moved: ${issue.bills.length}`);
+    textLines.push('', 'Bills that moved (selected)');
     htmlParts.push(
-      '<h3 style="font-size:15px">Bills that moved</h3><ul style="padding-left:18px">'
+      '<h3 style="font-size:15px">Bills that moved (selected)</h3><ul style="padding-left:18px">'
     );
     for (const bill of issue.bills.slice(0, 5)) {
       const label = `${bill.type} ${bill.number}: ${bill.title}`;

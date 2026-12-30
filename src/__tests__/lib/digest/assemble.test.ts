@@ -288,3 +288,62 @@ it('does not assemble a week before it ends in Washington', async () => {
   jest.setSystemTime(new Date('2027-01-03T20:00:00-05:00'));
   expect(await getDigestIssue('MI', '2026-W53')).toBeNull();
 });
+
+describe('the bills of a week', () => {
+  // 600 bills over 3 pages; the two that got furthest are on the last page.
+  const bill = (n: number) => ({
+    congress: 119,
+    type: 'HR',
+    number: String(n),
+    title: `Bill ${n}`,
+    latestAction: {
+      actionDate: n === 1 ? '2026-12-28' : '2026-12-23',
+      text:
+        n === 600
+          ? 'Became Public Law No: 119-200.'
+          : n === 599
+            ? 'Received in the Senate.'
+            : 'Referred to the House Committee on Rules.',
+    },
+  });
+  let failingOffset: number | null;
+  const billWrites = () =>
+    mockSet.mock.calls.filter(([key]) => key.startsWith('digest:week-bills:'));
+
+  beforeEach(() => {
+    jest.setSystemTime(new Date('2026-12-28T08:00:00-05:00'));
+    failingOffset = null;
+    global.fetch = jest.fn(async (url: string) => {
+      const offset = Number(/offset=(\d+)/.exec(url)?.[1]);
+      if (offset === failingOffset) return { ok: false, status: 500 };
+      const bills = Array.from({ length: 600 }, (_, i) => bill(i + 1)).slice(offset, offset + 250);
+      return { ok: true, json: async () => ({ bills, pagination: { count: 600 } }) };
+    }) as unknown as typeof fetch;
+  });
+
+  it('reads every page since the week began and lists the 15 that got furthest', async () => {
+    const issue = await getDigestIssue('MI', '2026-W52');
+    expect(issue?.bills).toHaveLength(15);
+    expect(issue?.bills.slice(0, 2).map(b => b.number)).toEqual(['600', '599']);
+    expect(issue?.bills.map(b => b.number)).not.toContain('1'); // acted on the next Monday
+    const urls = (global.fetch as jest.Mock).mock.calls.map(([url]) => String(url));
+    expect(urls).toHaveLength(3);
+    for (const url of urls) expect(url).toContain('fromDateTime=2026-12-21T00:00:00Z');
+  });
+
+  it('reads them once for all states', async () => {
+    await getDigestIssue('MI', '2026-W52');
+    await getDigestIssue('CA', '2026-W52');
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+    expect(billWrites()).toHaveLength(1);
+  });
+
+  it('shows what loaded but saves nothing when a page is missing', async () => {
+    failingOffset = 500;
+    const issue = await getDigestIssue('MI', '2026-W52');
+    expect(issue?.bills).toHaveLength(15);
+    expect(issue?.unavailable).toEqual([]);
+    expect(billWrites()).toHaveLength(0);
+    expect(issueWrites()).toHaveLength(0);
+  });
+});
