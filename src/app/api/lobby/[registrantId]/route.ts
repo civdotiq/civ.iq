@@ -18,6 +18,7 @@ import { fecApiService } from '@/lib/fec/fec-api-service';
 import { resolveCommitteeRecipients } from '@/lib/fec/recipient-resolver';
 import { analyzeEnforcement } from '@/lib/intelligence/analyzers/enforcement-analyzer';
 import { cachedFetch } from '@/lib/cache';
+import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import logger from '@/lib/logging/simple-logger';
 import { ApiErrors } from '@/lib/api/error-responses';
 
@@ -401,10 +402,7 @@ async function fetchRelatedBills(issueCodes: string[]): Promise<RelatedBill[]> {
 
 async function fetchPACRecipients(committeeId: string): Promise<PACRecipient[]> {
   try {
-    // Use current even-year election cycle
-    const currentYear = new Date().getFullYear();
-    const cycle = currentYear % 2 === 0 ? currentYear : currentYear + 1;
-    const recipients = await resolveCommitteeRecipients(committeeId, cycle);
+    const recipients = await resolveCommitteeRecipients(committeeId, getCurrentElectionCycle());
     return recipients
       .filter(r => r.totalAmount > 0)
       .sort((a, b) => b.totalAmount - a.totalAmount)
