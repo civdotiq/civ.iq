@@ -239,3 +239,85 @@ describe('when part of an answer fails to load', () => {
     expect(onIncomplete).toHaveBeenCalledWith(0, 50);
   });
 });
+
+describe('the long lists the analyses read', () => {
+  const COUNT = 120;
+  let rosterCalls: number[];
+  /** Every tenth roll call fails its first `failures` requests. */
+  const longList = (failures: number) => {
+    rosterCalls = [];
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      const roll = Number(url.match(/house-vote\/119\/1\/(\d+)\/members/)?.[1]);
+      if (roll) {
+        rosterCalls.push(roll);
+        if (roll % 10 === 0 && rosterCalls.filter(n => n === roll).length <= failures) {
+          throw new Error('timed out');
+        }
+        return json({
+          houseRollCallVoteMemberVotes: { sessionNumber: 1, results: rosters[3] },
+        });
+      }
+      if (/offset=[1-9]/.test(url)) {
+        return json({ pagination: { count: COUNT }, houseRollCallVotes: [] });
+      }
+      return json({
+        pagination: { count: COUNT },
+        houseRollCallVotes: Array.from({ length: COUNT }, (_, i) => ({
+          rollCallNumber: i + 1,
+          startDate: new Date(Date.UTC(2025, 1, 1, i)).toISOString(),
+        })),
+      });
+    }) as jest.Mock;
+  };
+  const load = async (id = 'J000001') => {
+    const onIncomplete = jest.fn();
+    const votes = await service.getHouseMemberVotes(id, 119, undefined, 200, false, onIncomplete);
+    return { votes, onIncomplete };
+  };
+  afterEach(() => {
+    circuitBreakers.congress.forceClose();
+    (service as unknown as { circuitBreaker: { reset(): void } }).circuitBreaker.reset();
+  });
+
+  it('loads every vote when a tenth of them fail at first', async () => {
+    longList(2);
+    const { votes, onIncomplete } = await load();
+    expect(votes).toHaveLength(COUNT);
+    expect(onIncomplete).not.toHaveBeenCalled();
+    // A dozen slow roll calls must not block every other Congress.gov request.
+    expect(circuitBreakers.congress.getState()).toBe('CLOSED');
+  });
+
+  it('keeps what loaded, so the next try asks only for the rest', async () => {
+    longList(3);
+    const first = await load();
+    expect(first.onIncomplete).toHaveBeenCalledWith(COUNT - 12, COUNT);
+    service.clearCache();
+    const before = rosterCalls.length;
+    const second = await load('D000001');
+    expect(second.votes).toHaveLength(COUNT);
+    expect(rosterCalls.slice(before)).toHaveLength(12);
+  });
+
+  it('stops asking during a real outage instead of trying all of them', async () => {
+    longList(0);
+    const answer = (global.fetch as jest.Mock).getMockImplementation()!;
+    let tries = 0;
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      if (!String(input).includes('/members')) return answer(input);
+      tries++;
+      throw new Error('down');
+    }) as jest.Mock;
+    const { votes, onIncomplete } = await load();
+    expect(votes).toEqual([]);
+    expect(onIncomplete).toHaveBeenCalledWith(0, COUNT);
+    expect(tries).toBeLessThanOrEqual(60);
+  });
+
+  it('downloads each roll call once for analyses that run together', async () => {
+    longList(0);
+    await Promise.all([load('J000001'), load('D000001'), load('J000001')]);
+    expect(rosterCalls).toHaveLength(COUNT);
+  });
+});

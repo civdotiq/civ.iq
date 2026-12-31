@@ -31,6 +31,7 @@ import {
   readRecentHouseList,
   saveHouseRolls,
   saveRecentHouseList,
+  MAX_SHARED_ROLLS,
   SHARED_LIST_SIZE,
   toHouseRoll,
   type HouseRoll,
@@ -204,12 +205,16 @@ const OPTIONAL_TIMEOUT_MS = 2000;
  * sees one failure only if both tries fail: random hangs must not open it and
  * block every other Congress.gov request. An `optional` request gets one
  * short try, never counts against it, and answers `ok: false` instead of throwing.
+ * A `bulk` request is one of hundreds for the same page: Congress.gov is slow the
+ * first time it is asked for an older roll call, so a handful always fail. They
+ * throw to the caller but don't count against the breaker either. With `once` it
+ * gives up after the first try, for a caller that asks again itself.
  * A `list` request keeps waiting for the first try while the second one runs.
  */
 async function fetchCongressJson(
   url: string,
   apiKey: string | undefined,
-  { optional = false, list = false } = {}
+  { optional = false, list = false, bulk = false, once = false } = {}
 ): Promise<{ ok: boolean; status: number; data: unknown }> {
   const attempt = async (timeoutMs: number) => {
     const response = await fetch(url, {
@@ -226,7 +231,8 @@ async function fetchCongressJson(
     return { ok: response.ok, status: response.status, data };
   };
 
-  return circuitBreakers.congress.execute(async () => {
+  let bulkError: unknown;
+  const answer = await circuitBreakers.congress.execute(async () => {
     if (list) {
       const first = attempt(LIST_TIMEOUT_MS);
       let timer: NodeJS.Timeout | undefined;
@@ -256,9 +262,18 @@ async function fetchCongressJson(
         url,
         error: (error as Error).message,
       });
-      return attempt(CONGRESS_TIMEOUTS_MS[1]!);
+      try {
+        if (once) throw error;
+        return await attempt(CONGRESS_TIMEOUTS_MS[1]!);
+      } catch (secondError) {
+        if (!bulk) throw secondError;
+        bulkError = secondError;
+        return null;
+      }
     }
   });
+  if (!answer) throw bulkError;
+  return answer;
 }
 
 // Simple concurrency limiter implementation
@@ -546,11 +561,18 @@ interface HouseMembersJsonResponse {
   };
 }
 
+/** House roll calls requested at the same time. */
+const HOUSE_CONCURRENCY = 15;
+
 // Circuit breaker for handling API failures
 class CircuitBreaker {
   private failures = 0;
   private lastFailTime = 0;
-  private readonly threshold = 5;
+  /**
+   * Failures in a row. As many as run at once: retrying the few slow roll calls
+   * of a long list fails several in a row while Congress.gov is up.
+   */
+  private readonly threshold = HOUSE_CONCURRENCY;
   private readonly timeout = 30000; // 30 seconds
   private readonly resetTimeout = 60000; // 1 minute
 
@@ -628,9 +650,11 @@ export class BatchVotingService {
   private limiter = new ConcurrencyLimiter(5); // Max 5 concurrent requests
   // Congress.gov answers 20 at once as fast as one; the hourly quota counts
   // requests, not how many run together.
-  private houseLimiter = new ConcurrencyLimiter(15);
+  private houseLimiter = new ConcurrencyLimiter(HOUSE_CONCURRENCY);
   /** Bills whose subjects failed to load: kept only briefly. */
   private billsWithoutSubjects = new WeakSet<object>();
+  /** Roll calls being downloaded now, so analyses running together share one request. */
+  private houseVotesInFlight = new Map<string, Promise<StandardizedVote | null>>();
 
   // Read API key lazily so dotenv has time to load in scripts
   private get apiKey(): string | undefined {
@@ -1133,8 +1157,9 @@ export class BatchVotingService {
 
   /**
    * Compact House roll calls for a vote list: this server's memory first, then
-   * the shared cache, then Congress.gov for the rest. Long lists (whole-Congress
-   * sweeps) skip the shared cache, which holds only recent votes.
+   * the shared cache, then Congress.gov for the rest. Whole-Congress sweeps skip
+   * the shared cache. A long list asks once more for whatever did not load:
+   * Congress.gov is usually quick the second time.
    */
   private async getHouseRolls(
     voteList: VoteListItem[],
@@ -1142,14 +1167,27 @@ export class BatchVotingService {
     congress: number,
     fallbackSession: number
   ): Promise<HouseRoll[]> {
-    const useStore = !bypassCache && voteList.length <= SHARED_LIST_SIZE;
+    const useStore = !bypassCache && voteList.length <= MAX_SHARED_ROLLS;
     const ids = voteList.map(v => ({
       session: this.sessionForVote(v, fallbackSession),
       rollCallNumber: v.rollCallNumber,
     }));
     const stored = useStore ? await readHouseRolls(congress, ids) : [];
     const missing = voteList.filter((_, i) => !stored[i]);
-    const fetched = await this.fetchHouseVotesRaw(missing, bypassCache, congress, fallbackSession);
+    // One slow roll call holds its place for 9 seconds, so a long list first takes
+    // what comes quickly, then goes back for the rest.
+    const twoRounds = useStore && voteList.length > SHARED_LIST_SIZE;
+    let fetched = await this.fetchHouseVotesRaw(
+      missing,
+      bypassCache,
+      congress,
+      fallbackSession,
+      twoRounds
+    );
+    if (twoRounds && fetched.length < missing.length) {
+      // What loaded the first time comes from this server's memory.
+      fetched = await this.fetchHouseVotesRaw(missing, bypassCache, congress, fallbackSession);
+    }
 
     const amendmentVotes = new Set(
       missing
@@ -1161,7 +1199,9 @@ export class BatchVotingService {
       fetched.map(async vote => {
         const onAmendment = amendmentVotes.has(`${vote.session}-${vote.rollCallNumber}`);
         const amendedBillTitle =
-          onAmendment && useStore ? await this.getAmendedBillTitle(vote) : undefined;
+          onAmendment && useStore
+            ? await this.houseLimiter.run(() => this.getAmendedBillTitle(vote))
+            : undefined;
         const roll = toHouseRoll(vote, amendedBillTitle);
         // Keep only whole answers: whatever failed to load is retried next time.
         const whole = !hasPlaceholderTitle(roll.bill) && (!onAmendment || amendedBillTitle);
@@ -1184,7 +1224,7 @@ export class BatchVotingService {
   private async getAmendedBillTitle(vote: StandardizedVote): Promise<string | undefined> {
     try {
       const url = `https://api.congress.gov/v3/house-vote/${vote.congress}/${vote.session}/${vote.rollCallNumber}?format=json`;
-      const response = await fetchCongressJson(url, this.apiKey);
+      const response = await fetchCongressJson(url, this.apiKey, { bulk: true });
       if (!response.ok) return undefined;
       const detail = (response.data as HouseVoteDetailResponse).houseRollCallVote;
       if (!detail?.legislationType || !detail.legislationNumber) return undefined;
@@ -1248,7 +1288,9 @@ export class BatchVotingService {
     voteList: VoteListItem[],
     bypassCache = false,
     congress = getCurrentCongressNumber(),
-    session = 1
+    session = 1,
+    /** Give a slow roll call one short try; the caller asks again for the rest. */
+    once = false
   ): Promise<StandardizedVote[]> {
     // Step 1: Check cache for all votes (unless bypassing cache)
     const cachedVotes: StandardizedVote[] = [];
@@ -1268,11 +1310,17 @@ export class BatchVotingService {
 
     // Step 2: Fetch uncached rosters from Congress.gov JSON /members in parallel.
     // (clerk.house.gov XML is Akamai-blocked from Vercel cloud IPs; MR12.)
-    const fetchTasks = uncachedVotes.map(vote =>
-      this.houseLimiter.run(() =>
-        this.fetchAndParseHouseMembersJSON(vote, congress, this.sessionForVote(vote, session))
-      )
-    );
+    const fetchTasks = uncachedVotes.map(vote => {
+      const voteSession = this.sessionForVote(vote, session);
+      const key = `${congress}-${voteSession}-${vote.rollCallNumber}`;
+      const running = bypassCache ? undefined : this.houseVotesInFlight.get(key);
+      if (running) return running;
+      const task = this.houseLimiter
+        .run(() => this.fetchAndParseHouseMembersJSON(vote, congress, voteSession, once))
+        .finally(() => this.houseVotesInFlight.delete(key));
+      if (!bypassCache) this.houseVotesInFlight.set(key, task);
+      return task;
+    });
 
     const newVotes = await Promise.allSettled(fetchTasks);
     const successfulVotes: StandardizedVote[] = [];
@@ -1309,13 +1357,14 @@ export class BatchVotingService {
   private async fetchAndParseHouseMembersJSON(
     vote: VoteListItem,
     congress: number,
-    session: number
+    session: number,
+    once = false
   ): Promise<StandardizedVote | null> {
     const url = `https://api.congress.gov/v3/house-vote/${congress}/${session}/${vote.rollCallNumber}/members?format=json`;
 
     try {
       const data = await this.circuitBreaker.call(async () => {
-        const res = await fetchCongressJson(url, this.apiKey);
+        const res = await fetchCongressJson(url, this.apiKey, { bulk: true, once });
 
         if (!res.ok) {
           throw new Error(`Members JSON fetch failed: ${res.status}`);
@@ -1734,7 +1783,7 @@ export class BatchVotingService {
       // gives 5–20 fine-grained tags ("Defense spending", "Health insurance")
       // that drive bill-sector classification downstream (MR15).
       const [response, subjectsResponse] = await Promise.all([
-        fetchCongressJson(apiUrl, this.apiKey),
+        fetchCongressJson(apiUrl, this.apiKey, { bulk: true }),
         fetchCongressJson(subjectsUrl, this.apiKey, { optional: true }).catch(() => null),
       ]);
 
