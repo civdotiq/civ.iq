@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { DataProvenance } from '@/shared/components/ui/DataProvenance';
+import { defenseDelayNote } from '@/lib/data/usaspending-award-codes';
 import type { PolicyAreaResults } from '@/types/joins';
 
 interface PolicyAreaCrossDomainProps {
@@ -25,6 +26,14 @@ const fetcher = async (url: string) => {
   }
   return res.json();
 };
+
+function formatDollars(amount: number): string {
+  return amount.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  });
+}
 
 export function PolicyAreaCrossDomain({ policyArea }: PolicyAreaCrossDomainProps) {
   const { data, error, isLoading, mutate } = useSWR<PolicyAreaResults>(
@@ -82,7 +91,8 @@ export function PolicyAreaCrossDomain({ policyArea }: PolicyAreaCrossDomainProps
   // Full area count from the corpus; data.bills is capped at the fetch limit.
   const billsTotal = data.billsTotal ?? data.bills.length;
   const hasRegulations = data.regulations.length > 0;
-  const hasSpending = data.spending.totalAmount > 0;
+  const { totalAmount, topAgencies } = data.spending;
+  const hasSpending = totalAmount !== null && totalAmount > 0;
   const hasCommittees = data.committees.length > 0;
 
   if (!hasBills && !hasRegulations && !hasSpending && !hasCommittees) {
@@ -164,20 +174,26 @@ export function PolicyAreaCrossDomain({ policyArea }: PolicyAreaCrossDomainProps
           </h3>
           {hasSpending ? (
             <div>
-              <p className="text-lg font-bold text-gray-900 mb-2">
-                ${data.spending.totalAmount.toLocaleString()}
+              <p className="text-lg font-bold text-gray-900">{formatDollars(totalAmount)}</p>
+              <p className="text-xs text-gray-500 mb-2">
+                Obligated by {topAgencies.length === 1 ? 'this agency' : 'these agencies'}, fiscal
+                year to date. {defenseDelayNote(topAgencies)}
               </p>
               <div className="space-y-1">
-                {data.spending.topAgencies.slice(0, 3).map(agency => (
+                {topAgencies.map(agency => (
                   <div key={agency.name} className="flex justify-between text-xs text-gray-600">
-                    <span className="truncate mr-2">{agency.name}</span>
-                    <span className="flex-shrink-0">${agency.amount.toLocaleString()}</span>
+                    <span className="mr-2">{agency.name}</span>
+                    <span className="flex-shrink-0">{formatDollars(agency.amount)}</span>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <p className="text-xs text-gray-500">No spending data available</p>
+            <p className="text-xs text-gray-500">
+              {totalAmount === null
+                ? 'Data unavailable'
+                : 'No agency spending listed for this area'}
+            </p>
           )}
         </div>
 

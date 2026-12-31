@@ -21,6 +21,8 @@
 
 import { writeFileSync } from 'fs';
 import { join } from 'path';
+import { censusCongressionalDistrictCode } from '../src/lib/data/us-states';
+import { currentFederalFiscalYearWindow } from '../src/lib/helpers/federal-fiscal-year';
 
 const USASPENDING_API = 'https://api.usaspending.gov/api/v2';
 const OUTPUT_PATH = join(__dirname, '../src/lib/mesh/district-vectors.json');
@@ -169,40 +171,36 @@ async function fetchDistrictAgencies(
   state: string,
   district: string
 ): Promise<Map<string, number>> {
-  const fiscalYear = new Date().getFullYear();
-  const startDate = `${fiscalYear - 1}-10-01`;
-  const endDate = `${fiscalYear}-09-30`;
+  // Obligations added up by USASpending, every award type. One seat = at-large.
+  const { startDate, endDate } = currentFederalFiscalYearWindow();
+  const code = censusCongressionalDistrictCode(
+    state,
+    DISTRICTS_PER_STATE[state] === 1 ? 'AL' : district
+  );
 
-  const response = await fetch(`${USASPENDING_API}/search/spending_by_award/`, {
+  const response = await fetch(`${USASPENDING_API}/search/spending_by_category/awarding_agency/`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'User-Agent': 'CIV.IQ/1.0 (District Vector Computation)',
     },
     body: JSON.stringify({
-      subawards: false,
       limit: 100,
-      fields: ['Award Amount', 'Awarding Agency'],
-      sort: 'Award Amount',
-      order: 'desc',
+      page: 1,
       filters: {
-        place_of_performance_locations: [{ country: 'USA', state, district_current: district }],
+        place_of_performance_locations: [{ country: 'USA', state, district_current: code }],
         time_period: [{ start_date: startDate, end_date: endDate }],
-        award_type_codes: ['A', 'B', 'C', 'D', '02', '03', '04', '05'],
       },
     }),
+    signal: AbortSignal.timeout(60_000),
   });
 
-  if (!response.ok) return new Map();
+  if (!response.ok) throw new Error(`USASpending responded with ${response.status}`);
 
-  const data = await response.json();
+  const data = (await response.json()) as { results?: Array<{ name: string; amount: number }> };
   const agencies = new Map<string, number>();
-  for (const result of data.results ?? []) {
-    const agency = (result['Awarding Agency'] as string)?.toLowerCase();
-    const amount = result['Award Amount'] as number;
-    if (agency && amount > 0) {
-      agencies.set(agency, (agencies.get(agency) ?? 0) + amount);
-    }
+  for (const { name, amount } of data.results ?? []) {
+    if (amount > 0) agencies.set(name.toLowerCase(), amount);
   }
   return agencies;
 }

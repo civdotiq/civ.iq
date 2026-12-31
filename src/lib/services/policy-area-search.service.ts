@@ -18,7 +18,6 @@
  */
 
 import { cachedFetch } from '@/lib/cache';
-import { currentFederalFiscalYearWindow } from '@/lib/helpers/federal-fiscal-year';
 import {
   getPolicyAreaMapping,
   getAgencySlugsForPolicyArea,
@@ -30,10 +29,13 @@ import type { FederalRegisterAPIResponse, FederalRegisterItem } from '@/types/fe
 import type { PolicyAreaResults, JoinMetadata } from '@/types/joins';
 import type { BillStatus } from '@/types/bill';
 import { billTypeChamber, mapCongressStatus } from '@/lib/services/bill.service';
+import {
+  awardingAgencyFilters,
+  fetchAgencyObligations,
+} from '@/lib/services/usaspending-search.service';
 import { getBillsByPolicyArea } from '@/lib/data-sources/bill-policy-areas/load';
 
 const FEDERAL_REGISTER_API = 'https://www.federalregister.gov/api/v1';
-const USASPENDING_API = 'https://api.usaspending.gov/api/v2';
 const CACHE_TTL = 2 * 60 * 60; // 2 hours (seconds)
 
 async function fetchRegulations(
@@ -118,67 +120,6 @@ async function fetchRegulations(
   return allItems.slice(0, limit);
 }
 
-async function fetchSpendingByAgencies(
-  agencySlugs: string[]
-): Promise<{ totalAmount: number; topAgencies: Array<{ name: string; amount: number }> }> {
-  if (agencySlugs.length === 0) return { totalAmount: 0, topAgencies: [] };
-
-  const { startDate, endDate } = currentFederalFiscalYearWindow();
-
-  const requestBody = {
-    subawards: false,
-    limit: 1,
-    fields: ['Award Amount', 'Awarding Agency'],
-    filters: {
-      agencies: agencySlugs.map(slug => ({
-        type: 'awarding',
-        tier: 'toptier',
-        toptier_name: slug
-          .split('-')
-          .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(' '),
-      })),
-      time_period: [{ start_date: startDate, end_date: endDate }],
-      award_type_codes: ['A', 'B', 'C', 'D', '02', '03', '04', '05'],
-    },
-  };
-
-  try {
-    const response = await fetch(`${USASPENDING_API}/search/spending_by_award/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'CIV.IQ/1.0 (Civic Intelligence Platform)',
-      },
-      body: JSON.stringify(requestBody),
-    });
-
-    if (!response.ok) return { totalAmount: 0, topAgencies: [] };
-
-    const data = await response.json();
-    const totalAmount =
-      data.results?.reduce(
-        (sum: number, r: { 'Award Amount': number }) => sum + (r['Award Amount'] ?? 0),
-        0
-      ) ?? 0;
-
-    const agencyTotals = new Map<string, number>();
-    for (const r of data.results ?? []) {
-      const agency = r['Awarding Agency'] ?? 'Unknown';
-      agencyTotals.set(agency, (agencyTotals.get(agency) ?? 0) + (r['Award Amount'] ?? 0));
-    }
-
-    const topAgencies = [...agencyTotals.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
-      .map(([name, amount]) => ({ name, amount }));
-
-    return { totalAmount, topAgencies };
-  } catch {
-    return { totalAmount: 0, topAgencies: [] };
-  }
-}
-
 /**
  * Search across domains for a given policy area.
  * Returns bills, regulations, spending, and oversight committees.
@@ -190,7 +131,7 @@ export async function searchPolicyArea(
   const mapping = getPolicyAreaMapping(policyArea);
   if (!mapping) return null;
 
-  const cacheKey = `service:policy-area-search:v2:${policyArea}:${limit}`;
+  const cacheKey = `service:policy-area-search:v3:${policyArea}:${limit}`;
 
   return cachedFetch(
     cacheKey,
@@ -212,10 +153,10 @@ export async function searchPolicyArea(
       }
       const committees = [...committeeSet.values()];
 
-      const [corpus, regulations, spending] = await Promise.all([
+      const [corpus, regulations, obligations] = await Promise.all([
         getBillsByPolicyArea(policyArea, limit),
         fetchRegulations(agencySlugs, mapping.federalRegisterKeywords, limit),
-        fetchSpendingByAgencies(agencySlugs),
+        fetchAgencyObligations(awardingAgencyFilters(agencySlugs)),
       ]);
 
       const bills = (corpus?.bills ?? []).map(b => ({
@@ -227,9 +168,14 @@ export async function searchPolicyArea(
         introducedDate: b.introducedDate,
       }));
 
+      const spending = {
+        totalAmount: obligations?.total ?? null,
+        topAgencies: obligations?.agencies ?? [],
+      };
+
       const dataSources: string[] = corpus ? ['govinfo.gov'] : [];
       if (regulations.length > 0) dataSources.push('federalregister.gov');
-      if (spending.totalAmount > 0) dataSources.push('usaspending.gov');
+      if (obligations?.agencies.length) dataSources.push('usaspending.gov');
 
       const metadata: JoinMetadata = {
         generatedAt: new Date().toISOString(),
@@ -249,7 +195,9 @@ export async function searchPolicyArea(
         metadata,
       };
     },
-    CACHE_TTL
+    CACHE_TTL,
+    // A failed spending lookup is retried on the next request.
+    result => result.spending.totalAmount !== null
   );
 }
 

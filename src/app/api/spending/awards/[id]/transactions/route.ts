@@ -29,6 +29,14 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  CONTRACT_AWARD_CODES,
+  DIRECT_PAYMENT_AWARD_CODES,
+  GRANT_AWARD_CODES,
+  IDV_CODES,
+  LOAN_AWARD_CODES,
+  OTHER_ASSISTANCE_AWARD_CODES,
+} from '@/lib/data/usaspending-award-codes';
 import logger from '@/lib/logging/simple-logger';
 import type { USASpendingTransactionResponse, USASpendingTransactionRow } from '@/types/spending';
 
@@ -38,8 +46,15 @@ export const maxDuration = 12;
 const USASPENDING_API = 'https://api.usaspending.gov/api/v2';
 const AWARD_ID_RE = /^[A-Z0-9_\-]{8,200}$/i;
 
-const CONTRACT_CODES = ['A', 'B', 'C', 'D'];
-const ASSISTANCE_CODES = ['02', '03', '04', '05', '06', '07', '08', '09', '10', '11'];
+// Unlike award search, transaction search accepts codes from several groups.
+const ALL_AWARD_CODES = [
+  ...CONTRACT_AWARD_CODES,
+  ...IDV_CODES,
+  ...GRANT_AWARD_CODES,
+  ...DIRECT_PAYMENT_AWARD_CODES,
+  ...LOAN_AWARD_CODES,
+  ...OTHER_ASSISTANCE_AWARD_CODES,
+];
 
 const TRANSACTION_FIELDS = [
   'Action Date',
@@ -52,12 +67,6 @@ const TRANSACTION_FIELDS = [
   'Transaction Amount',
   'Transaction Description',
 ];
-
-function awardCodesFor(awardId: string): string[] {
-  if (awardId.startsWith('CONT_')) return CONTRACT_CODES;
-  if (awardId.startsWith('ASST_')) return ASSISTANCE_CODES;
-  return [...CONTRACT_CODES, ...ASSISTANCE_CODES];
-}
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -86,7 +95,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         order: 'asc',
         filters: {
           award_unique_id: awardId,
-          award_type_codes: awardCodesFor(awardId),
+          award_type_codes: ALL_AWARD_CODES,
           time_period: [{ start_date: '2007-10-01', end_date: endDate }],
         },
       }),

@@ -1206,7 +1206,7 @@ Connect a bill to related federal spending via its policyArea and committee assi
 1. Fetch bill → extract `policyArea` + `committees[]`
 2. Map policyArea → agency slugs (via policy-area-map)
 3. Map committees → agency slugs (via committee-agency-map)
-4. Query USAspending for awards from those agencies
+4. Query USAspending for those agencies' obligations this fiscal year to date (`totalAmount`, `agencies`; all of their spending, not money tied to the bill) and their largest contracts and grants (`awards`; each amount is the whole value of the award, all years)
 
 **Response:**
 
@@ -1229,8 +1229,10 @@ Connect a bill to related federal spending via its policyArea and committee assi
         "url": "string"
       }
     ],
-    "totalAmount": "number",
-    "awardCount": "number"
+    "totalAmount": "number|null (null = unavailable)",
+    "agencies": [{ "name": "string", "amount": "number" }],
+    "awardCount": "number",
+    "unavailable": "boolean"
   },
   "metadata": {}
 }

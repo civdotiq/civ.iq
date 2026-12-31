@@ -64,7 +64,11 @@ export function SpendingContractPage({ awardId }: SpendingContractPageProps) {
     { revalidateOnFocus: false, dedupingInterval: 60_000 }
   );
 
-  const { data: txnResult, isLoading: txnLoading } = useSWR<FetchResult<AwardTransactionsPayload>>(
+  const {
+    data: txnResult,
+    error: txnError,
+    isLoading: txnLoading,
+  } = useSWR<FetchResult<AwardTransactionsPayload>>(
     `award:txn:${awardId}`,
     () => fetcher<AwardTransactionsPayload>(`/api/spending/awards/${encodedId}/transactions`),
     { revalidateOnFocus: false, dedupingInterval: 60_000 }
@@ -78,9 +82,11 @@ export function SpendingContractPage({ awardId }: SpendingContractPageProps) {
 
   const relatedKey =
     recipientUei && awardingAgency ? `award:related:${awardId}:${recipientUei}` : null;
-  const { data: relatedResult, isLoading: relatedLoading } = useSWR<
-    FetchResult<AwardRelatedPayload>
-  >(
+  const {
+    data: relatedResult,
+    error: relatedError,
+    isLoading: relatedLoading,
+  } = useSWR<FetchResult<AwardRelatedPayload>>(
     relatedKey,
     () =>
       fetcher<AwardRelatedPayload>(
@@ -357,6 +363,7 @@ export function SpendingContractPage({ awardId }: SpendingContractPageProps) {
             rows={modRows}
             transactions={transactions}
             loading={txnLoading}
+            failed={!!txnError}
             totalCount={totalTxnCount}
             truncated={truncatedTxns}
             awardId={awardId}
@@ -388,7 +395,8 @@ export function SpendingContractPage({ awardId }: SpendingContractPageProps) {
 
         <RelatedAwardsAside
           related={relatedResult?.data?.related ?? []}
-          loading={relatedLoading || (!!relatedKey && !relatedResult)}
+          loading={relatedLoading || (!!relatedKey && !relatedResult && !relatedError)}
+          failed={!!relatedError}
         />
       </div>
 
