@@ -22,6 +22,10 @@ const SETTLED_AFTER_DAYS = 7;
 const LIST_TTL_SECONDS = 15 * 60;
 /** Newest votes kept in the shared list; a longer request reads the full list. */
 export const SHARED_LIST_SIZE = 60;
+/** Most roll calls one request reads from the shared cache: what the analyses use. */
+export const MAX_SHARED_ROLLS = 200;
+/** Roll calls per read (about 5 KB each). */
+const READ_BATCH = 50;
 
 type Position = Exclude<VotePosition, 'By name'>;
 
@@ -118,9 +122,11 @@ export async function readHouseRolls(
   congress: number,
   rolls: Array<{ session: number; rollCallNumber: number }>
 ): Promise<Array<HouseRoll | null>> {
-  return getRedisCache().mget<HouseRoll>(
-    rolls.map(r => rollKey(congress, r.session, r.rollCallNumber))
-  );
+  const keys = rolls.map(r => rollKey(congress, r.session, r.rollCallNumber));
+  const batches: string[][] = [];
+  for (let i = 0; i < keys.length; i += READ_BATCH) batches.push(keys.slice(i, i + READ_BATCH));
+  const cache = getRedisCache();
+  return (await Promise.all(batches.map(batch => cache.mget<HouseRoll>(batch)))).flat();
 }
 
 export async function saveHouseRolls(
