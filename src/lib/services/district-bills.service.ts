@@ -33,16 +33,14 @@ import { billTypeChamber, mapCongressStatus } from '@/lib/services/bill.service'
 import type { BillStatus } from '@/types/bill';
 import type { JoinMetadata } from '@/types/joins';
 import { censusCongressionalDistrictCode } from '@/lib/data/us-states';
+import { CONTRACT_AWARD_CODES, GRANT_AWARD_CODES } from '@/lib/data/usaspending-award-codes';
 
 const USASPENDING_API = 'https://api.usaspending.gov/api/v2';
 // USASpending can hang 40s+ on a cold query; callers have ~20s budgets.
 const USASPENDING_TIMEOUT_MS = 8000;
 // USASpending rejects award_type_codes that mix groups (HTTP 400), so
 // contracts and grants are separate requests.
-const AWARD_TYPE_GROUPS = [
-  ['A', 'B', 'C', 'D'],
-  ['02', '03', '04', '05'],
-];
+const AWARD_TYPE_GROUPS = [CONTRACT_AWARD_CODES, GRANT_AWARD_CODES];
 
 // ── Types ──────────────────────────────────────────────────────────
 
@@ -246,7 +244,7 @@ export async function getDistrictBills(
   }
 
   // v2: v1 entries were built with no spending agencies (mixed award-type 400)
-  const cacheKey = `join-district-bills:v2:${state}-${district}:${limit}`;
+  const cacheKey = `join-district-bills:v3:${state}-${district}:${limit}`;
 
   return cachedFetch(
     cacheKey,

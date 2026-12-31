@@ -326,7 +326,7 @@ export default async function RecordCardPrintPage({
                 <span className={LBL}>
                   {districtMoney.scope === 'state'
                     ? `${getStateName(districtMoney.areaId) ?? districtMoney.areaId} federal spending, FY ${districtMoney.fiscalYear}`
-                    : `District federal grants + contracts, FY ${districtMoney.fiscalYear}`}
+                    : `District federal spending, FY ${districtMoney.fiscalYear}`}
                 </span>
                 <span className={NUM}>{fmtMoneyCompact(districtMoney.totalSpending)}</span>
               </div>

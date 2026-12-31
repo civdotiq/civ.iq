@@ -149,11 +149,12 @@ export function renderRecordEmbed(
     );
   }
 
-  if (districtMoney) {
-    rows.push(
-      `<div class="row"><div class="lbl">${districtMoney.scope === 'state' ? 'State' : 'District'} federal funds, FY ${districtMoney.fiscalYear}</div><div class="num">${fmtMoneyCompact(districtMoney.totalSpending)}</div></div>`
-    );
-  }
+  const area = member.chamber === 'Senate' ? 'State' : 'District';
+  rows.push(
+    districtMoney
+      ? `<div class="row"><div class="lbl">${area} federal funds, FY ${districtMoney.fiscalYear}</div><div class="num">${fmtMoneyCompact(districtMoney.totalSpending)}</div></div>`
+      : `<div class="row"><div class="lbl">${area} federal funds: data unavailable</div></div>`
+  );
 
   const asOf = voting ? fmtDate(voting.dataAsOf) : fmtDate(data.generatedAt);
   // Senators: when the stored Senate votes were last confirmed, and the

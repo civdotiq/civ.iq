@@ -12,7 +12,10 @@
  */
 
 import { cachedFetch } from '@/lib/cache';
-import { currentFederalFiscalYearWindow } from '@/lib/helpers/federal-fiscal-year';
+import {
+  currentFederalFiscalYear,
+  currentFederalFiscalYearWindow,
+} from '@/lib/helpers/federal-fiscal-year';
 import logger from '@/lib/logging/simple-logger';
 import type {
   FederalAward,
@@ -20,6 +23,7 @@ import type {
   USASpendingAwardResult,
 } from '@/types/spending';
 import { censusCongressionalDistrictCode, STATE_FIPS_TO_CODE } from '@/lib/data/us-states';
+import { CONTRACT_AWARD_CODES, GRANT_AWARD_CODES } from '@/lib/data/usaspending-award-codes';
 
 const USASPENDING_API = 'https://api.usaspending.gov/api/v2';
 
@@ -27,9 +31,6 @@ const USASPENDING_API = 'https://api.usaspending.gov/api/v2';
 // one. Bound each call so a caller's function budget survives; the next
 // request usually lands on USASpending's warm cache.
 const USASPENDING_TIMEOUT_MS = 8000;
-
-const CONTRACT_CODES = ['A', 'B', 'C', 'D'];
-const GRANT_CODES = ['02', '03', '04', '05'];
 
 // The spending_by_geography endpoint identifies districts by FIPS-based
 // shape codes (e.g. TX-10 = "4810"), not by state postal codes.
@@ -111,10 +112,88 @@ async function fetchDistrictAwards(
     }
 
     const data: USASpendingAwardResponse = await response.json();
-    const type = awardCodes.includes('A') ? 'contract' : 'grant';
+    const type = awardCodes === CONTRACT_AWARD_CODES ? 'contract' : 'grant';
     return data.results.map(award => transformAward(award, type));
   } catch (error) {
     logger.error('Error fetching district awards', error as Error);
+    return null;
+  }
+}
+
+/** Obligations in a district this fiscal year to date, by kind of award. */
+export interface DistrictObligations {
+  total: number;
+  contracts: number;
+  grants: number;
+  directPayments: number;
+  loans: number;
+  other: number;
+}
+
+/**
+ * Exact obligations for a district, current fiscal year to date. USASpending
+ * does the adding up, so there is no paging, no cap and no partial sum. This is
+ * NOT the sum of 'Award Amount' over awards: that field is an award's whole
+ * value across all its years, which showed $20.7B of contracts in a district
+ * that received $481M in total. null = unavailable.
+ */
+async function fetchDistrictObligations(
+  state: string,
+  district: string,
+  extraFilters: Record<string, unknown> = {}
+): Promise<DistrictObligations | null> {
+  const { startDate, endDate } = currentFederalFiscalYearWindow();
+
+  const fetchOnce = () =>
+    fetch(`${USASPENDING_API}/search/spending_over_time/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'CIV.IQ/1.0 (Civic Intelligence Platform)',
+      },
+      body: JSON.stringify({
+        group: 'fiscal_year',
+        filters: {
+          place_of_performance_locations: [{ country: 'USA', state, district_current: district }],
+          time_period: [{ start_date: startDate, end_date: endDate }],
+          ...extraFilters,
+        },
+      }),
+      signal: AbortSignal.timeout(USASPENDING_TIMEOUT_MS),
+    });
+
+  try {
+    // Cold queries can time out or 5xx, then succeed on a second ask.
+    let response = await fetchOnce().catch(() => null);
+    if (!response || response.status >= 500) response = await fetchOnce();
+    if (!response.ok) {
+      logger.warn('USASpending obligations request failed', {
+        state,
+        district,
+        status: response.status,
+      });
+      return null;
+    }
+
+    const data = await response.json();
+    const fiscalYear = String(currentFederalFiscalYear());
+    const row = (data.results ?? []).find(
+      (r: { time_period?: { fiscal_year?: string } }) =>
+        String(r.time_period?.fiscal_year) === fiscalYear
+    );
+    if (typeof row?.aggregated_amount !== 'number') return null;
+
+    const amount = (key: string): number => (typeof row[key] === 'number' ? row[key] : 0);
+    return {
+      total: row.aggregated_amount,
+      contracts: amount('Contract_Obligations') + amount('Idv_Obligations'),
+      grants: amount('Grant_Obligations'),
+      directPayments: amount('Direct_Obligations'),
+      loans: amount('Loan_Obligations'),
+      other: amount('Other_Obligations'),
+    };
+  } catch (error) {
+    logger.error('Error fetching district obligations', error as Error, { state, district });
     return null;
   }
 }
@@ -191,135 +270,28 @@ export const INFRASTRUCTURE_CODE_SET = {
     'in this district, current fiscal year to date. Source: USASpending.gov.',
 };
 
-const INFRA_MAX_PAGES = 20; // 100/page — bounds a pathological district; cap is logged
-
-/**
- * Sum Award Amount over a district's awards matching a code filter, current FY,
- * by paging spending_by_award. Both infrastructure dimensions use this endpoint:
- * it reliably honors psc_codes and program_numbers, whereas code-filtered
- * spending_by_geography queries intermittently time out (502/504). Any page
- * failure returns null (an incomplete sum would understate the total) — never a
- * misleading partial or 0. The page cap is logged (no silent caps).
- */
-async function sumDistrictAwardObligations(
-  state: string,
-  district: string,
-  awardTypeCodes: string[],
-  codeFilter: Record<string, unknown>,
-  dimension: string
-): Promise<number | null> {
-  const { startDate, endDate } = currentFederalFiscalYearWindow();
-  let total = 0;
-
-  const fetchPageOnce = (page: number) =>
-    fetch(`${USASPENDING_API}/search/spending_by_award/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'CIV.IQ/1.0 (Civic Intelligence Platform)',
-      },
-      body: JSON.stringify({
-        subawards: false,
-        limit: 100,
-        page,
-        fields: ['Award ID', 'Award Amount'],
-        sort: 'Award Amount',
-        order: 'desc',
-        filters: {
-          place_of_performance_locations: [{ country: 'USA', state, district_current: district }],
-          time_period: [{ start_date: startDate, end_date: endDate }],
-          award_type_codes: awardTypeCodes,
-          ...codeFilter,
-        },
-      }),
-      signal: AbortSignal.timeout(USASPENDING_TIMEOUT_MS),
-    });
-
-  // Deep pages intermittently 503 (or hang) and succeed on a retry; one
-  // failure used to void the whole district total.
-  const fetchPage = async (page: number, attempt = 0): Promise<Response> => {
-    try {
-      const response = await fetchPageOnce(page);
-      if (response.status >= 500 && attempt === 0) return fetchPage(page, 1);
-      return response;
-    } catch (error) {
-      if (attempt === 0) return fetchPage(page, 1);
-      throw error;
-    }
-  };
-
-  for (let page = 1; page <= INFRA_MAX_PAGES; page++) {
-    try {
-      const response = await fetchPage(page);
-
-      if (!response.ok) {
-        logger.warn('Infrastructure award page failed', {
-          state,
-          district,
-          dimension,
-          page,
-          status: response.status,
-        });
-        return null;
-      }
-
-      const data = await response.json();
-      const results: Array<Record<string, unknown>> = data.results ?? [];
-      for (const r of results) {
-        const amount = Number(r['Award Amount']);
-        if (Number.isFinite(amount)) total += amount;
-      }
-
-      const hasNext = data.page_metadata?.hasNext ?? false;
-      if (!hasNext || results.length === 0) return total;
-
-      if (page === INFRA_MAX_PAGES) {
-        logger.warn('Infrastructure paging hit page cap; total may be understated', {
-          state,
-          district,
-          dimension,
-          pages: INFRA_MAX_PAGES,
-        });
-      }
-    } catch (error) {
-      logger.error('Error summing infrastructure award obligations', error as Error, {
-        state,
-        district,
-        dimension,
-        page,
-      });
-      return null;
-    }
-  }
-  return total;
-}
-
 /** Contract-side infrastructure obligations: PSC Y+Z procurement. */
-function fetchInfrastructureContractObligations(
+async function fetchInfrastructureContractObligations(
   state: string,
   district: string
 ): Promise<number | null> {
-  return sumDistrictAwardObligations(
-    state,
-    district,
-    CONTRACT_CODES,
-    { psc_codes: { require: INFRASTRUCTURE_CODE_SET.pscFamilies.map(f => ['Service', f]) } },
-    'contract'
-  );
+  const obligations = await fetchDistrictObligations(state, district, {
+    award_type_codes: CONTRACT_AWARD_CODES,
+    psc_codes: { require: INFRASTRUCTURE_CODE_SET.pscFamilies.map(f => ['Service', f]) },
+  });
+  return obligations?.total ?? null;
 }
 
 /** Grant-side infrastructure obligations: DOT + EPA-SRF assistance listings. */
-function fetchInfrastructureGrantObligations(
+async function fetchInfrastructureGrantObligations(
   state: string,
   district: string
 ): Promise<number | null> {
-  return sumDistrictAwardObligations(
-    state,
-    district,
-    GRANT_CODES,
-    { program_numbers: [...INFRASTRUCTURE_CODE_SET.grantCfda] },
-    'grant'
-  );
+  const obligations = await fetchDistrictObligations(state, district, {
+    award_type_codes: GRANT_AWARD_CODES,
+    program_numbers: [...INFRASTRUCTURE_CODE_SET.grantCfda],
+  });
+  return obligations?.total ?? null;
 }
 
 /** District infrastructure obligations, split by dimension. */
@@ -342,7 +314,8 @@ export async function getDistrictInfrastructureSpending(
   state: string,
   district: string
 ): Promise<DistrictInfrastructureSpending | null> {
-  const cacheKey = `spending-district-infra-${state}-${district}`;
+  // v2: v1 summed whole-award values and missed grants under the FY2027 codes
+  const cacheKey = `spending-district-infra-v2-${state}-${district}`;
 
   return cachedFetch(
     cacheKey,
@@ -367,7 +340,7 @@ export async function getDistrictInfrastructureSpending(
           ...base,
           total: null,
           reason:
-            'Queried USASpending; no matching construction or infrastructure obligations for the current fiscal year to date',
+            'Queried USASpending; no matching construction or infrastructure obligations (net of cancellations) for the current fiscal year to date',
         };
       }
       return { ...base, total: sum };
@@ -488,11 +461,13 @@ export async function getDistrictAwardCounts(
 
 /** Result from getDistrictSpending — same shape the API route returns in its JSON body */
 export interface DistrictSpendingResult {
+  /** Largest awards active this year. `amount` is each award's whole value, not this year's. */
   contracts: FederalAward[];
   grants: FederalAward[];
+  /** Full total, or null when USASpending didn't answer. Never a sum of the lists above. */
   aggregate: { total: number; perCapita: number | null; population: number | null } | null;
-  contractTotal: number;
-  grantTotal: number;
+  /** The total split by kind of award; null when unavailable. */
+  obligations: DistrictObligations | null;
   /** true when a sub-fetch failed; such results are never cached */
   incomplete?: boolean;
 }
@@ -509,29 +484,34 @@ export async function getDistrictSpending(
   // v2: v1 entries could hold a failed fetch cached as "no aggregate"
   // v3: awards gained `generatedId` (the /spending/awards/[id] link key);
   //     v2 entries would serve link-less rows for up to 6h after deploy
-  const cacheKey = `spending-district-v3-${state}-${district}`;
+  // v4: `obligations` replaced top-10 sums; v3 lists had no grants
+  const cacheKey = `spending-district-v4-${state}-${district}`;
 
   return cachedFetch(
     cacheKey,
     async () => {
-      const [contracts, grants, aggregate] = await Promise.all([
-        fetchDistrictAwards(state, district, CONTRACT_CODES, 10),
-        fetchDistrictAwards(state, district, GRANT_CODES, 10),
+      const [contracts, grants, geography, obligations] = await Promise.all([
+        fetchDistrictAwards(state, district, CONTRACT_AWARD_CODES, 10),
+        fetchDistrictAwards(state, district, GRANT_AWARD_CODES, 10),
         fetchDistrictAggregate(state, district),
+        fetchDistrictObligations(state, district),
       ]);
 
-      const contractList = contracts ?? [];
-      const grantList = grants ?? [];
+      // Two USASpending endpoints report the same full total. Geography adds
+      // population but can take 9s+ cold; either one is enough for the total.
+      const aggregate =
+        geography ??
+        (obligations && { total: obligations.total, perCapita: null, population: null });
+
       const result: DistrictSpendingResult = {
-        contracts: contractList,
-        grants: grantList,
+        contracts: contracts ?? [],
+        grants: grants ?? [],
         aggregate,
-        contractTotal: contractList.reduce((sum, a) => sum + a.amount, 0),
-        grantTotal: grantList.reduce((sum, a) => sum + a.amount, 0),
+        obligations,
       };
       // A null aggregate is also how "no data" looks, so a district with no
       // aggregate retries each time; cheap, and never pins a timeout for 6h.
-      if (contracts === null || grants === null || aggregate === null) {
+      if (contracts === null || grants === null || geography === null || obligations === null) {
         result.incomplete = true;
       }
       return result;

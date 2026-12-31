@@ -551,7 +551,7 @@ function DistrictMoneySection({ data }: { data: RecordCardData }) {
             <div className="text-[15px] tracking-[0.025em]">
               {d.scope === 'state'
                 ? `${getStateName(d.areaId) ?? d.areaId} federal spending, FY ${d.fiscalYear}`
-                : `District federal grants + contracts, FY ${d.fiscalYear}`}
+                : `District federal spending, FY ${d.fiscalYear}`}
             </div>
             <Num big>
               <ProvenancePopover
@@ -569,12 +569,6 @@ function DistrictMoneySection({ data }: { data: RecordCardData }) {
               </ProvenancePopover>
             </Num>
           </div>
-          {d.approximate && (
-            <Caveat>
-              Exact district aggregate was unavailable; this is the sum of the top-10 contracts and
-              grants only.
-            </Caveat>
-          )}
         </>
       ) : (
         <div className={ROW}>

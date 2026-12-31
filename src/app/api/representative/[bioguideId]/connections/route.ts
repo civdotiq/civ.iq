@@ -35,9 +35,10 @@ export const dynamic = 'force-dynamic';
  */
 
 interface DistrictSpending {
-  totalSpending: number;
-  contractSpending: number;
-  grantSpending: number;
+  /** null = unavailable */
+  totalSpending: number | null;
+  contractSpending: number | null;
+  grantSpending: number | null;
   topContracts: Array<{
     recipient: string;
     amount: number;
@@ -131,9 +132,9 @@ async function fetchDistrictSpending(
     if (!data.success) return null;
 
     return {
-      totalSpending: data.summary?.totalSpending || 0,
-      contractSpending: data.summary?.contractSpending || 0,
-      grantSpending: data.summary?.grantSpending || 0,
+      totalSpending: data.summary?.totalSpending ?? null,
+      contractSpending: data.summary?.contractSpending ?? null,
+      grantSpending: data.summary?.grantSpending ?? null,
       topContracts: (data.recentContracts || [])
         .slice(0, 5)
         .map(

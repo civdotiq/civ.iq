@@ -75,10 +75,10 @@ export interface GovernmentSpendingResponse {
   districtId: string;
   government: {
     federalInvestment: {
-      totalAnnualSpending: number;
-      contractsAndGrants: number;
+      totalAnnualSpending: number | null;
+      contractsAndGrants: number | null;
       majorProjects: MajorProject[];
-      infrastructureInvestment: number;
+      infrastructureInvestment: number | null;
     };
   };
   metadata: { timestamp: string };

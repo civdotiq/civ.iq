@@ -15,6 +15,9 @@ interface MetricCardProps {
   subtitle?: string;
 }
 
+const money = (amount: number | null) =>
+  amount === null ? 'Data unavailable' : formatCompactCurrency(amount);
+
 function MetricCard({ label, value, subtitle }: MetricCardProps) {
   return (
     <div className="border-2 border-black dark:border-[#333333] bg-white dark:bg-[#222226] p-6">
@@ -38,25 +41,25 @@ export default function SpendingSummaryCards({ summary, dataQuality }: SpendingS
       )}
       {dataQuality === 'partial' && (
         <p className="text-xs text-amber-700 dark:text-amber-400 border border-amber-300 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 mb-4">
-          Aggregate spending data temporarily unavailable. Totals shown are based on top awards only
-          and may undercount actual district spending.
+          The district total did not load from USASpending.gov. The awards listed below are the
+          largest ones, not the full amount.
         </p>
       )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           label="Total Spending"
-          value={formatCompactCurrency(summary.totalSpending)}
-          subtitle={`${summary.displayName} district total`}
+          value={money(summary.totalSpending)}
+          subtitle={`${summary.displayName}, all award types, including benefits`}
         />
         <MetricCard
           label="Per Capita"
-          value={summary.perCapita !== null ? formatCompactCurrency(summary.perCapita) : 'N/A'}
+          value={money(summary.perCapita)}
           subtitle={
             summary.population !== null ? `Pop. ${summary.population.toLocaleString()}` : undefined
           }
         />
-        <MetricCard label="Contracts" value={formatCompactCurrency(summary.contractSpending)} />
-        <MetricCard label="Grants" value={formatCompactCurrency(summary.grantSpending)} />
+        <MetricCard label="Contracts" value={money(summary.contractSpending)} />
+        <MetricCard label="Grants" value={money(summary.grantSpending)} />
       </div>
     </div>
   );

@@ -131,8 +131,8 @@ export function DistrictPage({ districtId }: DistrictPageProps) {
   );
 
   const fedInvestment = spending?.government?.federalInvestment;
-  const totalSpending = fedInvestment?.totalAnnualSpending ?? 0;
-  const contractsAndGrants = fedInvestment?.contractsAndGrants ?? 0;
+  const totalSpending = fedInvestment?.totalAnnualSpending ?? null;
+  const contractsAndGrants = fedInvestment?.contractsAndGrants ?? null;
   const projects = fedInvestment?.majorProjects ?? [];
 
   const raceIdFor2026 = raceId2026('House', parsed.state, parsed.district);
@@ -303,13 +303,15 @@ export function DistrictPage({ districtId }: DistrictPageProps) {
                   details.district.geography.counties.length === 1 ? 'county' : 'counties'
                 } in ${stateName} with about ${details.district.demographics.population.toLocaleString(
                   'en-US'
-                )} residents. Federal awards published for the district total ${
-                  totalSpending > 0
-                    ? `$${(totalSpending / 1e6).toLocaleString('en-US', {
+                )} residents. ${
+                  totalSpending !== null
+                    ? `Federal spending in the district totals $${(
+                        totalSpending / 1e6
+                      ).toLocaleString('en-US', {
                         maximumFractionDigits: 1,
-                      })}M`
-                    : 'no published amount'
-                } across ${contractsAndGrants.toLocaleString('en-US')} contracts and grants.`
+                      })}M so far this fiscal year, including benefits.`
+                    : 'The federal spending total is unavailable right now.'
+                }`
               : `District profile for ${label} did not load. Refresh the page to retry the upstream feeds.`}
         </CqPlainReading>
       </div>

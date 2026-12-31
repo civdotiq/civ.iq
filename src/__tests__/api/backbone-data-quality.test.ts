@@ -155,8 +155,14 @@ describe('BackboneResponse dataQuality contract', () => {
       mockGetSpending.mockResolvedValue({
         contracts: [{ id: '1' }],
         grants: [{ id: '2' }],
-        contractTotal: 1000,
-        grantTotal: 500,
+        obligations: {
+          total: 1500,
+          contracts: 1000,
+          grants: 500,
+          directPayments: 0,
+          loans: 0,
+          other: 0,
+        },
         aggregate: { total: 1500, perCapita: 100, population: 15 },
       });
 
@@ -176,9 +182,9 @@ describe('BackboneResponse dataQuality contract', () => {
       mockGetSpending.mockResolvedValue({
         contracts: [{ id: '1' }],
         grants: [],
-        contractTotal: 1000,
-        grantTotal: 0,
+        obligations: null,
         aggregate: null,
+        incomplete: true,
       });
 
       const request = createMockRequest('http://localhost:3000/api/spending/district/MI-05');
@@ -189,6 +195,9 @@ describe('BackboneResponse dataQuality contract', () => {
 
       expect(response.status).toBe(200);
       expect(data.dataQuality).toBe('partial');
+      // Top awards never stand in for the total
+      expect(data.summary.totalSpending).toBeNull();
+      expect(data.summary.contractSpending).toBeNull();
     });
   });
 

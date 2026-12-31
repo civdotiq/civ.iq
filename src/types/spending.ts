@@ -53,11 +53,13 @@ export interface DistrictSpendingSummary {
   state: string;
   districtNumber: string;
   fiscalYear: number;
-  totalSpending: number;
-  contractSpending: number;
-  grantSpending: number;
-  loanSpending: number;
-  otherSpending: number;
+  /** Obligations, fiscal year to date, all award types. null = unavailable. */
+  totalSpending: number | null;
+  contractSpending: number | null;
+  grantSpending: number | null;
+  directPaymentSpending: number | null;
+  loanSpending: number | null;
+  otherSpending: number | null;
   topRecipients: Array<{
     name: string;
     amount: number;
