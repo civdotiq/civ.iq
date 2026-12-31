@@ -15,6 +15,7 @@
  */
 
 import logger from '@/lib/logging/simple-logger';
+import { hasTransientFecFailure, trackFecFailures } from '@/lib/fec/fec-failure-scope';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { PLAIN_LANGUAGE_RULES } from '@/lib/ai/plain-language';
 import { fetchBillFromCongress } from '@/lib/services/bill.service';
@@ -97,7 +98,11 @@ export async function analyzeBillIntelligence(
 
   // 2-9. Fetch, compute, narrate, cache — all under timeout
   return withInsightTracking('bill-intelligence', () =>
-    withTimeout(computeAndCache(billId, cacheKey), ANALYZER_TIMEOUT_MS, 'BillIntelligence')
+    withTimeout(
+      trackFecFailures(() => computeAndCache(billId, cacheKey)).then(r => r.value),
+      ANALYZER_TIMEOUT_MS,
+      'BillIntelligence'
+    )
   );
 }
 
@@ -306,6 +311,8 @@ async function computeAndCache(
   };
 
   // 9. Cache
+  // Built while the FEC was refusing requests: show it, but don't keep it.
+  if (hasTransientFecFailure()) return insight;
   try {
     await getRedisCache().set(cacheKey, insight, CACHE_TTL);
   } catch {

@@ -14,6 +14,7 @@
 
 import { getCurrentCongressNumber, currentCongressLabel } from '@/lib/data/congressional-constants';
 import logger from '@/lib/logging/simple-logger';
+import { hasTransientFecFailure, trackFecFailures } from '@/lib/fec/fec-failure-scope';
 import { getRedisCache } from '@/lib/cache/redis-client';
 import { generateAIText } from '@/lib/ai/provider';
 import { ReadingLevelValidator } from '@/features/legislation/services/ai/reading-level-validator';
@@ -113,7 +114,11 @@ export async function assembleCivicBrief(
 
   // 2-7. Fetch, compute, narrate, cache — all under timeout
   return withInsightTracking('civic-brief', () =>
-    withTimeout(computeAndCache(bioguideId, cacheKey), ANALYZER_TIMEOUT_MS, 'CivicBrief')
+    withTimeout(
+      trackFecFailures(() => computeAndCache(bioguideId, cacheKey)).then(r => r.value),
+      ANALYZER_TIMEOUT_MS,
+      'CivicBrief'
+    )
   );
 }
 
@@ -244,6 +249,8 @@ async function computeAndCache(
   };
 
   // 8. Cache result
+  // Built while the FEC was refusing requests: show it, but don't keep it.
+  if (hasTransientFecFailure()) return brief;
   try {
     await getRedisCache().set(cacheKey, brief, CACHE_TTL);
     logger.info('[CivicBrief] Cached', { bioguideId, patterns: patterns.length, confidence });

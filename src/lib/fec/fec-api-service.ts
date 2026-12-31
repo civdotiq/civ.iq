@@ -16,8 +16,14 @@ import { PAC_ACRONYMS } from '@/lib/data/pac-acronyms';
 import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import { getFecPriority, reserveFecCall } from './fec-rate-limiter';
 import { isTransientFecStatus, recordTransientFecFailure } from './fec-failure-scope';
+import { isFecPaused, pauseFecCalls } from './fec-rate-pause';
 
 const FEC_API_BASE = 'https://api.open.fec.gov/v1';
+
+/** How long a shared FEC answer is reused (govCache takes ms). */
+const SHARED_ANSWER_TTL_MS = 12 * 60 * 60 * 1000;
+/** An answer with no rows is kept briefly: a first filing can appear any day. */
+const SHARED_EMPTY_TTL_MS = 60 * 60 * 1000;
 
 /** Current FEC two-year election cycle (even year). */
 function getCurrentFECCycle(): number {
@@ -475,6 +481,13 @@ export class FECApiService {
       );
     }
 
+    // The FEC already said the key is out of requests: don't spend a call on it.
+    if (await isFecPaused()) {
+      if (gate.probe) fecCircuitBreaker.releaseProbe();
+      recordTransientFecFailure();
+      throw new FECApiError('FEC rate limit reached, calls paused', 429, endpoint);
+    }
+
     // Pre-flight: live calls always pass; cron calls yield once the minute's
     // shared budget is spent, leaving FEC quota for real users.
     const priority = getFecPriority();
@@ -507,6 +520,27 @@ export class FECApiService {
       if (isTransientFecStatus(status)) recordTransientFecFailure();
       throw error;
     }
+  }
+
+  /**
+   * makeRequest, with the answer shared by every page and job for 12 hours.
+   * For endpoints many callers repeat (totals, committee lookups, by-employer
+   * and similar aggregates). Failures throw before the write, so a refused
+   * request is never stored as "no data".
+   */
+  private async sharedRequest<T>(endpoint: string): Promise<{ results: T[] }> {
+    const cacheKey = `fec:answer:v1:${endpoint}`;
+    const cached = await govCache.get<{ results: T[] }>(cacheKey);
+    if (cached) return cached;
+
+    const response = await this.makeRequest<FECApiResponse<T>>(endpoint);
+    const answer = { results: response.results ?? [] };
+    await govCache.set(cacheKey, answer, {
+      ttl: answer.results.length > 0 ? SHARED_ANSWER_TTL_MS : SHARED_EMPTY_TTL_MS,
+      source: 'fec',
+      dataType: 'finance',
+    });
+    return answer;
   }
 
   /**
@@ -566,6 +600,7 @@ export class FECApiService {
             logger.warn(
               `[FEC API] ${response.status} on ${endpoint} — Retry-After ${retryAfterSec}s exceeds ${MAX_BACKOFF_MS}ms cap, failing fast`
             );
+            if (response.status === 429) await pauseFecCalls(retryAfterSec);
           } else {
             const backoffMs = Number.isFinite(retryAfterMs)
               ? retryAfterMs
@@ -618,7 +653,7 @@ export class FECApiService {
     try {
       logger.debug('Getting FEC financial summary', { candidateId, cycle });
 
-      const response = await this.makeRequest<FECApiResponse<FECFinancialSummary>>(
+      const response = await this.sharedRequest<FECFinancialSummary>(
         `/candidate/${candidateId}/totals/?cycle=${cycle}`
       );
 
@@ -1185,7 +1220,7 @@ export class FECApiService {
     // STEP 1: /committees/?candidate_id={id}&cycle={cycle} (Primary - most reliable)
     try {
       logger.info(`[FEC API] STEP 1 - Trying committees endpoint with candidate_id and cycle`);
-      const response = await this.makeRequest<FECApiResponse<FECCommitteeResponse>>(
+      const response = await this.sharedRequest<FECCommitteeResponse>(
         `/committees/?candidate_id=${candidateId}&cycle=${cycle}&per_page=100`
       );
 
@@ -1228,7 +1263,7 @@ export class FECApiService {
     if (foundCommittees.length === 0) {
       try {
         logger.info(`[FEC API] STEP 2 - Trying candidate committees endpoint`);
-        const response = await this.makeRequest<FECApiResponse<FECCommitteeResponse>>(
+        const response = await this.sharedRequest<FECCommitteeResponse>(
           `/candidate/${candidateId}/committees/?cycle=${cycle}&per_page=100`
         );
 
@@ -1671,9 +1706,9 @@ export class FECApiService {
         `[FEC API] Fetching contributions by size for ${candidateId} (committee ${committeeId}) cycle ${cycle}`
       );
 
-      const response = await this.makeRequest<
-        FECApiResponse<{ size: number; total: number; count: number }>
-      >(`/schedules/schedule_a/by_size/?committee_id=${committeeId}&cycle=${cycle}&per_page=20`);
+      const response = await this.sharedRequest<{ size: number; total: number; count: number }>(
+        `/schedules/schedule_a/by_size/?committee_id=${committeeId}&cycle=${cycle}&per_page=20`
+      );
 
       return response.results ?? [];
     } catch (error) {
@@ -1700,13 +1735,16 @@ export class FECApiService {
         `[FEC API] Fetching contributions by employer for ${candidateId} (committee ${committeeId}) cycle ${cycle}`
       );
 
-      const response = await this.makeRequest<
-        FECApiResponse<{ employer: string | null; total: number | null; count: number | null }>
-      >(
-        `/schedules/schedule_a/by_employer/?committee_id=${committeeId}&cycle=${cycle}&per_page=${topN}&sort=-total`
+      const response = await this.sharedRequest<{
+        employer: string | null;
+        total: number | null;
+        count: number | null;
+      }>(
+        `/schedules/schedule_a/by_employer/?committee_id=${committeeId}&cycle=${cycle}&per_page=100&sort=-total`
       );
 
-      return (response.results ?? []).map(r => ({
+      // One stored list of 100 serves every topN (100 is the FEC's per_page maximum).
+      return response.results.slice(0, topN).map(r => ({
         employer: r.employer ?? '',
         total: r.total ?? 0,
         count: r.count ?? 0,
@@ -1735,13 +1773,16 @@ export class FECApiService {
         `[FEC API] Fetching contributions by occupation for ${candidateId} (committee ${committeeId}) cycle ${cycle}`
       );
 
-      const response = await this.makeRequest<
-        FECApiResponse<{ occupation: string | null; total: number | null; count: number | null }>
-      >(
-        `/schedules/schedule_a/by_occupation/?committee_id=${committeeId}&cycle=${cycle}&per_page=${topN}&sort=-total`
+      const response = await this.sharedRequest<{
+        occupation: string | null;
+        total: number | null;
+        count: number | null;
+      }>(
+        `/schedules/schedule_a/by_occupation/?committee_id=${committeeId}&cycle=${cycle}&per_page=100&sort=-total`
       );
 
-      return (response.results ?? []).map(r => ({
+      // One stored list of 100 serves every topN (100 is the FEC's per_page maximum).
+      return response.results.slice(0, topN).map(r => ({
         occupation: r.occupation ?? '',
         total: r.total ?? 0,
         count: r.count ?? 0,
@@ -1772,14 +1813,12 @@ export class FECApiService {
         `[FEC API] Fetching contributions by state for ${candidateId} (committee ${committeeId}) cycle ${cycle}`
       );
 
-      const response = await this.makeRequest<
-        FECApiResponse<{
-          state: string | null;
-          state_full: string | null;
-          total: number | null;
-          count: number | null;
-        }>
-      >(
+      const response = await this.sharedRequest<{
+        state: string | null;
+        state_full: string | null;
+        total: number | null;
+        count: number | null;
+      }>(
         `/schedules/schedule_a/by_state/?committee_id=${committeeId}&cycle=${cycle}&per_page=100&sort=-total`
       );
 

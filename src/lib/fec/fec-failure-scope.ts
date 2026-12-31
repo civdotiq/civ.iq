@@ -40,6 +40,14 @@ export function recordTransientFecFailure(): void {
   }
 }
 
+/**
+ * True when an FEC call has failed transiently so far in the current scope.
+ * Check it right before a cache write, inside `trackFecFailures`.
+ */
+export function hasTransientFecFailure(): boolean {
+  return (scopeStore.getStore()?.transientFailures ?? 0) > 0;
+}
+
 /** Run `fn` and report how many transient FEC failures happened inside it. */
 export async function trackFecFailures<T>(
   fn: () => Promise<T>

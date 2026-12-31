@@ -22,6 +22,18 @@ jest.mock('@/services/cache', () => ({
   },
 }));
 
+// The shared FEC pause flag lives in Redis; keep it in a map here.
+const mockRedis = new Map<string, unknown>();
+jest.mock('@/lib/cache/redis-client', () => ({
+  getRedisCache: () => ({
+    get: async (key: string) => mockRedis.get(key) ?? null,
+    set: async (key: string, value: unknown) => {
+      mockRedis.set(key, value);
+      return true;
+    },
+  }),
+}));
+
 jest.mock('@/lib/data/pac-acronyms', () => ({
   PAC_ACRONYMS: {},
 }));
@@ -34,7 +46,14 @@ import {
   fecCircuitBreaker,
   FECApiService,
 } from '@/lib/fec/fec-api-service';
-import { trackFecFailures } from '@/lib/fec/fec-failure-scope';
+import { hasTransientFecFailure, trackFecFailures } from '@/lib/fec/fec-failure-scope';
+import { _resetForTesting as resetFecPause } from '@/lib/fec/fec-rate-pause';
+import { govCache } from '@/services/cache';
+
+function clearFecPause() {
+  resetFecPause();
+  mockRedis.clear();
+}
 
 type FetchMock = jest.Mock<Promise<Response>, [RequestInfo | URL, RequestInit?]>;
 
@@ -475,6 +494,7 @@ describe('fec-api-service', () => {
   describe('committee lookup under a rate limit', () => {
     afterEach(() => {
       fecCircuitBreaker.reset();
+      clearFecPause();
     });
 
     // Retry-After beyond the 5s backoff cap makes makeRequest fail fast, so
@@ -506,6 +526,7 @@ describe('fec-api-service', () => {
       const fetchMock = rateLimitedFetch();
       const service = new FECApiService();
       await service.findCandidateCommitteeIds('H0RL00002', 2026);
+      clearFecPause();
       await service.findCandidateCommitteeIds('H0RL00002', 2026);
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
@@ -517,6 +538,67 @@ describe('fec-api-service', () => {
       );
       expect(value).toEqual([]);
       expect(transientFailures).toBeGreaterThan(0);
+    });
+
+    it('sends nothing more while paused, and still reports the failure', async () => {
+      const fetchMock = rateLimitedFetch();
+      const service = new FECApiService();
+      await expect(service.getFinancialSummary('H0RL00004', 2026)).rejects.toThrow('429');
+      const { transientFailures } = await trackFecFailures(async () => {
+        await expect(service.getFinancialSummary('H0RL00005', 2026)).rejects.toThrow('paused');
+        expect(hasTransientFecFailure()).toBe(true);
+      });
+      expect(transientFailures).toBe(1);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(govCache.set).not.toHaveBeenCalledWith(
+        expect.stringContaining('H0RL00004'),
+        expect.anything(),
+        expect.anything()
+      );
+    });
+  });
+
+  describe('shared FEC answers', () => {
+    const store = new Map<string, unknown>();
+    beforeEach(() => {
+      store.clear();
+      clearFecPause();
+      fecCircuitBreaker.reset();
+      (govCache.get as jest.Mock).mockImplementation(async (k: string) => store.get(k) ?? null);
+      (govCache.set as jest.Mock).mockImplementation(async (k: string, v: unknown) => {
+        store.set(k, v);
+      });
+    });
+    afterAll(() => {
+      (govCache.get as jest.Mock).mockReset().mockResolvedValue(null);
+      (govCache.set as jest.Mock).mockReset().mockResolvedValue(undefined);
+    });
+
+    it('asks the FEC once for totals two callers need', async () => {
+      const fetchMock = mockFetchResponses([
+        { body: { results: [{ cycle: 2026, receipts: 1645962.07 }] } },
+      ]);
+      const first = await new FECApiService().getFinancialSummary('H0SH00001', 2026);
+      const second = await new FECApiService().getFinancialSummary('H0SH00001', 2026);
+      expect(second).toEqual(first);
+      expect(second?.receipts).toBe(1645962.07);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('serves every list length from one stored employer list', async () => {
+      const committee = { committee_id: 'C1', candidate_ids: ['H0SH00002'], cycles: [2026] };
+      const rows = [3, 2, 1].map(total => ({ employer: `E${total}`, total, count: 1 }));
+      const fetchMock = mockFetchResponses([
+        { body: { results: [committee] } },
+        { body: { results: rows } },
+      ]);
+      const service = new FECApiService();
+      expect(await service.getContributionsByEmployer('H0SH00002', 2026, 100)).toHaveLength(3);
+      expect(await service.getContributionsByEmployer('H0SH00002', 2026, 2)).toEqual([
+        { employer: 'E3', total: 3, count: 1 },
+        { employer: 'E2', total: 2, count: 1 },
+      ]);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
     });
   });
 });
