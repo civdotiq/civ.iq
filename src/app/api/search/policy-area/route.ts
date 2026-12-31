@@ -56,7 +56,10 @@ export async function GET(
 
     return NextResponse.json(result, {
       headers: {
-        'Cache-Control': 'public, s-maxage=7200, stale-while-revalidate=1800',
+        'Cache-Control':
+          result.spending.totalAmount === null
+            ? 'public, s-maxage=60'
+            : 'public, s-maxage=7200, stale-while-revalidate=1800',
       },
     });
   } catch (error) {

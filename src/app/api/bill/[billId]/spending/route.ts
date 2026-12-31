@@ -21,25 +21,25 @@ import logger from '@/lib/logging/simple-logger';
 import { fetchBillFromCongress } from '@/lib/services/bill.service';
 import { getAgencySlugsForPolicyArea } from '@/lib/connections/policy-area-map';
 import { getAgenciesForCommittees } from '@/lib/connections/committee-agency-map';
+import { currentFederalFiscalYearWindow } from '@/lib/helpers/federal-fiscal-year';
+import {
+  awardingAgencyFilters,
+  fetchAgencyObligations,
+  fetchLargestAwards,
+  type TypedAward,
+} from '@/lib/services/usaspending-search.service';
 import type { BillSpendingConnection } from '@/types/joins';
-import type {
-  FederalAward,
-  USASpendingAwardResponse,
-  USASpendingAwardResult,
-} from '@/types/spending';
+import type { FederalAward } from '@/types/spending';
 
 export const dynamic = 'force-dynamic'; // 6 hours
 
-const USASPENDING_API = 'https://api.usaspending.gov/api/v2';
-
-function transformAward(award: USASpendingAwardResult): FederalAward {
-  const type = ['A', 'B', 'C', 'D'].includes(award['Award Type'] ?? '') ? 'contract' : 'grant';
+function toFederalAward(award: TypedAward): FederalAward {
   return {
     id: award['Award ID'],
     internalId: award.internal_id,
     recipientName: award['Recipient Name'],
     amount: award['Award Amount'],
-    type: type as FederalAward['type'],
+    type: award.type,
     typeDescription: award['Award Type'],
     agency: award['Awarding Agency'],
     agencySlug: award.agency_slug,
@@ -48,70 +48,6 @@ function transformAward(award: USASpendingAwardResult): FederalAward {
     url: `https://www.usaspending.gov/award/${award.generated_internal_id}`,
     generatedId: award.generated_internal_id,
   };
-}
-
-async function fetchAwardsByAgencies(
-  agencySlugs: string[],
-  limit: number
-): Promise<FederalAward[]> {
-  if (agencySlugs.length === 0) return [];
-
-  const fiscalYear = new Date().getFullYear();
-  const startDate = `${fiscalYear - 1}-10-01`;
-  const endDate = `${fiscalYear}-09-30`;
-
-  // USAspending accepts awarding_agency names, not slugs.
-  // We query without agency filter and post-filter, or use the toptier agency slug approach.
-  // The simplest correct approach: query by each agency keyword via the search endpoint.
-  const requestBody = {
-    subawards: false,
-    limit,
-    fields: [
-      'Award ID',
-      'Recipient Name',
-      'Award Amount',
-      'Award Type',
-      'Awarding Agency',
-      'Start Date',
-      'Description',
-    ],
-    sort: 'Award Amount',
-    order: 'desc',
-    filters: {
-      agencies: agencySlugs.map(slug => ({
-        type: 'awarding',
-        tier: 'toptier',
-        toptier_name: slug
-          .split('-')
-          .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(' '),
-      })),
-      time_period: [{ start_date: startDate, end_date: endDate }],
-      award_type_codes: ['A', 'B', 'C', 'D', '02', '03', '04', '05'],
-    },
-  };
-
-  try {
-    const response = await fetch(`${USASPENDING_API}/search/spending_by_award/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'CIV.IQ/1.0 (Civic Intelligence Platform)',
-      },
-      body: JSON.stringify(requestBody),
-    });
-
-    if (!response.ok) {
-      logger.warn('USAspending API error for bill spending', { status: response.status });
-      return [];
-    }
-
-    const data: USASpendingAwardResponse = await response.json();
-    return data.results.map(transformAward);
-  } catch (error) {
-    logger.error('Error fetching bill-related spending', error as Error);
-    return [];
-  }
 }
 
 export async function GET(
@@ -135,7 +71,7 @@ export async function GET(
     // NaN would poison the cache key below — fall back to the default instead
     const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '20', 10) || 20, 1), 50);
 
-    const cacheKey = `join-bill-spending:${billId}:${limit}`;
+    const cacheKey = `join-bill-spending:v2:${billId}:${limit}`;
 
     const result = await cachedFetch(
       cacheKey,
@@ -161,7 +97,13 @@ export async function GET(
             billTitle: bill.title,
             policyArea: bill.policyArea ?? null,
             relatedAgencies: [],
-            spending: { awards: [], totalAmount: 0, awardCount: 0 },
+            spending: {
+              awards: [],
+              totalAmount: 0,
+              agencies: [],
+              awardCount: 0,
+              unavailable: false,
+            },
             metadata: {
               generatedAt: new Date().toISOString(),
               dataSources: ['congress.gov'],
@@ -172,15 +114,25 @@ export async function GET(
           return response;
         }
 
-        const awards = await fetchAwardsByAgencies(allSlugs, limit);
+        const agencies = awardingAgencyFilters(allSlugs);
+        const { startDate, endDate } = currentFederalFiscalYearWindow();
+        const [found, obligations] =
+          agencies.length === 0
+            ? [[], { total: 0, agencies: [] }]
+            : await Promise.all([
+                fetchLargestAwards(
+                  { agencies, time_period: [{ start_date: startDate, end_date: endDate }] },
+                  limit
+                ),
+                fetchAgencyObligations(agencies),
+              ]);
+        const awards = (found ?? []).map(toFederalAward);
 
         // Tag awards with connection strength (not stored on FederalAward, but useful for metadata)
         const relatedAgencies = allSlugs.map(slug => {
           const strength = directSlugs.has(slug) ? 'direct' : 'inferred';
           return `${slug} (${strength})`;
         });
-
-        const totalAmount = awards.reduce((sum, a) => sum + a.amount, 0);
 
         const response: BillSpendingConnection = {
           billId: bill.id,
@@ -189,20 +141,25 @@ export async function GET(
           relatedAgencies,
           spending: {
             awards,
-            totalAmount,
+            totalAmount: obligations?.total ?? null,
+            agencies: obligations?.agencies ?? [],
             awardCount: awards.length,
+            unavailable: !found || !obligations,
           },
           metadata: {
             generatedAt: new Date().toISOString(),
-            dataSources: ['congress.gov', 'usaspending.gov'],
+            dataSources:
+              found || obligations ? ['congress.gov', 'usaspending.gov'] : ['congress.gov'],
             joinType: 'bill-spending',
-            dataQuality: awards.length > 0 ? 'complete' : 'partial',
+            dataQuality: found && obligations && awards.length > 0 ? 'complete' : 'partial',
           },
         };
 
         return response;
       },
-      6 * 60 * 60 // 6 hour cache
+      6 * 60 * 60, // 6 hour cache
+      // A failed spending lookup is retried on the next request.
+      data => !data?.spending.unavailable
     );
 
     if (!result) {
@@ -211,7 +168,9 @@ export async function GET(
 
     return NextResponse.json(result, {
       headers: {
-        'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=3600',
+        'Cache-Control': result.spending.unavailable
+          ? 'public, s-maxage=60'
+          : 'public, s-maxage=21600, stale-while-revalidate=3600',
       },
     });
   } catch (error) {

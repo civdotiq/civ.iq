@@ -21,9 +21,10 @@ import type { USASpendingAwardResult } from '@/types/spending';
 interface RelatedAwardsAsideProps {
   related: USASpendingAwardResult[];
   loading: boolean;
+  failed: boolean;
 }
 
-export function RelatedAwardsAside({ related, loading }: RelatedAwardsAsideProps) {
+export function RelatedAwardsAside({ related, loading, failed }: RelatedAwardsAsideProps) {
   return (
     <aside style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ border: '2px solid var(--ink)' }}>
@@ -62,9 +63,11 @@ export function RelatedAwardsAside({ related, loading }: RelatedAwardsAsideProps
                 lineHeight: 1.5,
               }}
             >
-              <CqLabel>Empty result</CqLabel>
+              <CqLabel>{failed ? 'Data unavailable' : 'Empty result'}</CqLabel>
               <div style={{ marginTop: 6 }}>
-                No peer awards from this agency-vendor pair surface in USASpending.
+                {failed
+                  ? 'USASpending did not answer this request. Refresh to try again.'
+                  : 'No peer awards from this agency-vendor pair surface in USASpending.'}
               </div>
             </div>
           ) : (

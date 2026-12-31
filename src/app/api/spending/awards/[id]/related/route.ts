@@ -29,6 +29,13 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  CONTRACT_AWARD_CODES,
+  DIRECT_PAYMENT_AWARD_CODES,
+  GRANT_AWARD_CODES,
+  LOAN_AWARD_CODES,
+  OTHER_ASSISTANCE_AWARD_CODES,
+} from '@/lib/data/usaspending-award-codes';
 import logger from '@/lib/logging/simple-logger';
 import type { USASpendingAwardResponse } from '@/types/spending';
 
@@ -37,9 +44,6 @@ export const maxDuration = 12;
 
 const USASPENDING_API = 'https://api.usaspending.gov/api/v2';
 const AWARD_ID_RE = /^[A-Z0-9_\-]{8,200}$/i;
-
-const CONTRACT_CODES = ['A', 'B', 'C', 'D'];
-const ASSISTANCE_CODES = ['02', '03', '04', '05', '06', '07', '08', '09', '10', '11'];
 
 const SEARCH_FIELDS = [
   'Award ID',
@@ -51,10 +55,21 @@ const SEARCH_FIELDS = [
   'generated_internal_id',
 ];
 
-function awardCodesFor(awardId: string): string[] {
-  if (awardId.startsWith('CONT_')) return CONTRACT_CODES;
-  if (awardId.startsWith('ASST_')) return ASSISTANCE_CODES;
-  return [...CONTRACT_CODES, ...ASSISTANCE_CODES];
+/**
+ * Award search refuses a request that mixes groups, so an assistance award asks
+ * once per group. Loans have no 'Award Amount'; their figure is 'Loan Value'.
+ */
+function searchesFor(awardId: string): Array<{ codes: string[]; amountField: string }> {
+  const contracts = { codes: CONTRACT_AWARD_CODES, amountField: 'Award Amount' };
+  const assistance = [
+    { codes: GRANT_AWARD_CODES, amountField: 'Award Amount' },
+    { codes: DIRECT_PAYMENT_AWARD_CODES, amountField: 'Award Amount' },
+    { codes: OTHER_ASSISTANCE_AWARD_CODES, amountField: 'Award Amount' },
+    { codes: LOAN_AWARD_CODES, amountField: 'Loan Value' },
+  ];
+  if (awardId.startsWith('CONT_')) return [contracts];
+  if (awardId.startsWith('ASST_')) return assistance;
+  return [contracts, ...assistance];
 }
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -79,41 +94,57 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const today = new Date();
     const endDate = `${today.getFullYear() + 5}-09-30`;
 
-    const res = await fetch(`${USASPENDING_API}/search/spending_by_award/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        'User-Agent': 'CIV.IQ/1.0 (Civic Intelligence Platform)',
-      },
-      body: JSON.stringify({
-        subawards: false,
-        limit: 7,
-        page: 1,
-        fields: SEARCH_FIELDS,
-        sort: 'Award Amount',
-        order: 'desc',
-        filters: {
-          recipient_search_text: [uei],
-          agencies: [{ type: 'awarding', tier: 'toptier', name: agency }],
-          award_type_codes: awardCodesFor(awardId),
-          time_period: [{ start_date: '2008-10-01', end_date: endDate }],
-        },
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
+    const responses = await Promise.all(
+      searchesFor(awardId).map(async ({ codes, amountField }) => {
+        const res = await fetch(`${USASPENDING_API}/search/spending_by_award/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'User-Agent': 'CIV.IQ/1.0 (Civic Intelligence Platform)',
+          },
+          body: JSON.stringify({
+            subawards: false,
+            limit: 7,
+            page: 1,
+            fields: SEARCH_FIELDS.map(f => (f === 'Award Amount' ? amountField : f)),
+            sort: amountField,
+            order: 'desc',
+            filters: {
+              recipient_search_text: [uei],
+              agencies: [{ type: 'awarding', tier: 'toptier', name: agency }],
+              award_type_codes: codes,
+              time_period: [{ start_date: '2008-10-01', end_date: endDate }],
+            },
+          }),
+          signal: AbortSignal.timeout(10_000),
+        });
+        if (!res.ok) return { status: res.status, rows: [] };
 
-    if (!res.ok) {
-      logger.warn(`[spending/awards/related] USASpending returned ${res.status} for ${awardId}`);
+        const json = (await res.json()) as USASpendingAwardResponse;
+        const rows = (json.results ?? []).map(row => ({
+          ...row,
+          'Award Amount': (row as unknown as Record<string, number>)[amountField] ?? 0,
+        }));
+        return { status: res.status, rows };
+      })
+    );
+
+    const refused = responses.find(r => r.status !== 200);
+    if (refused) {
+      logger.warn(
+        `[spending/awards/related] USASpending returned ${refused.status} for ${awardId}`
+      );
       return NextResponse.json(
-        { awardId, related: [], error: `USASpending API responded with ${res.status}` },
-        { status: res.status === 400 ? 400 : 502 }
+        { awardId, related: [], error: `USASpending API responded with ${refused.status}` },
+        { status: refused.status === 400 ? 400 : 502 }
       );
     }
 
-    const json = (await res.json()) as USASpendingAwardResponse;
-    const related = (json.results ?? [])
+    const related = responses
+      .flatMap(r => r.rows)
       .filter(r => r.generated_internal_id && r.generated_internal_id !== awardId)
+      .sort((a, b) => b['Award Amount'] - a['Award Amount'])
       .slice(0, 6);
 
     return NextResponse.json(

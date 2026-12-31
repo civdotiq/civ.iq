@@ -11,6 +11,7 @@
  */
 
 import Link from 'next/link';
+import { defenseDelayNote } from '@/lib/data/usaspending-award-codes';
 import type { PolicyAreaResults } from '@/types/joins';
 import { longDate } from '@/lib/seo/answer-first';
 
@@ -178,7 +179,8 @@ function SpendingPod({ spending }: { spending: PolicyAreaResults['spending'] }) 
     );
   }
 
-  const formatAmount = (n: number) => {
+  const formatAmount = (n: number): string => {
+    if (n < 0) return `-${formatAmount(-n)}`;
     if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(1)}B`;
     if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
     if (n >= 1_000) return `$${(n / 1_000).toFixed(0)}K`;
@@ -188,15 +190,17 @@ function SpendingPod({ spending }: { spending: PolicyAreaResults['spending'] }) 
   return (
     <div className="border-2 border-black bg-white p-4 sm:p-6">
       <h2 className="type-sm font-semibold text-black mb-3">Federal spending</h2>
-      {spending.totalAmount > 0 && (
+      {spending.totalAmount !== null && spending.totalAmount > 0 && (
         <div className="mb-3">
-          <p className="type-xs text-gray-500">Total awards (current fiscal year)</p>
+          <p className="type-xs text-gray-500">
+            Obligated by the agencies below, fiscal year to date
+          </p>
           <p className="type-xl font-semibold text-black">{formatAmount(spending.totalAmount)}</p>
         </div>
       )}
       {spending.topAgencies.length > 0 && (
         <>
-          <p className="type-xs text-gray-500 mb-2">Top agencies</p>
+          <p className="type-xs text-gray-500 mb-2">Agencies</p>
           <ul className="space-y-1">
             {spending.topAgencies.map(a => (
               <li key={a.name} className="flex justify-between items-baseline">
@@ -205,6 +209,9 @@ function SpendingPod({ spending }: { spending: PolicyAreaResults['spending'] }) 
               </li>
             ))}
           </ul>
+          {defenseDelayNote(spending.topAgencies) && (
+            <p className="type-xs text-gray-500 mt-2">{defenseDelayNote(spending.topAgencies)}</p>
+          )}
         </>
       )}
     </div>

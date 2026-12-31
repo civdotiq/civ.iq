@@ -16,6 +16,7 @@ import {
 import { describeCorpusCoverage } from '@/lib/data-sources/lda-corpus/committee-lobbying';
 import type { CorpusFiling } from '@/lib/data-sources/lda-corpus/filing-corpus';
 import { READ_ONLY_EXTERNAL } from '@/lib/mcp/tool-annotations';
+import { fetchLargestAwards, placeOfPerformance } from '@/lib/services/usaspending-search.service';
 
 export function registerFinanceTools(server: McpServer): void {
   server.registerTool(
@@ -231,7 +232,7 @@ export function registerFinanceTools(server: McpServer): void {
     {
       title: 'Federal spending lookup',
       description:
-        'Get federal contracts and grants for a congressional district from USASpending.gov.',
+        'Get the 25 largest federal contracts and grants active in a state or congressional district since January of last year, from USASpending.gov. Award Amount is the whole value of an award across all its years, so do not add the amounts up as yearly spending.',
       inputSchema: {
         state: z.string().describe('Two-letter state code (e.g., MI)'),
         district: z.string().optional().describe('District number (e.g., 05)'),
@@ -240,56 +241,33 @@ export function registerFinanceTools(server: McpServer): void {
     },
     async ({ state, district }) => {
       try {
-        const filters: Record<string, unknown> = {
-          place_of_performance_locations: [
-            {
-              country: 'USA',
-              state: state.toUpperCase(),
-              ...(district ? { congressional_code: district } : {}),
-            },
-          ],
-          time_period: [
-            {
-              start_date: `${new Date().getFullYear() - 1}-01-01`,
-              end_date: new Date().toISOString().split('T')[0],
-            },
-          ],
-        };
-
-        const response = await fetch(
-          'https://api.usaspending.gov/api/v2/search/spending_by_award/',
+        const awards = await fetchLargestAwards(
           {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              filters,
-              fields: [
-                'Award ID',
-                'Recipient Name',
-                'Award Amount',
-                'Award Type',
-                'Awarding Agency',
-                'Start Date',
-                'Description',
-              ],
-              limit: 25,
-              page: 1,
-              sort: 'Award Amount',
-              order: 'desc',
-            }),
-          }
+            place_of_performance_locations: placeOfPerformance(state, district),
+            time_period: [
+              {
+                start_date: `${new Date().getFullYear() - 1}-01-01`,
+                end_date: new Date().toISOString().split('T')[0],
+              },
+            ],
+          },
+          25
         );
 
-        if (!response.ok) {
+        if (!awards) {
           return {
-            content: [{ type: 'text' as const, text: `USASpending API error: ${response.status}` }],
+            content: [
+              {
+                type: 'text' as const,
+                text: 'Data unavailable: USASpending.gov did not answer this request.',
+              },
+            ],
             isError: true,
           };
         }
 
-        const data = await response.json();
         return {
-          content: [{ type: 'text' as const, text: JSON.stringify(data.results ?? []) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(awards) }],
         };
       } catch (error) {
         return {

@@ -49,6 +49,7 @@ import { fecApiService } from '@/lib/fec/fec-api-service';
 import { getCurrentElectionCycle } from '@/lib/fec/election-cycle';
 import { READ_ONLY_EXTERNAL } from '@/lib/mcp/tool-annotations';
 import { coverageOf } from '@/lib/mcp/tools/coverage';
+import { fetchLargestAwards, placeOfPerformance } from '@/lib/services/usaspending-search.service';
 import logger from '@/lib/logging/simple-logger';
 
 /** Rows the district disaster profile asks FEMA for. */
@@ -109,7 +110,7 @@ export function registerSafetyTools(server: McpServer): void {
     {
       title: 'District disaster history',
       description:
-        'Disaster history for a congressional district: FEMA declarations, recurring hazard types, total assistance amounts. Cross-references with USASpending disaster relief in the district.',
+        'Disaster history for a congressional district: FEMA declarations, recurring hazard types, total assistance amounts. Also lists the largest Department of Homeland Security awards in the district from USASpending.',
       inputSchema: {
         stateCode: z.string().length(2).describe('Two-letter state code (e.g., FL)'),
         districtNumber: z
@@ -209,51 +210,28 @@ export function registerSafetyTools(server: McpServer): void {
         }
 
         // Cross-reference with USASpending disaster relief
-        let usaSpendingDisasterRelief: unknown[] = [];
-        try {
-          const spendingResponse = await fetch(
-            'https://api.usaspending.gov/api/v2/search/spending_by_award/',
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                filters: {
-                  place_of_performance_locations: [
-                    {
-                      country: 'USA',
-                      state,
-                      ...(districtNumber > 0 ? { congressional_code: districtStr } : {}),
-                    },
-                  ],
-                  agencies: [
-                    { type: 'funding', tier: 'toptier', name: 'Department of Homeland Security' },
-                  ],
-                  time_period: [
-                    {
-                      start_date: `${currentYear - lookback}-01-01`,
-                      end_date: new Date().toISOString().split('T')[0],
-                    },
-                  ],
-                },
-                fields: ['Award ID', 'Recipient Name', 'Award Amount', 'Award Type', 'Description'],
-                limit: 10,
-                page: 1,
-                sort: 'Award Amount',
-                order: 'desc',
-              }),
-              signal: AbortSignal.timeout(15_000),
-            }
-          );
-
-          if (spendingResponse.ok) {
-            const spendingData = await spendingResponse.json();
-            usaSpendingDisasterRelief = spendingData.results ?? [];
-          }
-        } catch (e) {
-          logger.warn('USASpending disaster relief cross-reference failed', {
-            error: (e as Error).message,
-          });
-        }
+        const usaSpendingDisasterRelief = await fetchLargestAwards(
+          {
+            place_of_performance_locations: placeOfPerformance(
+              state,
+              districtNumber > 0 ? districtStr : undefined
+            ),
+            agencies: [
+              {
+                type: 'funding',
+                tier: 'toptier',
+                name: 'Department of Homeland Security',
+              },
+            ],
+            time_period: [
+              {
+                start_date: `${currentYear - lookback}-01-01`,
+                end_date: new Date().toISOString().split('T')[0],
+              },
+            ],
+          },
+          10
+        );
 
         const history = {
           district: `${state}-${districtStr}`,
@@ -300,7 +278,11 @@ export function registerSafetyTools(server: McpServer): void {
           })),
           federalSpending: {
             source: 'USASpending.gov',
+            // null = USASpending did not answer; [] = it lists none.
             topAwards: usaSpendingDisasterRelief,
+            note: usaSpendingDisasterRelief
+              ? 'Largest contracts and grants funded by the Department of Homeland Security, not only disaster relief. Award Amount is the whole value of an award across all its years.'
+              : 'Data unavailable: USASpending.gov did not answer this request.',
           },
           metadata: {
             generatedAt: new Date().toISOString(),

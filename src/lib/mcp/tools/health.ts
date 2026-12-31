@@ -19,6 +19,7 @@ import { RepresentativesCoreService } from '@/services/core/representatives-core
 import { getCountiesForDistrict } from '@/lib/data/county-district-mapping';
 import { READ_ONLY_EXTERNAL } from '@/lib/mcp/tool-annotations';
 import { coverageOf } from '@/lib/mcp/tools/coverage';
+import { fetchLargestAwards, placeOfPerformance } from '@/lib/services/usaspending-search.service';
 import logger from '@/lib/logging/simple-logger';
 
 /** Fetch recent health-related bills directly from Congress.gov API */
@@ -216,55 +217,28 @@ export function registerHealthTools(server: McpServer): void {
         }
 
         // Cross-reference with healthcare spending via USASpending
-        let healthcareSpending: unknown[] = [];
-        try {
-          const spendingResponse = await fetch(
-            'https://api.usaspending.gov/api/v2/search/spending_by_award/',
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                filters: {
-                  place_of_performance_locations: [
-                    {
-                      country: 'USA',
-                      state,
-                      ...(districtNumber > 0 ? { congressional_code: districtStr } : {}),
-                    },
-                  ],
-                  agencies: [
-                    {
-                      type: 'funding',
-                      tier: 'toptier',
-                      name: 'Department of Health and Human Services',
-                    },
-                  ],
-                  time_period: [
-                    {
-                      start_date: `${new Date().getFullYear() - 2}-01-01`,
-                      end_date: new Date().toISOString().split('T')[0],
-                    },
-                  ],
-                },
-                fields: ['Award ID', 'Recipient Name', 'Award Amount', 'Award Type', 'Description'],
-                limit: 10,
-                page: 1,
-                sort: 'Award Amount',
-                order: 'desc',
-              }),
-              signal: AbortSignal.timeout(15_000),
-            }
-          );
-
-          if (spendingResponse.ok) {
-            const spendingData = await spendingResponse.json();
-            healthcareSpending = spendingData.results ?? [];
-          }
-        } catch (e) {
-          logger.warn('USASpending healthcare cross-reference failed', {
-            error: (e as Error).message,
-          });
-        }
+        const healthcareSpending = await fetchLargestAwards(
+          {
+            place_of_performance_locations: placeOfPerformance(
+              state,
+              districtNumber > 0 ? districtStr : undefined
+            ),
+            agencies: [
+              {
+                type: 'funding',
+                tier: 'toptier',
+                name: 'Department of Health and Human Services',
+              },
+            ],
+            time_period: [
+              {
+                start_date: `${new Date().getFullYear() - 2}-01-01`,
+                end_date: new Date().toISOString().split('T')[0],
+              },
+            ],
+          },
+          10
+        );
 
         const profile = {
           district: `${state}-${districtStr}`,
@@ -321,7 +295,11 @@ export function registerHealthTools(server: McpServer): void {
           federalSpending: {
             source: 'USASpending.gov',
             agency: 'Department of Health and Human Services',
+            // null = USASpending did not answer; [] = it lists none.
             topAwards: healthcareSpending,
+            note: healthcareSpending
+              ? 'Largest contracts and grants. Award Amount is the whole value of an award across all its years.'
+              : 'Data unavailable: USASpending.gov did not answer this request.',
           },
           note: 'CMS data aggregated at state level. District-level patterns approximate based on county mapping.',
           relevantPolicyArea: 'Health',

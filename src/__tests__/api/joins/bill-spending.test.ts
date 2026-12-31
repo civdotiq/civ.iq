@@ -39,12 +39,25 @@ const mockUSASpendingResponse = {
       internal_id: 1,
       'Recipient Name': 'Defense Corp',
       'Award Amount': 5000000,
-      'Award Type': 'A',
+      'Award Type': null,
       'Awarding Agency': 'Department of Defense',
       agency_slug: 'department-of-defense',
       'Start Date': '2025-01-15',
       Description: 'Military equipment',
       generated_internal_id: 'gen-1',
+    },
+  ],
+};
+
+// USASpending sends no Award Type for contracts and a word, not a code, for grants.
+const mockGrantResponse = {
+  results: [
+    {
+      ...mockUSASpendingResponse.results[0],
+      'Award ID': 'GRANT-001',
+      'Award Amount': 9000000,
+      'Award Type': 'GRANT',
+      generated_internal_id: 'gen-2',
     },
   ],
 };
@@ -55,9 +68,21 @@ describe('/api/bill/[billId]/spending', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     process.env = { ...originalEnv, CONGRESS_API_KEY: 'test-key' };
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve(mockUSASpendingResponse),
+    global.fetch = jest.fn().mockImplementation((url: string, init: RequestInit) => {
+      if (url.includes('spending_by_category')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ results: [{ name: 'Department of Defense', amount: 70 }] }),
+        });
+      }
+      const codes: string[] = JSON.parse(String(init.body)).filters.award_type_codes;
+      const mixed = codes.includes('A') && codes.includes('02');
+      return Promise.resolve({
+        ok: !mixed,
+        status: mixed ? 422 : 200,
+        json: () =>
+          Promise.resolve(codes.includes('A') ? mockUSASpendingResponse : mockGrantResponse),
+      });
     });
   });
 
@@ -74,7 +99,14 @@ describe('/api/bill/[billId]/spending', () => {
     expect(data.billId).toBe('119-hr-1');
     expect(data.billTitle).toBe('Defense Authorization Act');
     expect(data.policyArea).toBe('Armed Forces and National Security');
-    expect(data.spending.awards).toBeDefined();
+    expect(data.spending.awards.map((a: { id: string; type: string }) => [a.id, a.type])).toEqual([
+      ['GRANT-001', 'grant'],
+      ['CONT-001', 'contract'],
+    ]);
+    // Fiscal-year obligations, not the $14M sum of whole award values.
+    expect(data.spending.totalAmount).toBe(70);
+    expect(data.spending.agencies).toEqual([{ name: 'Department of Defense', amount: 70 }]);
+    expect(data.spending.unavailable).toBe(false);
     expect(data.metadata.joinType).toBe('bill-spending');
   });
 
@@ -96,6 +128,8 @@ describe('/api/bill/[billId]/spending', () => {
 
     expect(response.status).toBe(200);
     expect(data.spending.awards).toEqual([]);
+    expect(data.spending.totalAmount).toBeNull();
+    expect(data.spending.unavailable).toBe(true);
     expect(data.metadata.dataQuality).toBe('partial');
   });
 

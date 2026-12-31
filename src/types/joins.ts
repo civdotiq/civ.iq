@@ -36,9 +36,18 @@ export interface BillSpendingConnection {
   policyArea: string | null;
   relatedAgencies: string[];
   spending: {
+    /** Largest contracts and grants; amounts are whole award values, all years. */
     awards: FederalAward[];
-    totalAmount: number;
+    /**
+     * Everything these agencies obligated this fiscal year to date, not money
+     * tied to the bill. null = unavailable.
+     */
+    totalAmount: number | null;
+    /** What totalAmount is made of. */
+    agencies: Array<{ name: string; amount: number }>;
     awardCount: number;
+    /** USASpending did not answer at least one of the lookups. */
+    unavailable: boolean;
   };
   metadata: JoinMetadata;
 }
@@ -98,7 +107,8 @@ export interface PolicyAreaResults {
   billsCongress: number | null;
   regulations: FederalRegisterItem[];
   spending: {
-    totalAmount: number;
+    /** Obligations of topAgencies, fiscal year to date. null = unavailable. */
+    totalAmount: number | null;
     topAgencies: Array<{ name: string; amount: number }>;
   };
   committees: Array<{

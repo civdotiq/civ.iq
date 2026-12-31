@@ -74,7 +74,10 @@ const mockFedRegResponse = {
 };
 
 const mockSpendingResponse = {
-  results: [{ 'Award Amount': 5000000, 'Awarding Agency': 'Department of Defense' }],
+  results: [
+    { name: 'Department of Defense', amount: 2_000_000 },
+    { name: 'Department of Veterans Affairs', amount: 3_000_000 },
+  ],
 };
 
 describe('/api/search/policy-area', () => {
@@ -184,6 +187,29 @@ describe('/api/search/policy-area', () => {
     expect(data.metadata.dataQuality).toBe('partial');
   });
 
+  it('totals what the agencies obligated, asking USASpending by exact name', async () => {
+    const request = createMockRequest(
+      'http://localhost:3000/api/search/policy-area?policyArea=Armed%20Forces%20and%20National%20Security'
+    );
+    const data = await (await GET(request)).json();
+
+    expect(data.spending).toEqual({
+      totalAmount: 5_000_000,
+      topAgencies: [
+        { name: 'Department of Veterans Affairs', amount: 3_000_000 },
+        { name: 'Department of Defense', amount: 2_000_000 },
+      ],
+    });
+    const call = jest
+      .mocked(global.fetch)
+      .mock.calls.find(([url]) => String(url).includes('usaspending.gov'));
+    expect(String(call?.[0])).toContain('/spending_by_category/awarding_agency/');
+    expect(JSON.parse(String(call?.[1]?.body)).filters.agencies).toEqual([
+      { type: 'awarding', tier: 'toptier', name: 'Department of Defense' },
+      { type: 'awarding', tier: 'toptier', name: 'Department of Veterans Affairs' },
+    ]);
+  });
+
   it('should handle API errors gracefully', async () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 500 });
 
@@ -195,6 +221,8 @@ describe('/api/search/policy-area', () => {
 
     expect(response.status).toBe(200);
     expect(data.regulations).toEqual([]);
+    // Unavailable, never $0.
+    expect(data.spending).toEqual({ totalAmount: null, topAgencies: [] });
     // Bills come from the committed corpus, so upstream outages don't blank them.
     expect(data.bills).toHaveLength(1);
   });

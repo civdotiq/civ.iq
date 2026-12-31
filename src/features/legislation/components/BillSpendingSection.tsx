@@ -2,6 +2,7 @@
 
 import useSWR from 'swr';
 import { DollarSign, ExternalLink, AlertCircle, RefreshCw } from 'lucide-react';
+import { defenseDelayNote } from '@/lib/data/usaspending-award-codes';
 import type { BillSpendingConnection } from '@/types/joins';
 import { DataProvenance } from '@/shared/components/ui/DataProvenance';
 
@@ -17,13 +18,12 @@ const fetcher = async (url: string) => {
   return res.json();
 };
 
-function formatAgencyName(raw: string): string {
-  // "department-of-defense (direct)" -> "Department of Defense"
-  const stripped = raw.replace(/\s*\((?:direct|inferred)\)\s*$/, '');
-  return stripped
-    .split('-')
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
+function formatDollars(amount: number): string {
+  return amount.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  });
 }
 
 export function BillSpendingSection({ billId }: BillSpendingSectionProps) {
@@ -79,7 +79,7 @@ export function BillSpendingSection({ billId }: BillSpendingSectionProps) {
     );
   }
 
-  if (!data || data.spending.awardCount === 0) {
+  if (!data || (data.spending.awardCount === 0 && !data.spending.totalAmount)) {
     return (
       <div className="bg-white border-2 border-black p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
@@ -88,7 +88,11 @@ export function BillSpendingSection({ billId }: BillSpendingSectionProps) {
         </h3>
         <div className="text-center py-6">
           <DollarSign className="w-8 h-8 text-gray-400 mx-auto mb-3" aria-hidden="true" />
-          <p className="text-gray-600 font-medium">No related federal spending data available</p>
+          <p className="text-gray-600 font-medium">
+            {data?.spending.unavailable
+              ? 'Data unavailable: USASpending.gov did not answer. Refresh to try again.'
+              : 'No related federal spending data available'}
+          </p>
           <p className="text-sm text-gray-500 mt-1">
             Spending connections are derived from bill policy areas and committee assignments
           </p>
@@ -97,56 +101,65 @@ export function BillSpendingSection({ billId }: BillSpendingSectionProps) {
     );
   }
 
-  const topAgencies = data.relatedAgencies.slice(0, 3);
+  const { totalAmount, agencies } = data.spending;
   const topAwards = data.spending.awards.slice(0, 5);
 
   return (
     <div className="bg-white border-2 border-black p-6">
       <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
         <DollarSign className="w-5 h-5 text-civiq-blue" aria-hidden="true" />
-        Related Federal Spending ({data.spending.awardCount} awards)
+        Related Federal Spending
       </h3>
 
       {/* Total Amount */}
       <div className="mb-4">
         <div className="text-2xl font-bold text-gray-900">
-          ${data.spending.totalAmount.toLocaleString()}
+          {totalAmount === null ? 'Data unavailable' : formatDollars(totalAmount)}
         </div>
-        <p className="text-sm text-gray-500">Total related federal awards</p>
+        <p className="text-sm text-gray-500">
+          Obligated so far this fiscal year by the agencies this bill&apos;s subject or committees
+          relate to. This is all of their spending, not money tied to this bill.{' '}
+          {defenseDelayNote(agencies)}
+        </p>
       </div>
 
       {/* Agency Tags */}
-      {topAgencies.length > 0 && (
+      {agencies.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-4" role="list" aria-label="Related agencies">
-          {topAgencies.map(agency => (
+          {agencies.map(agency => (
             <span
-              key={agency}
+              key={agency.name}
               role="listitem"
               className="px-2 py-1 bg-gray-100 text-gray-700 text-xs border border-gray-200"
             >
-              {formatAgencyName(agency)}
+              {agency.name}: {formatDollars(agency.amount)}
             </span>
           ))}
         </div>
       )}
 
       {/* Award List */}
+      <p className="text-sm text-gray-500 mb-2">
+        {topAwards.length > 0
+          ? 'Largest contracts and grants from these agencies. Each amount is the whole value of the award, which can span several years.'
+          : 'The list of awards is unavailable right now.'}
+      </p>
       <div className="space-y-3" role="list" aria-label="Federal awards">
         {topAwards.map(award => (
           <a
-            key={award.id}
+            key={award.generatedId}
             href={award.url}
             target="_blank"
             rel="noopener noreferrer"
             role="listitem"
-            aria-label={`${award.recipientName} — $${award.amount.toLocaleString()} ${award.type} from ${award.agency}. Opens USASpending.gov`}
+            aria-label={`${award.recipientName} — ${formatDollars(award.amount)} ${award.type} from ${award.agency}. Opens USASpending.gov`}
             className="block p-4 border border-gray-200 hover:border-civiq-blue hover:bg-civiq-blue/10 transition-all"
           >
             <div className="flex items-start justify-between">
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-gray-900 truncate">{award.recipientName}</p>
                 <p className="text-sm text-gray-600 mt-1">
-                  ${award.amount.toLocaleString()} &middot; {award.agency}
+                  {formatDollars(award.amount)} &middot; {award.agency}
                 </p>
                 {award.description && (
                   <p className="text-xs text-gray-500 mt-1 line-clamp-2">{award.description}</p>

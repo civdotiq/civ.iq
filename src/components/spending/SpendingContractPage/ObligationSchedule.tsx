@@ -24,6 +24,7 @@ interface ObligationScheduleProps {
   rows: ModificationRow[];
   transactions: USASpendingTransactionRow[];
   loading: boolean;
+  failed: boolean;
   totalCount: number;
   truncated: boolean;
   awardId: string;
@@ -35,6 +36,7 @@ export function ObligationSchedule({
   rows,
   transactions,
   loading,
+  failed,
   totalCount,
   truncated,
   awardId,
@@ -89,8 +91,9 @@ export function ObligationSchedule({
             color: 'var(--fg3)',
           }}
         >
-          No transactions returned by USASpending. Action_date may pre-date 2007-10-01 (search
-          window limit) — see USASpending bulk download for the full ledger.
+          {failed
+            ? 'Data unavailable: USASpending did not answer this request. Refresh to try again.'
+            : 'No transactions returned by USASpending. Action_date may pre-date 2007-10-01 (search window limit) — see USASpending bulk download for the full ledger.'}
         </div>
       ) : (
         sliced.map((row, idx) => {
