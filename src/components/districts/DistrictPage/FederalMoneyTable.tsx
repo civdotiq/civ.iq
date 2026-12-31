@@ -16,8 +16,9 @@ import { formatCompactDollars } from './data';
 import type { MajorProject } from './types';
 
 interface FederalMoneyTableProps {
-  totalSpending: number;
-  contractsAndGrants: number;
+  /** null = unavailable */
+  totalSpending: number | null;
+  contractsAndGrants: number | null;
   projects: MajorProject[];
   loading: boolean;
   failed?: boolean;
@@ -49,7 +50,11 @@ export function FederalMoneyTable({
           marginBottom: 6,
         }}
       >
-        {loading ? '—' : formatCompactDollars(totalSpending)}
+        {loading
+          ? '—'
+          : totalSpending === null
+            ? 'Data unavailable'
+            : formatCompactDollars(totalSpending)}
       </div>
       <div
         style={{
@@ -63,7 +68,7 @@ export function FederalMoneyTable({
       >
         {loading
           ? 'Loading USASpending rollup…'
-          : `${contractsAndGrants.toLocaleString('en-US')} contracts and grants · USASpending.gov`}
+          : `${contractsAndGrants === null ? 'Award count unavailable' : `${contractsAndGrants.toLocaleString('en-US')} contracts and grants`} · USASpending.gov`}
       </div>
 
       {loading ? (
@@ -94,7 +99,7 @@ function ProjectsTable({ projects }: { projects: MajorProject[] }) {
           borderBottom: '1px solid var(--line)',
         }}
       >
-        {['#', 'Award · Agency', 'Amount'].map(h => (
+        {['#', 'Award · Agency', 'Full award value'].map(h => (
           <CqLabel key={h}>{h}</CqLabel>
         ))}
       </div>
@@ -227,7 +232,7 @@ function SkeletonRows() {
           borderBottom: '1px solid var(--line)',
         }}
       >
-        {['#', 'Award · Agency', 'Amount'].map(h => (
+        {['#', 'Award · Agency', 'Full award value'].map(h => (
           <CqLabel key={h}>{h}</CqLabel>
         ))}
       </div>

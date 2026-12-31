@@ -408,7 +408,7 @@ export async function fetchRecordSummaryCardData(
       baseline:
         districtMoney.scope === 'state'
           ? `statewide, FY ${districtMoney.fiscalYear}`
-          : `grants + contracts, FY ${districtMoney.fiscalYear}`,
+          : `all award types, FY ${districtMoney.fiscalYear}`,
     });
   } else if (money && money.inStatePct !== null && money.outOfStatePct !== null) {
     // Fallback when spending data is unavailable: in-state money fills the slot

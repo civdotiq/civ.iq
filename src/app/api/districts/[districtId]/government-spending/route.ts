@@ -35,7 +35,8 @@ const STATE_FIPS: Record<string, string> = Object.fromEntries(
 // v2: v1 profiles could be built from failed sub-fetches cached as "no data"
 // v3: majorProjects rows gained `awardId`; v2 profiles would serve link-less
 // rows for up to a day after deploy.
-const CACHE_KEY_PREFIX = 'district-government-spending:v3';
+// v4: v3 profiles had no grants and summed whole-award values as infrastructure.
+const CACHE_KEY_PREFIX = 'district-government-spending:v4';
 const BILLS_LIMIT = 10;
 
 // USASpending can hang 40s+ on a cold query, so the response waits this long
@@ -106,8 +107,7 @@ async function fetchFederalInvestment(
       contracts: [],
       grants: [],
       aggregate: null,
-      contractTotal: 0,
-      grantTotal: 0,
+      obligations: null,
       incomplete: true,
     };
 

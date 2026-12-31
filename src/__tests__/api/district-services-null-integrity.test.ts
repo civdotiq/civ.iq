@@ -9,6 +9,7 @@
  * never as a fabricated 0 (2026-07 audit item 1; same class as b2841c90).
  */
 
+import { currentFederalFiscalYear } from '@/lib/helpers/federal-fiscal-year';
 import { GET as getServicesHealth } from '@/app/api/districts/[districtId]/services-health/route';
 import { GET as getGovernmentSpending } from '@/app/api/districts/[districtId]/government-spending/route';
 import { GET as getEconomicProfile } from '@/app/api/districts/[districtId]/economic-profile/route';
@@ -284,6 +285,23 @@ describe('/api/districts/[districtId]/government-spending null integrity', () =>
           ],
         });
       }
+      if (u.includes('spending_over_time')) {
+        // Contract side (PSC Y+Z), grant side (DOT/EPA-SRF), or the whole district
+        const body = String(init?.body);
+        const amount = body.includes('psc_codes')
+          ? 12000000
+          : body.includes('program_numbers')
+            ? 3000000
+            : 3647514226.44;
+        return mockFetchResponse({
+          results: [
+            {
+              aggregated_amount: amount,
+              time_period: { fiscal_year: String(currentFederalFiscalYear()) },
+            },
+          ],
+        });
+      }
       if (u.includes('spending_by_award_count')) {
         expect(String(init?.body)).toContain('"district_current":"10"');
         return mockFetchResponse({
@@ -291,20 +309,6 @@ describe('/api/districts/[districtId]/government-spending null integrity', () =>
         });
       }
       if (u.includes('spending_by_award')) {
-        // Infrastructure contract query (PSC Y+Z) — distinct single-page total.
-        if (String(init?.body).includes('psc_codes')) {
-          return mockFetchResponse({
-            results: [{ 'Award ID': 'PSC_1', 'Award Amount': 12000000 }],
-            page_metadata: { hasNext: false },
-          });
-        }
-        // Infrastructure grant query (DOT/EPA-SRF assistance listings).
-        if (String(init?.body).includes('program_numbers')) {
-          return mockFetchResponse({
-            results: [{ 'Award ID': 'GRANT_1', 'Award Amount': 3000000 }],
-            page_metadata: { hasNext: false },
-          });
-        }
         return mockFetchResponse({
           results: [
             {
@@ -417,6 +421,16 @@ describe('/api/districts/[districtId]/government-spending partial failures', () 
       if (u.includes('spending_by_geography')) {
         return mockFetchResponse({
           results: [{ aggregated_amount: 5, per_capita: 1, population: 5 }],
+        });
+      }
+      if (u.includes('spending_over_time')) {
+        return mockFetchResponse({
+          results: [
+            {
+              aggregated_amount: 5,
+              time_period: { fiscal_year: String(currentFederalFiscalYear()) },
+            },
+          ],
         });
       }
       if (u.includes('spending_by_award_count')) {

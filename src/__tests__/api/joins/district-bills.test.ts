@@ -187,7 +187,7 @@ describe('/api/district/[districtId]/bills', () => {
       .map(([, init]) => JSON.parse(String(init.body)).filters.award_type_codes);
     expect(groups).toEqual([
       ['A', 'B', 'C', 'D'],
-      ['02', '03', '04', '05'],
+      ['02', '03', '04', '05', 'F001', 'F002'],
     ]);
   });
 

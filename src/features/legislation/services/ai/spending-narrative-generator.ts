@@ -26,7 +26,8 @@ export class SpendingNarrativeGenerator {
     districtId: string,
     spending: DistrictSpending
   ): Promise<SpendingNarrative> {
-    const cacheKey = `spending-narrative:${districtId}`;
+    // v2: v1 narratives were written from top-10 sums with no grants
+    const cacheKey = `spending-narrative:v2:${districtId}`;
 
     try {
       // Check cache first
@@ -98,17 +99,17 @@ export class SpendingNarrativeGenerator {
 DISTRICT: ${districtId}
 
 FEDERAL SPENDING DATA:
-Total Amount: $${spending.totalAmount.toLocaleString()}
+Total Amount, current fiscal year to date: $${spending.totalAmount.toLocaleString()}
 
 SPENDING CATEGORIES:
 ${categoriesList || 'No category data available'}
 
-TOP CONTRACTS:
+TOP CONTRACTS (each amount is the contract's whole value, which can span several years; it is not this year's spending):
 ${contractsList || 'No contract data available'}
 
 Translate this spending data into a plain-language narrative. Respond in JSON:
 {
-  "summary": "One sentence: Your district received $X in federal spending last year",
+  "summary": "One sentence: Your district received $X in federal spending so far this fiscal year",
   "topCategories": "Readable breakdown of the top spending categories with dollar amounts",
   "localImpact": "What this spending level means for the district in factual terms",
   "notableContracts": ["Plain-language description of each notable contract"],

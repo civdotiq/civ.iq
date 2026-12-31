@@ -5,8 +5,9 @@ import { useResponsiveChartHeight } from '@/hooks/useResponsiveChartHeight';
 import { formatCompactCurrency } from '../utils/format';
 
 interface SpendingBreakdownChartProps {
-  contractSpending: number;
-  grantSpending: number;
+  /** null = unavailable */
+  contractSpending: number | null;
+  grantSpending: number | null;
 }
 
 const COLORS = {
@@ -20,14 +21,17 @@ export default function SpendingBreakdownChart({
 }: SpendingBreakdownChartProps) {
   const chartHeight = useResponsiveChartHeight(200, 160);
 
-  if (contractSpending === 0 && grantSpending === 0) {
+  const unavailable = contractSpending === null || grantSpending === null;
+  if (unavailable || (contractSpending === 0 && grantSpending === 0)) {
     return (
       <div className="border-2 border-black dark:border-[#333333] bg-white dark:bg-[#222226] p-6">
         <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
           Spending Breakdown
         </h3>
         <p className="text-gray-500 dark:text-gray-400">
-          No spending data available for this district and fiscal year.
+          {unavailable
+            ? 'Data unavailable: USASpending.gov did not return the breakdown.'
+            : 'No contracts or grants recorded for this district and fiscal year.'}
         </p>
       </div>
     );

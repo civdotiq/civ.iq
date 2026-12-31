@@ -93,7 +93,11 @@ async function handleRecord(bioguideId: string): Promise<NextResponse> {
   return new NextResponse(renderRecordEmbed(data, senateVoteFreshness), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=1800',
+      // Don't hold "data unavailable" for an hour; USASpending usually
+      // answers the next time.
+      'Cache-Control': data.districtMoney
+        ? 'public, s-maxage=3600, stale-while-revalidate=1800'
+        : 'public, s-maxage=300',
       'X-Frame-Options': 'ALLOWALL',
     },
   });

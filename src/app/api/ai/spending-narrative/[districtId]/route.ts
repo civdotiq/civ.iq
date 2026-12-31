@@ -61,7 +61,18 @@ export async function GET(
 
     const result = await getDistrictSpending(parsed.state, parsed.district);
 
-    const totalAmount = result.aggregate?.total ?? result.contractTotal + result.grantTotal;
+    // No full total, no narrative: a partial one would read as the whole.
+    if (!result.aggregate || !result.obligations) {
+      return NextResponse.json(
+        {
+          error: 'Spending data unavailable',
+          message: 'USASpending.gov did not return the full total for this district',
+        },
+        { status: 503 }
+      );
+    }
+
+    const totalAmount = result.aggregate.total;
 
     if (totalAmount === 0 && result.contracts.length === 0 && result.grants.length === 0) {
       return NextResponse.json(
@@ -76,25 +87,18 @@ export async function GET(
     // Transform to DistrictSpending shape for the narrative generator
     const spending: DistrictSpending = {
       totalAmount,
-      categories: [],
+      categories: [
+        { name: 'Federal Contracts', amount: result.obligations.contracts },
+        { name: 'Federal Grants', amount: result.obligations.grants },
+        { name: 'Direct Payments', amount: result.obligations.directPayments },
+      ]
+        .filter(c => c.amount > 0)
+        .map(c => ({
+          ...c,
+          percentage: totalAmount > 0 ? Math.round((c.amount / totalAmount) * 100) : 0,
+        })),
       topContracts: [],
     };
-
-    if (result.contractTotal > 0) {
-      spending.categories.push({
-        name: 'Federal Contracts',
-        amount: result.contractTotal,
-        percentage: totalAmount > 0 ? Math.round((result.contractTotal / totalAmount) * 100) : 0,
-      });
-    }
-
-    if (result.grantTotal > 0) {
-      spending.categories.push({
-        name: 'Federal Grants',
-        amount: result.grantTotal,
-        percentage: totalAmount > 0 ? Math.round((result.grantTotal / totalAmount) * 100) : 0,
-      });
-    }
 
     for (const contract of result.contracts.slice(0, 5)) {
       spending.topContracts.push({

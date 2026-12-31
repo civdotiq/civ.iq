@@ -43,6 +43,7 @@ import {
   type SwrOptions,
 } from '@/services/cache/unified-cache.service';
 import { getDistrictSpending, getStateSpendingTotal } from '@/lib/services/spending.service';
+import { censusCongressionalDistrictCode } from '@/lib/data/us-states';
 import logger from '@/lib/logging/simple-logger';
 import { getLegislationRollup, type LegislationRollup } from './legislation-rollup';
 import { writeMoneyIndexEntry } from './money-index';
@@ -127,8 +128,6 @@ export interface DistrictMoneySection {
   scope: 'district' | 'state';
   totalSpending: number;
   fiscalYear: number;
-  /** True when the exact aggregate was unavailable (top-10 sum only). */
-  approximate: boolean;
   /** District id ("MI-06") or state postal code ("MI") per scope. */
   areaId: string;
 }
@@ -421,7 +420,6 @@ async function fetchDistrictMoneySection(
         scope: 'state',
         totalSpending: stateTotal.total,
         fiscalYear,
-        approximate: false,
         areaId: state,
       };
     } catch (error) {
@@ -433,18 +431,20 @@ async function fetchDistrictMoneySection(
   if (!district) return null;
 
   try {
-    const paddedDistrict = district.padStart(2, '0');
-    const result = await getDistrictSpending(state, paddedDistrict);
-    const aggregateTotal = result.aggregate?.total ?? null;
-    const totalSpending = aggregateTotal ?? result.contractTotal + result.grantTotal;
-    if (totalSpending <= 0) return null;
+    // Delegate seats (DC, PR...) are district 98 to USASpending, 00 to us.
+    const result = await getDistrictSpending(
+      state,
+      censusCongressionalDistrictCode(state, district)
+    );
+    // Only the full total. The card says "unavailable" rather than show a part.
+    const totalSpending = result.aggregate?.total ?? null;
+    if (totalSpending === null || totalSpending <= 0) return null;
 
     return {
       scope: 'district',
       totalSpending,
       fiscalYear,
-      approximate: aggregateTotal === null,
-      areaId: `${state}-${paddedDistrict}`,
+      areaId: `${state}-${district.padStart(2, '0')}`,
     };
   } catch (error) {
     logger.warn('Record card: district spending failed', { state, district, error });

@@ -14,9 +14,10 @@ interface ConnectionsTabProps {
 }
 
 interface DistrictSpending {
-  totalSpending: number;
-  contractSpending: number;
-  grantSpending: number;
+  /** null = unavailable */
+  totalSpending: number | null;
+  contractSpending: number | null;
+  grantSpending: number | null;
   topContracts: Array<{
     recipient: string;
     amount: number;
@@ -122,7 +123,7 @@ const ConnectionsTabComponent = React.memo(({ bioguideId }: ConnectionsTabProps)
   // Check if there's any data to show
   const hasContent =
     civicActions.canComment > 0 ||
-    (connections.districtSpending && connections.districtSpending.totalSpending > 0) ||
+    (connections.districtSpending && (connections.districtSpending.totalSpending ?? 0) > 0) ||
     connections.relevantHearings.length > 0 ||
     connections.openCommentPeriods.length > 0 ||
     connections.stateLegislators.length > 0;
@@ -161,7 +162,7 @@ const ConnectionsTabComponent = React.memo(({ bioguideId }: ConnectionsTabProps)
       )}
 
       {/* District Spending */}
-      {connections.districtSpending && connections.districtSpending.totalSpending > 0 && (
+      {connections.districtSpending && (connections.districtSpending.totalSpending ?? 0) > 0 && (
         <div className="border-2 border-black p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
             <DollarSign className="w-5 h-5 text-civiq-blue" />
@@ -172,19 +173,25 @@ const ConnectionsTabComponent = React.memo(({ bioguideId }: ConnectionsTabProps)
             <div>
               <div className="text-xs text-gray-500 uppercase">Total</div>
               <div className="text-xl font-bold">
-                {formatCurrency(connections.districtSpending.totalSpending)}
+                {connections.districtSpending.totalSpending === null
+                  ? 'Data unavailable'
+                  : formatCurrency(connections.districtSpending.totalSpending)}
               </div>
             </div>
             <div>
               <div className="text-xs text-gray-500 uppercase">Contracts</div>
               <div className="text-xl font-bold">
-                {formatCurrency(connections.districtSpending.contractSpending)}
+                {connections.districtSpending.contractSpending === null
+                  ? 'Data unavailable'
+                  : formatCurrency(connections.districtSpending.contractSpending)}
               </div>
             </div>
             <div>
               <div className="text-xs text-gray-500 uppercase">Grants</div>
               <div className="text-xl font-bold">
-                {formatCurrency(connections.districtSpending.grantSpending)}
+                {connections.districtSpending.grantSpending === null
+                  ? 'Data unavailable'
+                  : formatCurrency(connections.districtSpending.grantSpending)}
               </div>
             </div>
           </div>

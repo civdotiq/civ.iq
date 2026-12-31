@@ -245,7 +245,7 @@ describe('District Profile', () => {
       const groups = bodies.slice(1).map(b => b.filters?.award_type_codes);
       expect(groups).toEqual([
         ['A', 'B', 'C', 'D'],
-        ['02', '03', '04', '05'],
+        ['02', '03', '04', '05', 'F001', 'F002'],
       ]);
       // One agency row per request, merged
       expect(result?.agencies).toEqual([

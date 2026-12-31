@@ -14,7 +14,10 @@ export default function AwardList({ awards, title, maxItems = 10 }: AwardListPro
 
   return (
     <div className="border-2 border-black dark:border-[#333333] bg-white dark:bg-[#222226] p-6">
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">{title}</h3>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
+      <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+        Full value of each award, which can span several years
+      </p>
       {displayed.length === 0 ? (
         <p className="text-gray-500 dark:text-gray-400">
           No {title.toLowerCase()} found for this district and fiscal year.

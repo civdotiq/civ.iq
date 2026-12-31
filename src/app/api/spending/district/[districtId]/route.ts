@@ -59,7 +59,7 @@ export async function GET(
   const { data: result, sourceStatus } = await fetchWithSourceStatus(
     'usaspending.gov',
     () => getDistrictSpending(state, district),
-    { contracts: [], grants: [], contractTotal: 0, grantTotal: 0, aggregate: null }
+    { contracts: [], grants: [], obligations: null, aggregate: null }
   );
 
   if (sourceStatus.status !== 'ok') {
@@ -92,7 +92,9 @@ export async function GET(
       : 'empty'
     : hasData
       ? 'partial'
-      : 'empty';
+      : result.incomplete
+        ? 'unavailable'
+        : 'empty';
 
   return NextResponse.json(
     {
@@ -104,11 +106,13 @@ export async function GET(
         state,
         districtNumber: district,
         fiscalYear,
-        totalSpending: result.aggregate?.total ?? result.contractTotal + result.grantTotal,
-        contractSpending: result.contractTotal,
-        grantSpending: result.grantTotal,
-        loanSpending: 0,
-        otherSpending: 0,
+        // null = USASpending didn't answer. Never a sum of the top awards.
+        totalSpending: result.aggregate?.total ?? null,
+        contractSpending: result.obligations?.contracts ?? null,
+        grantSpending: result.obligations?.grants ?? null,
+        directPaymentSpending: result.obligations?.directPayments ?? null,
+        loanSpending: result.obligations?.loans ?? null,
+        otherSpending: result.obligations?.other ?? null,
         topRecipients: [],
         topAgencies: [],
         perCapita: result.aggregate?.perCapita ?? null,
@@ -116,7 +120,7 @@ export async function GET(
       },
       recentContracts: result.contracts,
       recentGrants: result.grants,
-      dataQuality: dataQuality as 'complete' | 'partial' | 'empty',
+      dataQuality,
       sourceStatus: [sourceStatus],
       metadata: {
         generatedAt: now,
@@ -125,13 +129,16 @@ export async function GET(
         ...(!aggregateAvailable &&
           hasData && {
             dataNote:
-              'Aggregate spending API unavailable; totalSpending is sum of top-10 contracts and grants only',
+              'USASpending did not return the district total; totalSpending is null. Award amounts are whole-award values and do not add up to it.',
           }),
       },
     },
     {
       headers: {
-        'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=43200',
+        // Don't hold an answer with gaps for hours; the next request retries.
+        'Cache-Control': result.incomplete
+          ? 'public, s-maxage=300'
+          : 'public, s-maxage=21600, stale-while-revalidate=43200',
       },
     }
   );

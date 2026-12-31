@@ -42,6 +42,7 @@ import type {
 import type { TemporalBucket } from './temporal-types';
 import type { IndustryCorrelation } from '@/lib/intelligence/types';
 import { censusCongressionalDistrictCode, STATE_CODE_TO_FIPS } from '@/lib/data/us-states';
+import { CONTRACT_AWARD_CODES, GRANT_AWARD_CODES } from '@/lib/data/usaspending-award-codes';
 import { rosterTtl } from '@/lib/cache/roster-ttl';
 
 const CACHE_TTL = 86400; // 24 hours
@@ -52,10 +53,7 @@ const USASPENDING_API = 'https://api.usaspending.gov/api/v2';
 const USASPENDING_TIMEOUT_MS = 8000;
 // USASpending rejects award_type_codes that mix groups, so contracts and
 // grants are separate requests.
-const AWARD_TYPE_GROUPS = [
-  ['A', 'B', 'C', 'D'],
-  ['02', '03', '04', '05'],
-];
+const AWARD_TYPE_GROUPS = [CONTRACT_AWARD_CODES, GRANT_AWARD_CODES];
 
 const DISCLAIMER =
   'This profile uses public data from USASpending.gov, FEC, Congress.gov, and BLS. ' +
@@ -89,7 +87,7 @@ export async function buildDistrictProfile(districtId: string): Promise<District
   const { state, district } = parsed;
   // v2: v1 entries hold the $0 spending from the pre-FIPS shape-code bug.
   // v3: v2 entries embed vote-finance results with doubled vote counts.
-  const cacheKey = `mesh:district_profile:v3:${state}:${district}`;
+  const cacheKey = `mesh:district_profile:v4:${state}:${district}`;
   const cache = getRedisCache();
 
   // Check cache
