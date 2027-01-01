@@ -2,7 +2,7 @@
   "vintage": "2024",
   "source": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/ (tab20_sldu202420_zcta520_natl.txt, tab20_sldl202420_zcta520_natl.txt)",
   "corpusUpstreamCommit": "62845fdc1032c0f57f08e9306420bc34d0b294a1",
-  "generatedAt": "2026-12-30T00:30:42.811Z",
+  "generatedAt": "2027-01-01T14:56:26.633Z",
   "knownGaps": {
     "NH-lower": "Floterial districts overlay the base districts; the Census layer has 165 districts, the corpus 199."
   },
